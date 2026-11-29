@@ -178,8 +178,10 @@ def main() -> int:
             mine = [row for row in refunds if row["caller"] == entry["caller"]]
             old_build = lambda row: old_sent[row["id"]]
             new_build = lambda row: new_sent[row["id"]]
+            # A request the new caller code failed to build comes back as None.
+            failed = sum(1 for row in mine if new_build(row) is None)
             old_requests = [old_build(row) for row in mine[:5]]
-            new_requests = [new_build(row) for row in mine[:5]]
+            new_requests = [r for r in (new_build(row) for row in mine[:5]) if r is not None]
             seen = unit_sent(new_requests, ledger, money)
             fields_sent = {key for request in new_requests for key in request}
             if entry["caller"] in in_repo:
@@ -190,6 +192,8 @@ def main() -> int:
             fields_sent = set(entry.get("fields_sent", []))
 
         uses = [c["field"] for c in changes if (c["method"], c["path"]) == op and c["field"] in fields_sent]
+        if sends_refunds and failed:
+            uses = []  # its requests can't be judged field by field; the failure is the finding
         if not changes:
             reason = "nothing it uses changed"
         elif not uses:
@@ -205,12 +209,15 @@ def main() -> int:
                 reason = f"sends {name} in {sends}, new code reads {reads}"
                 break
             limit = new_limit(base_ops[op][name], head_ops[op][name])
-            over = sum(1 for row in mine if new_build(row)[name] > limit) if limit is not None else 0
+            over = sum(1 for row in mine if (new_build(row) or {}).get(name, 0) > limit) if limit is not None else 0
             if over:
                 affected = True
                 reason = f"{over} of its {nouns} last week were above the new limit"
                 break
             reason = f"updated to {sends} in this change" if old_requests != new_requests else "works as before"
+        if sends_refunds and failed:
+            affected = True
+            reason = f"its code in this change fails to build {failed} of its {len(mine)} requests"
         callers.append({
             "caller": entry["caller"], "name": entry["name"], "calls_per_day": entry["calls_per_day"],
             "affected": affected, "reason": reason, "evidence": evidence,

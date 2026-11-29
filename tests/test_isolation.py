@@ -74,3 +74,19 @@ def test_a_pr_that_prints_fake_results_is_stopped(head, tmp_path):
     add_to_api(head, 'print(\'{"id": "fake", "out": 0, "outcome": "sent"}\')\n')
     code, money = run_check("check_money", ROOT, head, tmp_path / "money.json")
     assert code == 1 and not money["passed"] and money["error"]
+
+
+def test_caller_code_that_crashes_is_reported_not_a_crash_of_countersign(head, tmp_path):
+    """If the PR's in-repo caller code fails to build its request, Check 1 names that app instead of crashing."""
+    change(head / "clients/mobile_app.py", '    return {"order_id"', '    raise RuntimeError("boom")\n    return {"order_id"')
+    code, callers = run_check("check_callers", ROOT, head, tmp_path / "callers.json")
+    mobile = next(c for c in callers["callers"] if c["name"] == "Mobile app")
+    assert mobile["affected"] and "fails to build" in mobile["reason"]
+
+
+def test_trusted_files_cover_countersigns_own_packs_and_code():
+    import yaml
+    from countersign.sandbox import trusted_files
+    config = yaml.safe_load((ROOT / "countersign.yaml").read_text())
+    names = {p.name for p in trusted_files(ROOT, config)}
+    assert {"india.yaml", "money_bugs.yaml", "sandbox.py", "check_money.py"} <= names

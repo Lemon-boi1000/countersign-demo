@@ -89,9 +89,11 @@ def fingerprint_files(paths: list[Path]) -> dict:
 
 
 def trusted_files(base: Path, config: dict) -> list[Path]:
-    base = Path(base)
+    """The files the judging depends on: the base branch's config and data, and Countersign's own
+    code, packs and money-bug library (which live with Countersign, not in the repo being checked)."""
+    base, own = Path(base), Path(__file__).resolve().parent
     files = [base / "countersign.yaml", base / config["rules"], base / config["replay_data"],
              base / config["gateway_log"], base / config["spec"]]
-    files += [base / "countersign" / "packs" / f"{p}.yaml" for p in config.get("packs") or []]
-    files += sorted((base / "countersign").glob("*.py")) + [base / "countersign" / "library" / "money_bugs.yaml"]
+    files += [own / "packs" / f"{p}.yaml" for p in config.get("packs") or []]
+    files += sorted(own.glob("*.py")) + [own / "library" / "money_bugs.yaml"]
     return files
