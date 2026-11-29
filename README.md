@@ -58,7 +58,7 @@ It also writes a one-page **dashboard** (like the report's mock-up) from the sam
 
 ## The website
 
-Open `site/index.html` in any browser. It works offline. It starts with a one-page introduction, then shows Countersign as a product: an overview, change #482 (the mistake) and change #483 (the decision) with all three checks animating, an audit log for both, and a plain-English "How it works" page.
+Open `site/index.html` in any browser. It works offline. It's a one-page introduction; the demo itself is `site/demo.html`. The demo starts with its own introduction, then shows Countersign as a product: an overview, change #482 (the mistake) and change #483 (the decision) with all three checks animating, an audit log for both, and a plain-English "How it works" page.
 
 Click any app in Check 1 or any refund in Check 2 to open a side panel with the evidence: the request the app sent, what the old and new code do with it, and the rule it breaks. "And 885 more" opens all the wrong refunds, with a filter per app. The audit log is a table you can search and filter by result; clicking a row opens the full record. It also holds a month of earlier records for twenty other changes, marked **sample**: those are illustrations, not real runs. The left panel collapses to a rail of icons (the round button on its edge, or the `[` key) and is a slide-in drawer on a phone. Its team list follows the story: it shows what Countersign, the developer and the payments lead are each doing.
 
