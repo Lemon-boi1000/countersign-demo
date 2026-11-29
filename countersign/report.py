@@ -17,6 +17,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from countersign.audit import evidence
 from countersign.common import inr, inr_short, load_config, paint, short_count, write_json
 
 MARKER = "<!-- countersign -->"
@@ -201,6 +202,8 @@ def main() -> int:
             "reason": (approval.get("reason") or None) if approval else None,
         },
         "verdict": verdict,
+        # Fingerprints of the rules, packs, library and data this decision used (see countersign.audit).
+        "evidence": evidence(Path("."), config),
     }
     if money.get("data_label"):
         audit["note"] = f"Countersign demo on one sample API with made-up {money['data_label']}."
