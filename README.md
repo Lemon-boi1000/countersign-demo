@@ -132,6 +132,9 @@ Maker–checker only works if the maker can't switch off the checker. So:
    workflow, only the two steps that talk to GitHub get the token, and checkouts don't save it to disk.
 4. **It fails closed.** If the results are missing, malformed or late, or Countersign's own files
    change while the PR's code runs, the change is stopped instead of guessed.
+5. **Changing Countersign itself needs the payments lead.** `.github/CODEOWNERS` makes the payments lead
+   the owner of `.github/`, `countersign/`, `countersign.yaml` and the rules and packs, and the main
+   branch ruleset requires the code owner's approval, so a PR can't quietly weaken the checker.
 
 What this doesn't cover yet, honestly:
 - The separate process runs as the same user on the same machine, so determined code could
