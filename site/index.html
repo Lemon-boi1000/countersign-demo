@@ -21,13 +21,6 @@
   --font-sign: "Mrs Saint Delafield", "Snell Roundhand", cursive;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #1c1b19; --card: #252422; --ink: #eeeae3; --ink-2: #c9c3b9; --muted: #9a938a; --rule: #34312d; --rule-2: #46423c;
-    --pen: #7db4e0; --pen-ink: #10202e; --pen-text: #8ec0e8; --stop: #f07f72; --clear: #6fd39f; --tile: #eeeae3; --tile-ink: #1c1b19;
-    color-scheme: dark;
-  }
-}
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body { background: var(--bg); color: var(--ink); font: 16px/1.6 var(--font-ui); -webkit-font-smoothing: antialiased; }
@@ -56,7 +49,7 @@ header .btn { padding: 8px 18px; color: var(--ink); border-color: var(--pen); }
 
 /* hero */
 .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 64px; align-items: center; padding-top: 72px; padding-bottom: 110px; }
-.hero h1 { font-size: 72px; line-height: 1.04; font-weight: 600; letter-spacing: -.03em; }
+.hero h1 { font-size: 84px; line-height: 1.02; font-weight: 600; letter-spacing: -.03em; }
 .hero .lead { font-size: 19px; margin-top: 26px; }
 .go { display: flex; flex-wrap: wrap; gap: 14px; margin: 34px 0 18px; }
 
@@ -109,6 +102,9 @@ tr:last-child td { border-bottom: 0; }
 .steps p, .trust p { margin: 0; color: var(--ink-2); font-size: 15.5px; }
 .trust { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 56px; margin-top: 48px; }
 .trust > div { border-left: 2px solid var(--rule-2); padding-left: 22px; }
+.video { position: relative; margin-top: 40px; aspect-ratio: 16 / 9; max-width: 960px; background: #000; border: 1px solid var(--rule-2); }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.trust { margin-top: 56px; }
 .people { display: flex; flex-wrap: wrap; gap: 26px 64px; margin-top: 30px; }
 .person { display: flex; align-items: center; gap: 16px; }
 .av { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 600; font-size: 16px; }
@@ -116,6 +112,8 @@ tr:last-child td { border-bottom: 0; }
 .person span { color: var(--muted); font-size: 15px; }
 
 /* close */
+.contact { margin: 6px 0 0; color: var(--ink-2); font-size: 16px; }
+.contact a { color: var(--pen-text); font-weight: 600; }
 .signed { font: 120px/1 var(--font-sign); color: var(--pen-text); max-width: 760px; border-bottom: 1.5px solid var(--ink-2); padding-bottom: 6px; }
 .close h2 { margin-top: 64px; max-width: 22ch; }
 footer { border-top: 1px solid var(--rule); padding: 30px 0 46px; }
@@ -124,14 +122,14 @@ footer a { color: var(--muted); }
 
 @media (max-width: 980px) {
   .hero, .proof { grid-template-columns: minmax(0, 1fr); gap: 48px; }
-  .hero h1 { font-size: 52px; }
+  .hero h1 { font-size: 60px; }
 }
 @media (max-width: 720px) {
   .wrap { padding: 0 16px; }
   nav { display: none; }
   header { padding: 20px 0; }
   .hero { padding-top: 40px; padding-bottom: 72px; }
-  .hero h1 { font-size: 40px; }
+  .hero h1 { font-size: 44px; }
   .hero .lead { font-size: 17px; }
   .go .btn { width: auto; }
   section { padding: 64px 0; }
@@ -165,7 +163,7 @@ footer a { color: var(--muted); }
   <div class="wrap hero">
     <div>
       <h1>Code that moves money gets a second signature.</h1>
-      <p class="lead">Countersign checks every pull request at a payment company. It replays last week's payments through the old code and the new code, and if any amount changes, the change waits for the payments lead to sign.</p>
+      <p class="lead">Countersign replays last week's payments through every pull request. If any amount changes, the change waits for the payments lead to sign.</p>
       <div class="go">
         <a class="btn primary" href="demo.html#/change?play=fix">Watch it catch a bug</a>
         <a class="btn" data-book href="#">Book a 15-minute call</a>
@@ -185,7 +183,6 @@ footer a { color: var(--muted); }
         <div class="sign"><div class="name">Rohan Mehta</div><div class="rule">Prepared by the developer</div></div>
         <div class="sign"><div class="wait">Waiting for Ananya Iyer</div><div class="rule">Checked by the payments lead</div></div>
       </div>
-      <button class="again" type="button" id="again">Play again</button>
     </div>
   </div>
 
@@ -206,26 +203,28 @@ footer a { color: var(--muted); }
     </div>
   </section>
 
+  <section id="video">
+    <div class="wrap">
+      <h2>See it in three minutes</h2>
+      <p class="lead">Two changes to a sample refund API: a mistake Countersign stops, and a deliberate change the payments lead signs. Then the same check, live on GitHub.</p>
+      <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/G3fcU_5YhG4" title="Countersign demo video"
+        loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    </div>
+  </section>
+
   <section id="how">
     <div class="wrap">
       <h2>How it works</h2>
-      <p class="lead">It runs as one more check on every pull request, inside your own CI.</p>
+      <p class="lead">One more check on every pull request, inside your own CI. Maker–checker only works if the maker can't switch off the checker.</p>
       <div class="steps">
         <div><div class="num">1</div><h3>Replay last week</h3><p>Last week's payments go through the old code and the new code, side by side.</p></div>
         <div><div class="num">2</div><h3>Compare every amount</h3><p>Any amount that changes, or breaks a money rule, is shown with the exact order and the likely cause.</p></div>
         <div><div class="num">3</div><h3>Stop, or sign</h3><p>The developer fixes it, or the payments lead signs for this exact change. Either way, the decision is recorded.</p></div>
       </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap">
-      <h2>Built for teams that answer to auditors</h2>
-      <p class="lead">Maker–checker only works if the maker can't switch off the checker.</p>
       <div class="trust">
-        <div><h3>The change can't judge itself</h3><p>Each branch's code runs in its own process with no secrets, and only reports amounts back. If anything looks wrong, the change is stopped, not waved through.</p></div>
+        <div><h3>The change can't judge itself</h3><p>Each branch's code runs in its own process with no secrets. If anything looks wrong, the change is stopped, not waved through.</p></div>
         <div><h3>A record nobody can quietly edit</h3><p>Every decision goes into a chained audit log. Change any old record and the chain breaks.</p></div>
-        <div><h3>Indian payment rules built in</h3><p>Checks for IMPS limits, negative refunds and more, each with its NPCI or RBI source and date.</p></div>
+        <div><h3>Indian payment rules built in</h3><p>IMPS limits, negative refunds and more, each with its NPCI or RBI source and date.</p></div>
         <div><h3>Runs in your own CI</h3><p>It's a GitHub Action in your repository. Nothing is sent to us.</p></div>
       </div>
     </div>
@@ -251,6 +250,7 @@ footer a { color: var(--muted); }
         <a class="btn primary" data-book href="#">Book a 15-minute call</a>
         <a class="btn" href="demo.html#/change">Open the demo</a>
       </div>
+      <p class="contact" id="call">Or reach Bhanu directly: <a id="mail" href="#"></a><span id="phoneWrap"> · <a id="phone" href="#"></a></span></p>
     </div>
   </section>
 </main>
@@ -266,9 +266,14 @@ footer a { color: var(--muted); }
 <script>
 (function () {
   "use strict";
-  // Where "Book a call" goes. Swap in a booking page (for example a Cal.com or Calendly link) when there is one.
-  var BOOK = "https://github.com/bhanujangid067/countersign-demo/issues/new?title=Book%20a%20call%20about%20Countersign";
-  document.querySelectorAll("[data-book]").forEach(function (a) { a.href = BOOK; a.target = "_blank"; a.rel = "noopener"; });
+  // How to reach us. "Book a call" opens an email with the subject filled in.
+  var EMAIL = "bhanujangid067@gmail.com", PHONE = "";   // PHONE: e.g. "+91 98765 43210"
+  var BOOK = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("A call about Countersign");
+  document.querySelectorAll("[data-book]").forEach(function (a) { a.href = BOOK; });
+  var mail = document.getElementById("mail");
+  mail.href = "mailto:" + EMAIL; mail.textContent = EMAIL;
+  if (PHONE) { var tel = document.getElementById("phone"); tel.href = "tel:" + PHONE.replace(/[^+\d]/g, ""); tel.textContent = PHONE; }
+  else document.getElementById("phoneWrap").hidden = true;
 
   var D = window.COUNTERSIGN;
   if (!D) return;
@@ -313,9 +318,9 @@ footer a { color: var(--muted); }
       timers.push(setTimeout(function () { slip.classList.add(s[1]); }, s[0]));
     });
   }
+  // Plays on its own, again and again: the full story, a pause on the stopped card, then from the top.
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) slip.className = "slip s1 s2 s3 s4 s5";
-  else play();
-  document.getElementById("again").onclick = play;
+  else { play(); setInterval(play, 9000); }
 })();
 </script>
 </body>
