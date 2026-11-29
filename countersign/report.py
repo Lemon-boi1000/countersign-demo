@@ -84,6 +84,12 @@ def comment(verdict: str, callers: dict, money: dict, approval: dict | None,
             lines.append(f"**In total:** {inr_short(money['not_sent_paise'])} that went out last week would be turned away")
         if money.get("over_refund_paise", 0) > 0:
             lines.append(f"**In total:** {inr_short(money['over_refund_paise'])} too much would go out")
+        causes = (money.get("diagnosis") or {}).get("causes") or []
+        if causes:
+            top = causes[0]
+            lines.append(f"**Likely cause:** {top['name']} ({top['explains']:,} of {money['wrong']:,} wrong). "
+                         f"{top['cause']}")
+            lines.append(f"**Suggested fix:** {top['fix']}")
         lines.append("")
 
     if verdict == "approved":
@@ -128,6 +134,13 @@ def comment(verdict: str, callers: dict, money: dict, approval: dict | None,
         found = fc.get("breaking")
         lines.append(f"Format check ({fc['tool']}): "
                      + ("no breaking changes found" if found == 0 else f"{found} breaking change(s)"))
+        lines.append("")
+    skipped = [r for r in money.get("rules", []) if r.get("not_checked_no_column")]
+    if skipped:
+        lines += ["**Rules not checked on every payment** (the replay data lacks a column they need)", ""]
+        for r in skipped:
+            lines.append(f"- `{r['id']}`{' (' + r['pack'] + ' pack)' if r.get('pack') else ''}: "
+                         f"{r['not_checked_no_column']:,} of {money['replayed']:,} not checked")
         lines.append("")
     lines += ["</details>", "", f"Audit record `{audit_id}` · {ARTIFACT_LINK}"]
     if label:
@@ -176,7 +189,8 @@ def main() -> int:
                                    "not_sent_paise": money.get("not_sent_paise", 0),
                                    "over_refund_by_caller": money.get("by_caller", {}),
                                    "rules": money["rules"],
-                                   "examples": money["examples"]},
+                                   "examples": money["examples"],
+                                   "diagnosis": money.get("diagnosis")},
         },
         "sign_off": {
             "needed": verdict != "all clear",

@@ -7,6 +7,9 @@ gateway_log: data/gateway_log.jsonl
 replay_data: data/refunds_last_week.csv
 rules: countersign/rules.yaml
 
+# Compliance packs to check on top of the rules above (see countersign/packs/).
+packs: [india]
+
 # Callers whose code lives in this repo. Countersign runs their code from the PR to see what
 # they will send. Every other caller is judged by the requests recorded in the gateway log.
 clients_in_repo:

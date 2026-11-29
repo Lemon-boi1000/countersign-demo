@@ -1,0 +1,124 @@
+# Countersign money-bug library
+#
+# Every entry is a known way payment code goes wrong. When the money check finds wrong amounts,
+# Countersign compares "what the old code sent" with "what the new code sends" and matches the
+# shape of the difference against these patterns, so the report can say WHY the money changed,
+# not just THAT it changed.
+#
+# How a pattern is spotted (the "spot" field):
+#   ratio        new amount = old amount x value          (e.g. 100 for paise read as rupees)
+#   sign_flip    new amount = minus the old amount        (money sent the wrong way)
+#   small_diff   new and old differ by at most `max_paise` (rounding)
+#   same_diff    most wrong amounts (at least `min_rows`, and `min_share` of them) moved by the
+#                same fixed sum (a fee added or removed)
+#   turned_away  the old code sent money, the new code refuses
+#
+# `tolerance` is how close a ratio must be, as a fraction (0.001 = within 0.1%).
+# The first pattern that matches a row wins, so put the most specific patterns first.
+# `only_if` limits a pattern to rows where a column has (or doesn't have) a value; rows without
+# that column skip the pattern.
+# `seen_in` lists real incidents of this kind of bug. Only add an incident you can link to.
+
+version: 1
+patterns:
+  - id: zero-decimal-currency
+    name: Currency without paise treated as if it had them
+    spot: {ratio: 0.01, tolerance: 0.001}
+    only_if: {field: currency, not: INR}
+    cause: >-
+      Some currencies, such as the Japanese yen, have no smaller unit. Code that divides or
+      multiplies by 100 for every currency gets them 100 times wrong.
+    fix: Look up each currency's number of decimal places instead of assuming 100.
+    seen_in:
+      - what: Japanese yen payments charged 100 times too much
+        link: https://kb.cloudblue.com/pdf/en/130934/
+
+  - id: three-decimal-currency
+    name: Currency with 3 decimal places treated as 2
+    spot: {ratio: 10, tolerance: 0.001}
+    only_if: {field: currency, not: INR}
+    cause: >-
+      Currencies such as the Kuwaiti dinar have 1,000 smaller units, not 100. Treating them
+      as 100 makes amounts 10 times wrong.
+    fix: Look up each currency's number of decimal places instead of assuming 100.
+
+  - id: minor-read-as-major
+    name: Paise read as rupees
+    spot: {ratio: 100, tolerance: 0.001}
+    cause: >-
+      The new code treats an amount stored in paise as if it were in rupees, so every
+      amount comes out 100 times too big.
+    fix: >-
+      Keep amounts as whole paise everywhere, and make the unit explicit (for example a
+      `unit` field or an `amount_paise` name) instead of guessing it.
+    seen_in:
+      - what: 7-Eleven fuel customers in the US charged 100 times the price after a software update
+        link: https://abc7news.com/post/hundreds-bay-area-7-eleven-customers-overcharged-100-times-gas/18301544/
+
+  - id: major-read-as-minor
+    name: Rupees read as paise
+    spot: {ratio: 0.01, tolerance: 0.001}
+    cause: >-
+      The new code treats an amount in rupees as if it were in paise, so every amount comes
+      out 100 times too small.
+    fix: Same as above. Agree on one unit (paise) and label it in the field name or a unit field.
+
+  - id: applied-twice
+    name: Applied twice
+    spot: {ratio: 2, tolerance: 0.001}
+    cause: >-
+      The same amount is added twice, for example a refund issued by two code paths or a
+      retry that doesn't check whether the first attempt succeeded.
+    fix: Give every money movement an idempotency key, and check it before sending again.
+
+  - id: halved
+    name: Halved
+    spot: {ratio: 0.5, tolerance: 0.001}
+    cause: The amount is split or divided once too often, so only half goes out.
+    fix: Check where the amount is divided (split payments, instalments, shared fees).
+
+  - id: gst-added-again
+    name: GST added again
+    spot: {ratio: 1.18, tolerance: 0.002}
+    cause: >-
+      18% GST is added to an amount that already included GST, so the customer is charged
+      tax on tax.
+    fix: Store whether each amount is before or after tax, and add GST in one place only.
+
+  - id: gst-removed
+    name: GST taken off by mistake
+    spot: {ratio: 0.847458, tolerance: 0.002}  # 1 / 1.18
+    cause: An amount that already included 18% GST has the GST taken out again.
+    fix: Store whether each amount is before or after tax, and remove GST in one place only.
+
+  - id: sign-flip
+    name: Money sent the wrong way
+    spot: {sign_flip: true}
+    cause: >-
+      The new amount is the old one with the sign reversed, so a refund becomes a charge or
+      a credit becomes a debit.
+    fix: Use separate fields or types for money in and money out instead of positive and negative numbers.
+
+  - id: rounding
+    name: Rounding changed
+    spot: {small_diff: true, max_paise: 1}
+    cause: >-
+      Amounts moved by a paisa, usually because the code now rounds differently or uses
+      floating-point numbers for money.
+    fix: Do money maths in whole paise (integers), and round once, at a single agreed step.
+
+  - id: fixed-fee-changed
+    name: A fixed fee added or removed
+    spot: {same_diff: true, min_rows: 3, min_share: 0.8}
+    cause: >-
+      Most wrong amounts moved by exactly the same sum, which usually means a fixed fee or
+      charge was added or dropped.
+    fix: Check whether the fee change was intended, and that it applies only where it should.
+
+  - id: newly-refused
+    name: Payments now turned away
+    spot: {turned_away: true}
+    cause: >-
+      The old code sent this money and the new code refuses it, often because of a new limit,
+      a stricter check, or a crash in the new code.
+    fix: If the refusal is intended, confirm it with the payments lead. If not, check the new validation and error handling.
