@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Countersign</title>
-<meta name="description" content="Countersign: code that moves money gets a second signature.">
+<meta name="description" content="Countersign: risky code changes get a second signature.">
 <script>
   // Links into the demo used to point at this page (for example #/change?play=fix). Send them on.
   function toDemo() { if (/^#\//.test(location.hash)) location.replace("demo.html" + location.hash); }
@@ -30,8 +30,8 @@
 <main>
   <div class="wrap hero">
     <div>
-      <h1>Code that moves money gets a second signature.</h1>
-      <p class="lead">Countersign replays last week's payments through every pull request. If any amount changes, the change waits for the payments lead to sign.</p>
+      <h1>Risky code changes get a second signature.</h1>
+      <p class="lead">Countersign replays last week's real traffic through every pull request. If the results change, the change waits for a named person to sign. We're starting with code that moves money, where one wrong change costs the most.</p>
       <div class="go">
         <a class="btn primary" href="demo.html#/change?play=fix">Watch it catch a bug</a>
         <a class="btn" href="contact.html">Book a 15-minute call</a>
@@ -54,10 +54,14 @@
     </div>
   </div>
 
+  <div class="statement" id="statement">
+    <div class="pin"><div class="wrap"><p id="statementText">Every test passed. The change was still wrong. Countersign checks what a change actually does to real traffic, and a named person signs before it goes live.</p></div></div>
+  </div>
+
   <section>
     <div class="wrap reveal">
       <h2 id="proofTitle">Every test passed. Refunds were still wrong.</h2>
-      <p class="lead">Tests check what the developer expected. Countersign checks what actually happens to the money, using last week's real traffic.</p>
+      <p class="lead">Tests check what the developer expected. Countersign checks what the change actually does, using last week's real traffic. Here's an example from payments.</p>
       <div class="proof">
         <div>
           <div class="tablewrap"><table>
@@ -84,16 +88,16 @@
   <section id="how">
     <div class="wrap reveal">
       <h2>How it works</h2>
-      <p class="lead">One more check on every pull request, inside your own CI. Maker–checker only works if the maker can't switch off the checker.</p>
+      <p class="lead">One more check on every pull request, inside your own CI. It works for any API: today's build checks code that moves money, and other kinds of API come next.</p>
       <div class="steps">
-        <div><div class="num">1</div><h3>Replay last week</h3><p>Last week's payments go through the old code and the new code, side by side.</p></div>
-        <div><div class="num">2</div><h3>Compare every amount</h3><p>Any amount that changes, or breaks a money rule, is shown with the exact order and the likely cause.</p></div>
-        <div><div class="num">3</div><h3>Stop, or sign</h3><p>The developer fixes it, or the payments lead signs for this exact change. Either way, the decision is recorded.</p></div>
+        <div><div class="num">1</div><h3>Replay last week</h3><p>Last week's real requests go through the old code and the new code, side by side.</p></div>
+        <div><div class="num">2</div><h3>Compare every result</h3><p>Any result that changes, or breaks a rule, is shown with the exact request and the likely cause.</p></div>
+        <div><div class="num">3</div><h3>Stop, or sign</h3><p>The developer fixes it, or the person who owns that service signs for this exact change. Either way, the decision is recorded.</p></div>
       </div>
       <div class="trust">
         <div><h3>The change can't judge itself</h3><p>Each branch's code runs in its own process with no secrets. If anything looks wrong, the change is stopped, not waved through.</p></div>
         <div><h3>A record nobody can quietly edit</h3><p>Every decision goes into a chained audit log. Change any old record and the chain breaks.</p></div>
-        <div><h3>Indian payment rules built in</h3><p>IMPS limits, negative refunds and more, each with its NPCI or RBI source and date.</p></div>
+        <div><h3>Rules with their sources</h3><p>Write your own, or start from a pack. The first is Indian payments: IMPS limits, negative refunds and more, each with its NPCI or RBI source and date.</p></div>
         <div><h3>Runs in your own CI</h3><p>It's a GitHub Action in your repository. Nothing is sent to us.</p></div>
       </div>
     </div>
@@ -113,8 +117,8 @@
     <div class="wrap reveal">
       <div class="signed">Countersigned</div>
       <p class="fine" style="margin-top:10px">Signed for change #482 after the fix. Every amount matched.</p>
-      <h2>Do your payment changes get a second signature?</h2>
-      <p class="lead">We're looking for one payments team to try Countersign on a single service. Tell us how you check money changes today.</p>
+      <h2>Do your risky changes get a second signature?</h2>
+      <p class="lead">We're looking for one team to try Countersign on a single service, starting with one that moves money. Tell us how you check risky changes today.</p>
       <div class="go">
         <a class="btn primary" href="demo.html#/change">Open the demo</a>
         <a class="btn" href="contact.html">Book a 15-minute call</a>
@@ -134,11 +138,10 @@
 <script>
 (function () {
   "use strict";
-  // The opening: once per visit, the mark is inked in full screen, then the page comes up.
+  // The opening: on every visit, the mark is inked in full screen on dark, holds, then opens onto the page.
   // Click, a key or a scroll skips it, and people who ask for less motion never see it.
-  var intro = document.getElementById("intro"), seen = false;
-  try { seen = sessionStorage.getItem("cs-intro") === "1"; sessionStorage.setItem("cs-intro", "1"); } catch (e) {}
-  if (!seen && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  var intro = document.getElementById("intro");
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     intro.hidden = false;
     document.body.classList.add("intro-on");
     void intro.offsetWidth;   // lay it out first, so the animation starts from the beginning
@@ -147,11 +150,38 @@
       if (done) return; done = true;
       intro.classList.add("leave");
       document.body.classList.remove("intro-on");
-      setTimeout(function () { intro.hidden = true; }, 750);
+      setTimeout(function () { intro.hidden = true; }, 1050);
       ["click", "keydown", "wheel", "touchstart"].forEach(function (ev) { window.removeEventListener(ev, finish); });
     };
-    setTimeout(finish, 2700);
+    setTimeout(finish, 4300);
     ["click", "keydown", "wheel", "touchstart"].forEach(function (ev) { window.addEventListener(ev, finish, { passive: true }); });
+  }
+
+  // Scroll effects: the top of the page settles back, the pinned statement lights up word by word,
+  // and the video grows to full size as it arrives.
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var hero = document.querySelector(".hero"), statement = document.getElementById("statement"), video = document.querySelector(".video");
+  var text = document.getElementById("statementText");
+  text.innerHTML = text.textContent.split(" ").map(function (w) {
+    return '<span class="w' + (/wrong\./.test(w) ? " hot" : "") + '">' + esc(w) + "</span>";
+  }).join(" ");
+  var lights = text.querySelectorAll(".w"), ticking = false;
+  var clamp = function (x) { return Math.max(0, Math.min(1, x)); };
+  function onScroll() {
+    ticking = false;
+    var h = innerHeight;
+    hero.style.setProperty("--hp", clamp(scrollY / (hero.offsetHeight * .9)).toFixed(3));
+    var r = statement.getBoundingClientRect(), p = clamp(-r.top / (r.height - h));
+    var lit = Math.ceil(p * 1.2 * lights.length);
+    lights.forEach(function (w, i) { w.classList.toggle("on", i < lit); });
+    var v = video.getBoundingClientRect();
+    video.style.setProperty("--vp", clamp((h - v.top) / (h * .75)).toFixed(3));
+  }
+  if (calm) lights.forEach(function (w) { w.classList.add("on"); });
+  else {
+    window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+    window.addEventListener("resize", onScroll);
+    onScroll();
   }
 
   // Sections ease in as they come into view.

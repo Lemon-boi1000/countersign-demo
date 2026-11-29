@@ -140,27 +140,45 @@ header .btn.primary { color: var(--pen-ink); }
 /* The demo video, played from this site. */
 .video video { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; }
 
-/* Sections ease in as they scroll into view (only when scripts run). */
-.js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .7, .2, 1); }
-.js .reveal.in { opacity: 1; transform: none; }
+/* Scrolling, the Apple way: each section's parts rise in one after another as they come into view,
+   the top of the page settles back as you leave it, one statement is pinned while its words light up,
+   and the video grows to full size as it arrives. All of it is off for people who ask for less motion. */
+.js .reveal > * { opacity: 0; transform: translateY(44px); transition: opacity 1s ease, transform 1.1s cubic-bezier(.16, 1, .3, 1); }
+.js .reveal.in > * { opacity: 1; transform: none; }
+.js .reveal.in > :nth-child(2) { transition-delay: .1s; } .js .reveal.in > :nth-child(3) { transition-delay: .2s; }
+.js .reveal.in > :nth-child(4) { transition-delay: .3s; } .js .reveal.in > :nth-child(n+5) { transition-delay: .4s; }
+.hero > * { transform: translateY(calc(var(--hp, 0) * -60px)) scale(calc(1 - var(--hp, 0) * .06)); opacity: calc(1 - var(--hp, 0) * .8); transform-origin: center top; will-change: transform, opacity; }
+.statement { height: 260vh; border-top: 1px solid var(--rule); position: relative; }
+.statement .pin { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
+.statement p { margin: 0; font-size: clamp(34px, 5.4vw, 76px); line-height: 1.1; font-weight: 600; letter-spacing: -.03em; max-width: 20ch; }
+.statement .w { opacity: .13; transition: opacity .35s ease; }
+.statement .w.on { opacity: 1; }
+.statement .w.hot { color: var(--stop); }
+.video { transform: scale(calc(.84 + var(--vp, 1) * .16)); transform-origin: center top; will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  .hero > *, .video { transform: none !important; opacity: 1 !important; }
+  .statement { height: auto; padding: 96px 0; } .statement .pin { position: static; height: auto; } .statement .w { opacity: 1; }
+}
 
 /* The opening: the mark is inked in, full screen, then the page comes up behind it. */
 .intro[hidden] { display: none; }
-.intro { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
-.intro .logo-mark { height: min(30vh, 220px); width: auto; color: var(--ink); overflow: visible; }
-.intro .logo-word { height: min(6vh, 46px); width: auto; color: var(--ink); opacity: 0; transform: translateY(14px); }
-.intro .hk { stroke: currentColor; stroke-width: 7; stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: 0; }
+.intro { position: fixed; inset: 0; z-index: 50; background: #111110; color: #f2efe9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; }
+.intro .logo-mark { height: min(44vh, 340px); width: auto; color: #f2efe9; overflow: visible; }
+.intro .logo-word { height: min(8vh, 66px); width: auto; color: #f2efe9; opacity: 0; transform: translateY(18px); }
+.intro .hk { stroke: currentColor; stroke-width: 6; stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: 0; }
 .intro .spk { transform-box: fill-box; transform-origin: center; transform: scale(0); }
-.intro.play .hk1 { animation: ink 1.1s .15s cubic-bezier(.55, 0, .3, 1) forwards; }
-.intro.play .hk2 { animation: ink 1.1s .45s cubic-bezier(.55, 0, .3, 1) forwards; }
-.intro.play .spk { animation: spark .45s 1.45s cubic-bezier(.3, 1.6, .5, 1) forwards; }
-.intro.play .logo-word { animation: rise .6s 1.6s ease forwards; }
-.intro.leave { animation: leave .7s cubic-bezier(.6, 0, .2, 1) forwards; }
-@keyframes ink { 75% { stroke-dashoffset: 0; fill-opacity: 0; stroke-width: 7; } 100% { stroke-dashoffset: 0; fill-opacity: 1; stroke-width: 0; } }
-@keyframes spark { to { transform: scale(1); } }
+.intro.play .hk1 { animation: ink 1.7s .2s cubic-bezier(.55, 0, .3, 1) forwards; }
+.intro.play .hk2 { animation: ink 1.7s .7s cubic-bezier(.55, 0, .3, 1) forwards; }
+.intro.play .spk { animation: spark .6s 2.35s cubic-bezier(.3, 1.7, .5, 1) forwards; }
+.intro.play .logo-word { animation: rise .9s 2.5s cubic-bezier(.2, .7, .2, 1) forwards; }
+.intro.leave { animation: leave 1s cubic-bezier(.7, 0, .2, 1) forwards; }
+.intro.leave .logo-mark, .intro.leave .logo-word { animation: grow 1s cubic-bezier(.7, 0, .2, 1) forwards; }
+@keyframes ink { 70% { stroke-dashoffset: 0; fill-opacity: 0; stroke-width: 6; } 100% { stroke-dashoffset: 0; fill-opacity: 1; stroke-width: 0; } }
+@keyframes spark { 60% { transform: scale(1.5); } to { transform: scale(1); } }
 @keyframes rise { to { opacity: 1; transform: none; } }
-@keyframes leave { to { opacity: 0; transform: scale(1.08); visibility: hidden; } }
-.intro-skip { position: absolute; bottom: 28px; font-size: 14px; color: var(--muted); background: none; border: 0; cursor: pointer; font-family: inherit; }
+@keyframes leave { 40% { opacity: 1; } to { opacity: 0; visibility: hidden; } }
+@keyframes grow { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(1.25); } }
+.intro-skip { position: absolute; bottom: 28px; font-size: 14px; color: #8a857d; background: none; border: 0; cursor: pointer; font-family: inherit; }
 body.intro-on { overflow: hidden; }
 
 /* The contact page. */
