@@ -1,6 +1,6 @@
 :root {
-  --bg: #ebe7e0; --card: #faf9f6; --ink: #1a1a1a; --ink-2: #4a463f; --muted: #6e6960; --rule: #d6d0c4; --rule-2: #c8c1b4;
-  --spark: #f27236; --pen: #226192; --pen-ink: #ffffff; --pen-text: #226192; --stop: #b3261e; --clear: #17734a; --tile: #1a1a1a; --tile-ink: #ffffff;
+  --bg: #f6f7f9; --card: #ffffff; --ink: #12151c; --ink-2: #3a414d; --muted: #6a7282; --rule: #e6e8ec; --rule-2: #d3d7de;
+  --spark: #f27236; --pen: #226192; --pen-ink: #ffffff; --pen-text: #226192; --stop: #b3261e; --clear: #17734a; --tile: #12151c; --tile-ink: #ffffff;
   --font-ui: "IBM Plex Sans", system-ui, sans-serif; --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --font-sign: "Mrs Saint Delafield", "Snell Roundhand", cursive;
   color-scheme: light;
@@ -23,7 +23,7 @@ h2 { font-size: 40px; line-height: 1.15; font-weight: 600; max-width: 20ch; }
 
 /* header */
 header { padding: 22px 0; position: sticky; top: 0; z-index: 20; transition: background .25s, box-shadow .25s, padding .25s; }
-header.scrolled { padding: 12px 0; background: rgba(235, 231, 224, .86); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); box-shadow: 0 1px 0 var(--rule); }
+header.scrolled { padding: 12px 0; background: rgba(246, 247, 249, .86); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); box-shadow: 0 1px 0 var(--rule); }
 header .wrap { display: flex; align-items: center; gap: 28px; }
 .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; margin-right: auto; }
 .tile { width: 42px; height: 42px; border-radius: 9px; background: var(--tile); color: var(--tile-ink); display: grid; place-items: center; }
@@ -40,7 +40,7 @@ header .wrap > .btn + .btn { margin-left: -16px; }
 .go { display: flex; flex-wrap: wrap; gap: 14px; margin: 34px 0 18px; }
 
 /* the refund instruction card */
-.slip { background: var(--card); border: 1px solid var(--rule-2); border-radius: 4px; padding: 30px 32px 26px; box-shadow: 0 24px 60px rgba(30, 25, 15, .12); }
+.slip { background: var(--card); border: 1px solid var(--rule-2); border-radius: 4px; padding: 30px 32px 26px; box-shadow: 0 24px 60px rgba(18, 21, 28, .12); }
 .slip-h { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 18px; border-bottom: 1px dashed var(--rule-2); }
 .slip-h b { font-size: 16px; }
 .slip-h .mono { color: var(--muted); font-size: 14px; }
@@ -147,9 +147,9 @@ header .btn.primary { color: var(--pen-ink); }
 
 /* The opening: the mark is inked in, full screen, then the page comes up behind it. */
 .intro[hidden] { display: none; }
-.intro { position: fixed; inset: 0; z-index: 50; background: #111110; color: #f2efe9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; }
-.intro .logo-mark { height: min(44vh, 340px); width: auto; color: #f2efe9; overflow: visible; }
-.intro .logo-word { height: min(8vh, 66px); width: auto; color: #f2efe9; opacity: 0; transform: translateY(18px); }
+.intro { position: fixed; inset: 0; z-index: 50; background: #0e1014; color: #e9ebef; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; }
+.intro .logo-mark { height: min(44vh, 340px); width: auto; color: #e9ebef; overflow: visible; }
+.intro .logo-word { height: min(8vh, 66px); width: auto; color: #e9ebef; opacity: 0; transform: translateY(18px); }
 .intro .hk { stroke: currentColor; stroke-width: 6; stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: 0; }
 .intro .spk { transform-box: fill-box; transform-origin: center; transform: scale(0); }
 .intro.play .hk1 { animation: ink 1.7s .2s cubic-bezier(.55, 0, .3, 1) forwards; }
@@ -163,7 +163,7 @@ header .btn.primary { color: var(--pen-ink); }
 @keyframes rise { to { opacity: 1; transform: none; } }
 @keyframes leave { 40% { opacity: 1; } to { opacity: 0; visibility: hidden; } }
 @keyframes grow { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(1.25); } }
-.intro-skip { position: absolute; bottom: 28px; font-size: 14px; color: #8a857d; background: none; border: 0; cursor: pointer; font-family: inherit; }
+.intro-skip { position: absolute; bottom: 28px; font-size: 14px; color: #8a92a0; background: none; border: 0; cursor: pointer; font-family: inherit; }
 body.intro-on { overflow: hidden; }
 
 /* The contact page. */
