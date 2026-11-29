@@ -68,6 +68,21 @@ def test_evidence_fingerprints_every_input():
     assert all(len(v["sha256"]) == 64 for v in ev.values())
 
 
+def test_evidence_covers_packs_for_a_repo_without_a_countersign_folder(tmp_path):
+    """A repo that uses the GitHub Action has no countersign/ folder of its own. The packs and the
+    money-bug library it ran with must still be fingerprinted, from where Countersign loaded them."""
+    repo = tmp_path / "their-repo"
+    (repo / "data").mkdir(parents=True)
+    for name in ("refunds_last_week.csv", "gateway_log.jsonl"):
+        shutil.copy(ROOT / "data" / name, repo / "data" / name)
+    shutil.copy(ROOT / "countersign" / "rules.yaml", repo / "rules.yaml")
+    config = {**yaml.safe_load((ROOT / "countersign.yaml").read_text()), "rules": "rules.yaml"}
+    (repo / "countersign.yaml").write_text(yaml.safe_dump(config))
+    ev = audit.evidence(repo, config)
+    assert {"pack:india", "money_bug_library", "rules", "replay_data"} <= set(ev)
+    assert ev["pack:india"]["path"] == "countersign/packs/india.yaml"
+
+
 def test_the_export_is_readable(tmp_path):
     text = audit.export(ledger_with(tmp_path))
     assert "Chain check: intact" in text and "| 2026-11-03 10:00 | 3 |" in text

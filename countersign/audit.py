@@ -36,19 +36,36 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+HERE = Path(__file__).resolve().parent  # Countersign's own folder
+
+
 def evidence(base: Path, config: dict) -> dict:
-    """Fingerprints of every input a decision used, read from the base branch."""
+    """Fingerprints of every input a decision used.
+
+    The config, rules, replay data and gateway log come from the base branch of the repo being
+    checked. The money-bug library and the compliance packs ship with Countersign itself (the
+    GitHub Action brings them), so they are fingerprinted where Countersign loaded them from.
+    """
     base = Path(base)
+    config_file = base / "countersign.yaml"
     files = {
-        "config": base / "countersign.yaml",
+        "config": config_file if config_file.exists() else base / "countersign" / "config.yaml",
         "rules": base / config["rules"],
-        "money_bug_library": base / "countersign" / "library" / "money_bugs.yaml",
+        "money_bug_library": HERE / "library" / "money_bugs.yaml",
         "replay_data": base / config["replay_data"],
         "gateway_log": base / config["gateway_log"],
     }
     for name in config.get("packs") or []:
-        files[f"pack:{name}"] = base / "countersign" / "packs" / f"{name}.yaml"
-    return {name: {"path": str(path.relative_to(base)), "sha256": sha256_file(path)}
+        files[f"pack:{name}"] = HERE / "packs" / f"{name}.yaml"
+
+    def shown(path: Path) -> str:
+        path = path.resolve()
+        for root, label in ((base.resolve(), ""), (HERE, "countersign/")):
+            if path.is_relative_to(root):
+                return label + str(path.relative_to(root))
+        return str(path)
+
+    return {name: {"path": shown(path), "sha256": sha256_file(path)}
             for name, path in files.items() if path.exists()}
 
 
