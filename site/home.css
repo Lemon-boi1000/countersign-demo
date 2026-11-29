@@ -191,9 +191,13 @@ body.intro-on { overflow: hidden; }
   .way .value { font-size: 20px; }
 }
 
-/* Page transitions (transitions.js): pages rise in, and fade up and out when you leave. */
-html.page-in body { animation: page-in .5s cubic-bezier(.2, .7, .2, 1) both; }
-html.page-out body { opacity: 0; transform: translateY(-10px); transition: opacity .26s ease, transform .26s ease; }
-@keyframes page-in { from { opacity: 0; transform: translateY(12px); } }
+/* Page transitions (transitions.js): pages fade and rise in, and fade out when you leave.
+   Only opacity on the body: moving the body would knock fixed and sticky parts (the opening,
+   the header, the demo's side panels) out of place. The rise is on the main content only. */
+html.page-in body { animation: page-fade .45s ease backwards; }
+html.page-in main { animation: page-rise .55s cubic-bezier(.2, .7, .2, 1) backwards; }
+html.page-out body { opacity: 0; transition: opacity .26s ease; }
+@keyframes page-fade { from { opacity: 0; } }
+@keyframes page-rise { from { transform: translateY(14px); } }
 html { scroll-padding-top: 84px; }
-@media (prefers-reduced-motion: reduce) { html.page-in body { animation: none; } html.page-out body { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html.page-in body, html.page-in main { animation: none; } html.page-out body { transition: none; } }
