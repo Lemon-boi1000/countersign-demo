@@ -1,0 +1,99 @@
+# Keeps the audit trail on the audit-trail branch:
+#   - after every Countersign run on a pull request, its audit record is added to the hash-chained
+#     ledger (ledger.jsonl), and the new chain head is published as a signed attestation;
+#   - after every push to main, the money fingerprint of the new release is added to
+#     money-history.jsonl and compared with the release before.
+#
+# Why an attestation: anyone with write access could rewrite the whole ledger and rebuild every link.
+# The attestation records the ledger's fingerprint in GitHub's attestation store and Sigstore's public
+# transparency log, which nobody on the team can edit. To check the ledger against it:
+#   gh attestation verify ledger.jsonl --repo <owner>/<repo>
+name: Countersign audit trail
+
+on:
+  workflow_run:
+    workflows: [Countersign]
+    types: [completed]
+  push:
+    branches: [main]
+
+permissions:
+  contents: write      # push to the audit-trail branch
+  actions: read        # download the audit record from the Countersign run
+  id-token: write      # sign the attestation
+  attestations: write
+
+# One writer at a time, so two runs never append to the ledger at once.
+concurrency:
+  group: countersign-audit-trail
+  cancel-in-progress: false
+
+jobs:
+  ledger:
+    name: Add the decision to the audit ledger
+    # Only runs from this repo: a pull request from a fork runs its own workflow file, so its
+    # audit record can't be trusted.
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+    steps:
+      - uses: actions/checkout@v7        # Countersign's code, from main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Get the audit record from the Countersign run
+        id: record
+        run: |
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" -p "countersign-audit-*-run${RUN_ID}-${ATTEMPT}" -D artifact
+          record=$(find artifact -name audit.json | head -1)
+          if [ -z "$record" ]; then echo "::warning::No audit record in run $RUN_ID (attempt $ATTEMPT)"; exit 0; fi
+          echo "path=$record" >> "$GITHUB_OUTPUT"
+      - name: Check the ledger, then add the record
+        if: steps.record.outputs.path
+        run: |
+          set -o pipefail
+          scripts/audit_trail.sh open
+          python -m countersign.audit verify --ledger trail/ledger.jsonl
+          python -m countersign.audit append --record "${{ steps.record.outputs.path }}" --ledger trail/ledger.jsonl | tee append.txt
+          python -m countersign.audit export --ledger trail/ledger.jsonl --out trail/report.md
+          scripts/audit_trail.sh save "Audit record from Countersign run $RUN_ID (attempt $ATTEMPT)"
+          {
+            echo "### Audit ledger"
+            echo
+            grep -E "^(Audit record|Chain head)" append.txt | sed 's/^/- /'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish the ledger's fingerprint outside the team's control
+        if: steps.record.outputs.path
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: trail/ledger.jsonl
+
+  history:
+    name: Add this release to the money history
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Record the money fingerprint and compare it with the last release
+        run: |
+          set -o pipefail
+          scripts/audit_trail.sh open
+          python -m countersign.history record --repo . --release "${GITHUB_SHA::7}" --commit "$GITHUB_SHA" --history trail/money-history.jsonl
+          if ! python -m countersign.history compare --history trail/money-history.jsonl | tee compare.txt; then
+            echo "::warning::The money moved between releases. See the job summary."
+          fi
+          scripts/audit_trail.sh save "Money fingerprint for main at ${GITHUB_SHA::7}"
+          { echo "### Money history"; echo; echo '```'; cat compare.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

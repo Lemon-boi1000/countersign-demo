@@ -120,6 +120,12 @@ It runs in the company's own CI (here, GitHub Actions in their own repo). Nothin
 ### Why a PR can't switch Countersign off
 Countersign's code, rules and replay data are taken from the **base branch** (the trusted, already-merged code), not from the PR being checked.
 
+### The audit trail (`countersign/audit.py`, `countersign/history.py`)
+- After every Countersign run, a workflow (`.github/workflows/audit-trail.yml`) adds its audit record to a **ledger** on the `audit-trail` branch. Each record holds the fingerprint of the one before it, so editing, removing or reordering an old record breaks the chain, and `python -m countersign.audit verify --ledger ledger.jsonl` says where.
+- Whoever can write to the branch could still rebuild the whole chain. So after each record, the workflow publishes the ledger's fingerprint as a signed **attestation**, kept by GitHub and in Sigstore's public log, where nobody on the team can change it. To check a ledger against it: `gh attestation verify ledger.jsonl --repo <owner>/<repo>`.
+- Each record also fingerprints the exact rules, packs, money-bug library and data the decision used.
+- After every merge to `main`, the same workflow saves a **money fingerprint** of the release (how much goes out compared with what was asked, per app) to `money-history.jsonl`, and warns if it moved by more than 0.5% since the last release. That catches money that drifts slowly over many small changes.
+
 ---
 
 ## Use it on your own repo
