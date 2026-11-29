@@ -189,3 +189,10 @@ body.intro-on { overflow: hidden; }
   .ways { grid-template-columns: minmax(0, 1fr); }
   .way .value { font-size: 20px; }
 }
+
+/* Page transitions (transitions.js): pages rise in, and fade up and out when you leave. */
+html.page-in body { animation: page-in .5s cubic-bezier(.2, .7, .2, 1) both; }
+html.page-out body { opacity: 0; transform: translateY(-10px); transition: opacity .26s ease, transform .26s ease; }
+@keyframes page-in { from { opacity: 0; transform: translateY(12px); } }
+html { scroll-padding-top: 24px; }
+@media (prefers-reduced-motion: reduce) { html.page-in body { animation: none; } html.page-out body { transition: none; } }
