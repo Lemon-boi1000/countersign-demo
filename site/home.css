@@ -22,7 +22,8 @@ h2 { font-size: 40px; line-height: 1.15; font-weight: 600; max-width: 20ch; }
 .fine { font-size: 14px; color: var(--muted); }
 
 /* header */
-header { padding: 28px 0; }
+header { padding: 22px 0; position: sticky; top: 0; z-index: 20; transition: background .25s, box-shadow .25s, padding .25s; }
+header.scrolled { padding: 12px 0; background: rgba(235, 231, 224, .86); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); box-shadow: 0 1px 0 var(--rule); }
 header .wrap { display: flex; align-items: center; gap: 28px; }
 .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; margin-right: auto; }
 .tile { width: 42px; height: 42px; border-radius: 9px; background: var(--tile); color: var(--tile-ink); display: grid; place-items: center; }
@@ -194,5 +195,5 @@ body.intro-on { overflow: hidden; }
 html.page-in body { animation: page-in .5s cubic-bezier(.2, .7, .2, 1) both; }
 html.page-out body { opacity: 0; transform: translateY(-10px); transition: opacity .26s ease, transform .26s ease; }
 @keyframes page-in { from { opacity: 0; transform: translateY(12px); } }
-html { scroll-padding-top: 24px; }
+html { scroll-padding-top: 84px; }
 @media (prefers-reduced-motion: reduce) { html.page-in body { animation: none; } html.page-out body { transition: none; } }

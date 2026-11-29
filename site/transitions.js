@@ -8,6 +8,14 @@
   var root = document.documentElement;
   root.classList.add("page-in");
 
+  // The header turns solid once the page has scrolled under it.
+  var header = document.querySelector("header");
+  if (header) {
+    var mark = function () { header.classList.toggle("scrolled", scrollY > 8); };
+    window.addEventListener("scroll", mark, { passive: true });
+    mark();
+  }
+
   // Coming back with the browser's Back button can restore a faded-out page; show it again.
   window.addEventListener("pageshow", function () { root.classList.remove("page-out"); });
 
