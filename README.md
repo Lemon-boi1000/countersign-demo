@@ -114,11 +114,31 @@ The repo plays two roles at once:
 - Countersign posts **one** comment on the PR, adds the `needs-payments-lead` label and asks the payments lead to review.
 - It saves an **audit record** (PR, commit, checks run, results, who approved, when) as a file attached to the GitHub run, and links it in the comment.
 
-### Why the code and data never leave the company
+### Where the code and data go
 It runs in the company's own CI (here, GitHub Actions in their own repo). Nothing is sent to us.
+Note that GitHub-hosted runners are GitHub's machines: a company that can't put payment data
+there would use self-hosted runners and a masked export of last week's payments.
 
 ### Why a PR can't switch Countersign off
-Countersign's code, rules and replay data are taken from the **base branch** (the trusted, already-merged code), not from the PR being checked.
+Maker–checker only works if the maker can't switch off the checker. So:
+
+1. **Countersign's code, rules, packs and replay data come from the base branch** (the trusted,
+   already-merged code), never from the PR being checked.
+2. **The PR's code never runs inside Countersign.** Each branch's code runs in its own process
+   (`countersign/replay_worker.py`, started by `countersign/sandbox.py`) and only prints amounts
+   as plain data. A PR that tries to rewrite the rules check or fake the old code's results has
+   nothing to reach (`tests/test_isolation.py` tries both).
+3. **That process gets no secrets:** a clean environment, no `GITHUB_TOKEN`, a time limit. In the
+   workflow, only the two steps that talk to GitHub get the token, and checkouts don't save it to disk.
+4. **It fails closed.** If the results are missing, malformed or late, or Countersign's own files
+   change while the PR's code runs, the change is stopped instead of guessed.
+
+What this doesn't cover yet, honestly:
+- The separate process runs as the same user on the same machine, so determined code could
+  still read or change other files, or leave a process running. The next layer is running each
+  branch in a locked-down container (read-only files, no network).
+- Code can always behave differently under test than in production. Countersign checks what the
+  code does; code review still has to check what the code is.
 
 ### The audit trail (`countersign/audit.py`, `countersign/history.py`)
 - After every Countersign run, a workflow (`.github/workflows/audit-trail.yml`) adds its audit record to a **ledger** on the `audit-trail` branch. Each record holds the fingerprint of the one before it, so editing, removing or reordering an old record breaks the chain, and `python -m countersign.audit verify --ledger ledger.jsonl` says where.

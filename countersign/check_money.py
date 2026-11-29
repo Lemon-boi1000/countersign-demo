@@ -2,6 +2,8 @@
 
 Replays last week's refunds (masked sample data) through the old code and the new code,
 building each request the way that caller really sends it, then checks the money rules.
+The old and new code each run in a separate process (countersign/sandbox.py); this process
+only reads back the amounts, so the code being judged can't change the judging.
 A caller whose code is in this repo is run from the PR; every other caller is rebuilt from
 its recorded requests in the gateway log.
 Exits with 1 if any rule is broken, so the GitHub check fails.
@@ -15,9 +17,10 @@ import sys
 from pathlib import Path
 
 from countersign.diagnose import diagnose, headline
+from countersign.sandbox import UntrustedOutput, fingerprint_files, replay, trusted_files
 from countersign.common import (
-    inr, inr_short, load_config, load_handler, load_yaml, mask_order, paint, read_gateway_log, read_refunds,
-    request_builder, rule_values, write_json,
+    inr, inr_short, load_config, load_yaml, mask_order, paint, read_gateway_log, read_refunds, rule_values,
+    write_json,
 )
 
 COMPARE = {"<=": operator.le, "<": operator.lt, ">=": operator.ge, ">": operator.gt,
@@ -31,6 +34,20 @@ def send(handler, request: dict, result_amount: str = "refund_paise") -> int | N
         return handler(request)[result_amount]
     except (ValueError, KeyError, TypeError):
         return None
+
+
+def fail_closed(out: Path, config: dict, replayed: int, problem: str) -> int:
+    """The replay can't be trusted: stop the change instead of guessing."""
+    write_json(out, {
+        "check": "is-the-money-right", "noun": config["money"]["noun"], "data_label": config.get("data_label"),
+        "replayed": replayed, "wrong": 0, "rejected": 0, "crashed": 0, "over_refund_paise": 0,
+        "not_sent_paise": 0, "by_caller": {}, "rules": [], "examples": [], "diagnosis": None,
+        "error": problem, "passed": False,
+    })
+    print(paint("Check 2 · Is the money right?", "bold"))
+    print(paint(f"  ✗ Countersign can't trust this replay: {problem}", "red", "bold"))
+    print(paint("  The change is stopped until this is fixed or the payments lead approves it.", "red"))
+    return 1
 
 
 def rule_holds(check: str, values: dict) -> bool:
@@ -78,33 +95,45 @@ def main() -> int:
 
     config = load_config(args.base)
     money = config["money"]
-    noun, nouns, out_field = money["noun"], money["noun"] + "s", money["result_amount"]
+    noun, nouns = money["noun"], money["noun"] + "s"
     # Rules, replay data and the gateway log come from the base branch, so a PR can't weaken
     # the checks on itself. Only the code under test (the API and in-repo callers) comes from the PR.
     rules = load_yaml(args.base / config["rules"])["rules"] + load_pack_rules(args.base, config)
-    old_handler = load_handler(args.base, config["handler"])
-    new_handler = load_handler(args.head, config["handler"])
     refunds = read_refunds(args.base / config["replay_data"], money)
-    ledger = {row["id"]: row["asked"] for row in refunds}
     log = {e["caller"]: e for e in read_gateway_log(args.base / config["gateway_log"])}
-    old_build = {c: request_builder(e, args.base, config, ledger) for c, e in log.items()}
-    new_build = {c: request_builder(e, args.head, config, ledger) for c, e in log.items()}
+
+    # Run the old and the new code, each in its own process (see countersign/sandbox.py). This
+    # process never loads the code it is judging, so that code can't rewrite the rules or the
+    # results. Fingerprint our own files first, to spot anything changing them meanwhile.
+    trusted = fingerprint_files(trusted_files(args.base, config))
+    ids = [row["id"] for row in refunds]
+    try:
+        old_results = replay(args.base, args.base, config, ids)
+        new_results = replay(args.base, args.head, config, ids)
+        if fingerprint_files(trusted_files(args.base, config)) != trusted:
+            raise UntrustedOutput("Countersign's own files changed while the code under test ran")
+    except UntrustedOutput as e:
+        return fail_closed(args.out, config, len(refunds), str(e))
 
     broken_count = {rule["id"]: 0 for rule in rules}
     no_column = {rule["id"]: 0 for rule in rules}  # payments a rule couldn't judge (missing column)
     rejected = 0
     wrong = []
-    for row in refunds:
+    crashed = 0
+    for row, old, new in zip(refunds, old_results, new_results):
         for rule in rules:
             if rule_applies(rule, row) is None:
                 no_column[rule["id"]] += 1
-        before = send(old_handler, old_build[row["caller"]](row), out_field)
-        after = send(new_handler, new_build[row["caller"]](row), out_field)
+        before, after = old["out"], new["out"]
         if after is None:
             if before is not None:
                 rejected += 1
-                wrong.append({"row": row, "before": before, "after": None,
-                              "rule": f"a {noun} that went out before is now turned away"})
+                if new["outcome"] == "crashed":
+                    crashed += 1
+                    reason = f"the new code crashes on a {noun} that went out before ({new['error']})"
+                else:
+                    reason = f"a {noun} that went out before is now turned away"
+                wrong.append({"row": row, "before": before, "after": None, "rule": reason})
             continue
         values = rule_values(row, before, after)
         for rule in rules:
@@ -150,6 +179,7 @@ def main() -> int:
         "replayed": len(refunds),
         "wrong": len(wrong),
         "rejected": rejected,
+        "crashed": crashed,
         "over_refund_paise": over_refund,
         "not_sent_paise": not_sent,
         "by_caller": by_caller,

@@ -26,9 +26,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from countersign.audit import evidence
-from countersign.check_money import send
+from countersign.sandbox import replay
 from countersign.common import (
-    inr_short, load_config, load_handler, paint, read_gateway_log, read_refunds, request_builder,
+    inr_short, load_config, paint, read_gateway_log, read_refunds,
 )
 
 
@@ -53,13 +53,10 @@ def fingerprint(repo: Path, release: str, commit: str | None = None) -> dict:
     repo = Path(repo)
     config = load_config(repo)
     money = config["money"]
-    handler = load_handler(repo, config["handler"])
     rows = read_refunds(repo / config["replay_data"], money)
-    ledger = {row["id"]: row["asked"] for row in rows}
     log = {e["caller"]: e for e in read_gateway_log(repo / config["gateway_log"])}
-    build = {c: request_builder(e, repo, config, ledger) for c, e in log.items()}
-
-    outs = [send(handler, build[row["caller"]](row), money["result_amount"]) for row in rows]
+    # The released code runs in its own process, like in the checks (countersign/sandbox.py).
+    outs = [r["out"] for r in replay(repo, repo, config, [row["id"] for row in rows])]
     by_app = {}
     for row, out in zip(rows, outs):
         app = by_app.setdefault(log[row["caller"]]["name"], {"asked": [], "out": []})

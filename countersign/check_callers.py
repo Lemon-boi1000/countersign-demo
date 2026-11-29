@@ -22,8 +22,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+from countersign.sandbox import UntrustedOutput, fingerprint_files, replay, trusted_files
 from countersign.common import (
-    load_config, load_yaml, paint, read_gateway_log, read_refunds, request_builder, short_count,
+    load_config, load_yaml, paint, read_gateway_log, read_refunds, short_count,
     unit_sent, write_json,
 )
 
@@ -151,6 +152,22 @@ def main() -> int:
     log = read_gateway_log(args.base / config["gateway_log"])
     in_repo = config.get("clients_in_repo") or {}
 
+    # What each caller sends, built by the old and the new code in separate processes
+    # (countersign/sandbox.py), so the PR's caller code can't rewrite this check.
+    trusted = fingerprint_files(trusted_files(args.base, config))
+    ids = [row["id"] for row in refunds]
+    try:
+        old_sent = {r["id"]: r["request"] for r in replay(args.base, args.base, config, ids)}
+        new_sent = {r["id"]: r["request"] for r in replay(args.base, args.head, config, ids)}
+        if fingerprint_files(trusted_files(args.base, config)) != trusted:
+            raise UntrustedOutput("Countersign's own files changed while the code under test ran")
+    except UntrustedOutput as e:
+        write_json(args.out, {"check": "who-will-break", "api": config.get("api_name"), "total": len(log),
+                              "passed": False, "error": str(e), "callers": []})
+        print(paint("Check 1 · Who will break?", "bold"))
+        print(paint(f"  ✗ Countersign can't trust this replay: {e}", "red", "bold"))
+        return 1
+
     callers = []
     for entry in log:
         op = (entry["method"], entry["path"])
@@ -159,8 +176,8 @@ def main() -> int:
         if sends_refunds:
             # What this caller sent before the change, and what it will send after it.
             mine = [row for row in refunds if row["caller"] == entry["caller"]]
-            old_build = request_builder(entry, args.base, config, ledger)
-            new_build = request_builder(entry, args.head, config, ledger)
+            old_build = lambda row: old_sent[row["id"]]
+            new_build = lambda row: new_sent[row["id"]]
             old_requests = [old_build(row) for row in mine[:5]]
             new_requests = [new_build(row) for row in mine[:5]]
             seen = unit_sent(new_requests, ledger, money)
