@@ -700,6 +700,85 @@ body.drawer-open .drawer { transition: transform .42s cubic-bezier(.16, 1, .3, 1
 #view > * { animation: arrive .5s cubic-bezier(.16, 1, .3, 1) both; }
 @keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
 @media (max-width: 880px) { .main { padding: 22px 16px 64px; } .nav-pill::before { display: none; } }
+/* ---------- Dashboard layout ---------- */
+.col { min-width: 0; display: flex; flex-direction: column; }
+.appbar { position: sticky; top: 0; z-index: 15; display: flex; align-items: center; gap: 14px; padding: 12px 40px; min-height: 60px;
+  background: color-mix(in srgb, var(--paper) 82%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--rule); }
+.crumb { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); margin-right: auto; min-width: 0; white-space: nowrap; }
+.crumb b { color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.crumb .sep { color: var(--rule-2); }
+.ws { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); font-weight: 500; }
+.ws-av { width: 22px; height: 22px; border-radius: 6px; background: var(--ink); color: var(--sheet); display: grid; place-items: center; font-size: 10px; font-weight: 700; letter-spacing: .02em; }
+.env { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); border: 1px solid var(--rule-2); border-radius: 999px; padding: 3px 11px; white-space: nowrap; }
+.env .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--caution); }
+.waiting { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--stop); background: var(--stop-soft); border: 1px solid var(--stop-rule); border-radius: 999px; padding: 4px 12px; text-decoration: none; white-space: nowrap; }
+.waiting:hover { text-decoration: none; filter: brightness(.98); }
+.waiting .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--stop); box-shadow: 0 0 0 0 var(--stop); animation: pulse-ring 1.8s ease-out infinite; }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--stop) 45%, transparent); } 100% { box-shadow: 0 0 0 9px transparent; } }
+.me { display: flex; align-items: center; gap: 10px; padding-left: 14px; border-left: 1px solid var(--rule); font-size: 13px; line-height: 1.25; }
+.me .av { width: 32px; height: 32px; font-size: 11.5px; }
+.me span { display: block; color: var(--muted); font-size: 12px; }
+.main { max-width: 1320px; }
+
+.dash-head { align-items: center; }
+.date-chip { font-size: 13px; color: var(--muted); border: 1px solid var(--rule); background: var(--sheet); border-radius: 8px; padding: 6px 12px; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.kpi { padding: 18px 20px 16px; transition: box-shadow .3s, transform .3s cubic-bezier(.16, 1, .3, 1); }
+.kpi:hover { box-shadow: var(--lift-2); transform: translateY(-2px); }
+.kpi-top { display: flex; align-items: center; gap: 10px; }
+.kpi-ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--pen-soft); color: var(--pen); flex: none; }
+.kpi-ic.stop { background: var(--stop-soft); color: var(--stop); }
+.kpi-l { font-size: 13px; color: var(--ink-2); font-weight: 500; line-height: 1.3; }
+.kpi-v { font-size: 32px; font-weight: 600; letter-spacing: -.03em; margin-top: 14px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.kpi-v.stop { color: var(--stop); }
+.kpi-f { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+.dash-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; align-items: start; }
+.dash-grid.wide { grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); }
+table.changes td { vertical-align: middle; }
+table.changes .cn { color: var(--muted); font-variant-numeric: tabular-nums; width: 1%; }
+table.changes .ct { color: var(--ink); font-weight: 600; display: block; }
+table.changes .ct:hover { color: var(--pen); text-decoration: none; }
+table.changes .cs { display: block; font-size: 12.5px; color: var(--muted); }
+table.changes .who-cell { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; }
+table.changes .who-cell .av { width: 24px; height: 24px; font-size: 10px; }
+.cdots { display: inline-flex; gap: 5px; }
+.cdot { width: 9px; height: 9px; border-radius: 50%; background: var(--rule-2); }
+.cdot.ok { background: var(--clear); } .cdot.no { background: var(--stop); } .cdot.warn { background: var(--caution); }
+.cdot.run { background: var(--pen); animation: pulse 1s infinite; }
+.btn.sm { padding: 5px 12px; font-size: 13px; white-space: nowrap; }
+table.changes .ct { min-width: 180px; }
+.inbox-b { padding: 8px 16px 16px; }
+.inbox-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.inbox-item:last-child { border-bottom: 0; }
+.inbox-item b { display: block; font-size: 14px; }
+.inbox-item span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.inbox-empty { display: grid; justify-items: center; text-align: center; gap: 4px; padding: 22px 8px 10px; }
+.inbox-empty b { font-size: 14.5px; }
+.inbox-empty span { font-size: 13px; color: var(--muted); max-width: 26ch; }
+.ok-ring { width: 40px; height: 40px; border-radius: 50%; background: var(--clear-soft); color: var(--clear); display: grid; place-items: center; margin-bottom: 6px; }
+.ok-ring svg { width: 18px; height: 18px; }
+
+.bars { padding: 14px 20px 4px; display: grid; gap: 11px; }
+.hbar { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr) 56px; gap: 12px; align-items: center; font-size: 13px; }
+.bl { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bl .chip { margin-left: 4px; }
+.bt { height: 10px; background: var(--tint); border-radius: 999px; overflow: hidden; }
+.bf { display: block; height: 100%; border-radius: 999px; background: var(--pen); transform-origin: left; animation: grow-bar .9s cubic-bezier(.16, 1, .3, 1) backwards; }
+.bf.stop { background: var(--stop); }
+@keyframes grow-bar { from { transform: scaleX(0); } }
+.bv { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+.chart-note { margin: 10px 20px 16px; font-size: 12.5px; color: var(--muted); }
+
+@media (max-width: 1180px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dash-grid.wide { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1100px) { .me div:last-child, .env { display: none; } }
+@media (max-width: 880px) {
+  .appbar { display: none; }
+  .dash-grid { grid-template-columns: minmax(0, 1fr); }
+  .hbar { grid-template-columns: minmax(0, 130px) minmax(0, 1fr) 46px; }
+}
+@media (max-width: 560px) { .kpis { grid-template-columns: minmax(0, 1fr); } .changes th:nth-child(3), .changes td:nth-child(3), .changes th:nth-child(5), .changes td:nth-child(5) { display: none; } table.changes .ct { min-width: 0; } }
+@media (prefers-reduced-motion: reduce) { .bf, .waiting .pulse { animation: none; } }
 </style>
 </head>
 <body>
@@ -740,7 +819,15 @@ body.drawer-open .drawer { transition: transform .42s cubic-bezier(.16, 1, .3, 1
       <span>A demo on one sample API. People and payments here are made up.</span>
     </div>
   </aside>
-  <main class="main" id="view"></main>
+  <div class="col">
+    <div class="appbar" id="appbar">
+      <div class="crumb"><span class="ws"><span class="ws-av">SP</span>Sample Payments Co.</span><span class="sep">/</span><b id="appbarTitle">Overview</b></div>
+      <span class="env"><span class="dot"></span>Sample data</span>
+      <a class="waiting" id="appbarWaiting" href="#/change" hidden></a>
+      <div class="me"><div class="av lead">AI</div><div><b>Ananya Iyer</b><span>Payments lead</span></div></div>
+    </div>
+    <main class="main" id="view"></main>
+  </div>
 </div>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
@@ -1038,7 +1125,7 @@ body.drawer-open .drawer { transition: transform .42s cubic-bezier(.16, 1, .3, 1
     var waiting = STATES.filter(function (st) { return st.phase === "stopped"; }).length;
     var badge = document.getElementById("navCount");
     badge.hidden = !waiting; badge.textContent = waiting;
-    updateRail(); movePill();
+    updateRail(); movePill(); updateAppbar();
   }
 
   // ---------- Start here ----------
@@ -1086,6 +1173,19 @@ body.drawer-open .drawer { transition: transform .42s cubic-bezier(.16, 1, .3, 1
   }
 
   // ---------- Overview ----------
+  // The bar across the top: where you are, and what's waiting for the payments lead.
+  var TITLES = { welcome: "Start here", overview: "Overview", audit: "Audit log", how: "How it works" };
+  function updateAppbar() {
+    var name = current();
+    document.getElementById("appbarTitle").textContent = changeIndex(name) >= 0 ? "Changes / #" + D.change.number : (TITLES[name] || "Start here");
+    var stopped = STATES.map(function (st, i) { return st.phase === "stopped" ? i : -1; }).filter(function (i) { return i >= 0; });
+    var w = document.getElementById("appbarWaiting");
+    w.hidden = !stopped.length;
+    if (stopped.length) {
+      w.href = "#/" + CHANGES[stopped[0]].change.route;
+      w.innerHTML = '<span class="pulse"></span>' + stopped.length + (stopped.length === 1 ? " change waits" : " changes wait") + " for your signature";
+    }
+  }
   function greeting() {
     var h = new Date().getHours();
     return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
@@ -1100,23 +1200,72 @@ body.drawer-open .drawer { transition: transform .42s cubic-bezier(.16, 1, .3, 1
       : count("idle") === phases.length ? "Rohan has " + words[phases.length].toLowerCase() + " changes to the refund API. Countersign hasn't checked them yet."
       : count("idle") ? "Nothing needs you right now. " + words[count("idle")] + (count("idle") === 1 ? " change hasn't" : " changes haven't") + " been checked yet."
       : "Nothing needs you right now. Every decision is in the audit log.";
-    var cards = CHANGES.map(function (c, i) {
+    var IC = {
+      replay: '<path d="M3.5 9a5.5 5.5 0 1 0 1.6-3.9M3.5 3.6v2.9h2.9"/>',
+      apps: '<rect x="2.5" y="2.5" width="5.2" height="5.2" rx="1.2"/><rect x="10.3" y="2.5" width="5.2" height="5.2" rx="1.2"/><rect x="2.5" y="10.3" width="5.2" height="5.2" rx="1.2"/><rect x="10.3" y="10.3" width="5.2" height="5.2" rx="1.2"/>',
+      wrong: '<circle cx="9" cy="9" r="6.5"/><path d="M6.6 6.6l4.8 4.8M11.4 6.6l-4.8 4.8"/>',
+      money: '<path d="M5 4.5h8M5 7.5h8M8.2 4.5c2.6 0 3.3 3 0 3H5.5L11 13.5"/>'
+    };
+    var kpi = function (icon, tone, label, value, foot) {
+      return '<div class="kpi sheet"><div class="kpi-top"><span class="kpi-ic ' + tone + '"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + IC[icon] + '</svg></span>' +
+        '<span class="kpi-l">' + label + '</span></div><div class="kpi-v ' + tone + '">' + esc(value) + '</div><div class="kpi-f">' + foot + '</div></div>';
+    };
+    // Every change, with its four checks as dots.
+    var dot = function (state) { return '<span class="cdot ' + (state === "pass" ? "ok" : state === "fail" ? "no" : state === "warn" ? "warn" : state === "running" ? "run" : "") + '"></span>'; };
+    var rows = CHANGES.map(function (c, i) {
       var st = STATES[i], p = st.phase;
-      return '<section class="sheet attention"' + (i ? ' style="margin-top:10px"' : "") + '>' + av(DEV, "lg") +
-        '<div class="what"><b>' + esc(c.change.title) + ' <span class="muted" style="font-weight:400">#' + c.change.number + '</span></b>' +
-        '<span>' + DEV.name + ' · <span class="ref">' + esc(D.api) + '</span> · opened at ' + clock(st.opened) + '</span></div>' +
-        statusPill(st) + '<a class="btn ' + (p === "stopped" ? "primary" : "") + '" href="#/' + c.change.route + '">' + (p === "stopped" ? "Review and sign" : "Open change") + ICON.arrow + '</a></section>';
+      return '<tr><td class="cn">#' + c.change.number + '</td>' +
+        '<td><a class="ct" href="#/' + c.change.route + '">' + esc(c.change.title.replace(/^Refund API: /, "")) + '</a><span class="cs">' + DEV.name + ' · ' + esc(D.api) + ' · opened ' + clock(st.opened) + '</span></td>' +
+        '<td><span class="cdots" title="Tests, who will break, is the money right, who signs off">' + ["tests", "callers", "money", "signoff"].map(function (k) { return dot(st.steps[k]); }).join("") + '</span></td>' +
+        '<td>' + statusPill(st) + '</td>' +
+        '<td class="num"><a class="btn sm ' + (p === "stopped" ? "primary" : "") + '" href="#/' + c.change.route + '">' + (p === "stopped" ? "Review" : p === "idle" ? "Run checks" : "Open") + '</a></td></tr>';
     }).join("");
+    var stoppedIx = STATES.map(function (st, i) { return st.phase === "stopped" ? i : -1; }).filter(function (i) { return i >= 0; });
+    var inbox = stoppedIx.length
+      ? stoppedIx.map(function (i) {
+          var c = CHANGES[i], v = c.bad;
+          return '<div class="inbox-item"><div><b>#' + c.change.number + ' ' + esc(c.change.title.replace(/^Refund API: /, "")) + '</b>' +
+            '<span>' + n(v.money.wrong.length) + ' refunds ' + (v.money.rejected === v.money.wrong.length ? "turned away" : "wrong") + ' · ' + v.callers.affected + (v.callers.affected === 1 ? " app" : " apps") + ' affected</span></div>' +
+            '<a class="btn primary sm" href="#/' + c.change.route + '">Review and sign</a></div>';
+        }).join("")
+      : '<div class="inbox-empty"><span class="ok-ring">' + ICON.pass + '</span><b>Nothing needs your signature</b><span>' +
+          (phases.indexOf("idle") >= 0 ? "Run Countersign on a change to see what it finds." : "Every decision is in the audit log.") + '</span></div>';
+
+    // Charts, from the real check results.
+    var byApp = {};
+    bad.money.wrong.forEach(function (w) { byApp[w[2]] = (byApp[w[2]] || 0) + 1; });
+    var appRows = Object.keys(byApp).map(function (k) { return [k, byApp[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+    var maxWrong = Math.max.apply(null, appRows.map(function (r) { return r[1]; }));
+    var wrongBars = appRows.map(function (r) {
+      return '<div class="hbar"><span class="bl">' + esc(r[0]) + '</span><span class="bt"><span class="bf stop" style="width:' + (r[1] / maxWrong * 100).toFixed(1) + '%"></span></span><span class="bv">' + n(r[1]) + '</span></div>';
+    }).join("");
+    var callers = bad.callers.callers.slice().sort(function (a, b) { return b.calls_per_day - a.calls_per_day; });
+    var maxCalls = callers[0].calls_per_day;
+    var callBars = callers.map(function (c) {
+      return '<div class="hbar"><span class="bl">' + esc(c.name) + (c.affected ? ' <span class="chip stop">breaks</span>' : "") + '</span><span class="bt"><span class="bf' + (c.affected ? " stop" : "") + '" style="width:' + (c.calls_per_day / maxCalls * 100).toFixed(1) + '%"></span></span><span class="bv">' + short(c.calls_per_day) + '</span></div>';
+    }).join("");
+
     var latest = STATES.filter(function (st) { return st.phase === "stopped"; })[0] || STATES[0];
+    var today = new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
     view.innerHTML =
-      '<div class="page-head"><div><h1>' + greeting() + ', ' + LEAD.first + '</h1><p>' + sub + '</p></div></div>' +
-      cards +
-      '<section class="sheet figures" style="margin-top:18px" aria-label="Key numbers">' +
-        figure(n(bad.money.replayed), "refunds replayed per change", "last week, masked sample data") +
-        figure(n(bad.callers.total), "apps found in gateway logs", "every app that calls " + D.api) +
-        figure(n(bad.money.wrong.length), "wrong refunds caught", "in change #" + CHANGES[0].change.number, true) +
-        figure(crore(bad.money.over_refund_paise), "would have gone out wrongly", "sample data, one week", true) +
-      '</section>' +
+      '<div class="page-head dash-head"><div><h1>' + greeting() + ', ' + LEAD.first + '</h1><p>' + sub + '</p></div><span class="date-chip">' + today + '</span></div>' +
+      '<div class="kpis">' +
+        kpi("replay", "", "Refunds replayed per change", n(bad.money.replayed), "last week, masked sample data") +
+        kpi("apps", "", "Apps calling " + esc(D.api), n(bad.callers.total), "found in the gateway logs") +
+        kpi("wrong", "stop", "Wrong refunds caught", n(bad.money.wrong.length), "in change #" + CHANGES[0].change.number) +
+        kpi("money", "stop", "Kept from going out wrongly", crore(bad.money.over_refund_paise), "sample data, one week") +
+      '</div>' +
+      '<div class="dash-grid wide">' +
+        '<section class="sheet"><div class="sheet-h"><h2>Changes</h2><span class="aside">' + CHANGES.length + ' open on ' + esc(D.api) + '</span></div>' +
+          '<div class="tablewrap"><table class="changes"><thead><tr><th>#</th><th>Change</th><th>Checks</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></section>' +
+        '<section class="sheet inbox"><div class="sheet-h"><h2>Waiting for you</h2><span class="aside">' + LEAD.role + '</span></div><div class="inbox-b">' + inbox + '</div></section>' +
+      '</div>' +
+      '<div class="dash-grid">' +
+        '<section class="sheet"><div class="sheet-h"><h2>Wrong refunds by app</h2><span class="aside">change #' + CHANGES[0].change.number + '</span></div>' +
+          '<div class="bars">' + wrongBars + '</div><p class="chart-note">' + n(bad.money.wrong.length) + ' of ' + n(bad.money.replayed) + ' refunds from last week, replayed through the change. Sample data.</p></section>' +
+        '<section class="sheet"><div class="sheet-h"><h2>Traffic to ' + esc(D.api) + '</h2><span class="aside">calls a day</span></div>' +
+          '<div class="bars">' + callBars + '</div><p class="chart-note">From the gateway logs. Marked apps break in change #' + CHANGES[0].change.number + '.</p></section>' +
+      '</div>' +
       '<div class="cols"><section class="sheet"><div class="sheet-h"><h2>Protected APIs</h2><span class="aside">1 connected in this demo</span></div>' +
         '<div class="tablewrap"><table><thead><tr><th>API</th><th>What it does</th><th class="num">Apps</th><th>Latest change</th></tr></thead><tbody>' +
         '<tr><td><span class="ref">' + esc(D.api) + '</span></td><td>Refunds to customers</td><td class="num">8</td><td>' + statusPill(latest) + '</td></tr>' +
