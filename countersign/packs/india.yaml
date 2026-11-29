@@ -1,0 +1,76 @@
+# Countersign India compliance pack
+#
+# Rules from Indian payment systems (NPCI, RBI) that a code change must not break.
+# Turn the pack on in countersign.yaml with:   packs: [india]
+#
+# Each rule has a status:
+#   active      Countersign checks it on every replayed payment
+#   reference   recorded here so the team knows it, but it needs data the replay doesn't have yet
+#               (for example timestamps or the payment rail), so it isn't checked yet
+#   pending     announced but not in force yet; switch to active on its start date
+#
+# `applies_to` limits a rule to payments where a replay-data column has a value, for example
+# only IMPS payments. Payments without that column are skipped, and the report says so.
+#
+# Amounts are in paise (₹1 = 100 paise). Limits change: every rule names its source and date.
+# Last checked: 29 Nov 2026. Not legal advice; confirm with each bank or payment partner.
+
+pack: india
+version: 2026-11-29
+rules:
+  - id: india-refund-not-negative
+    status: active
+    check: refund_out >= 0
+    message: a refund can't be a negative amount (that would charge the customer)
+
+  - id: india-imps-per-transaction-limit
+    status: active
+    applies_to: {field: rail, is: IMPS}
+    check: refund_out <= 50000000          # ₹5,00,000
+    message: an IMPS payment can't be more than ₹5 lakh
+    source:
+      what: NPCI IMPS Circular 103, limit raised from ₹2 lakh to ₹5 lakh
+      date: 2021-10-11
+      link: https://www.npci.org.in/PDF/npci/imps/circular/IMPS-Circular-103-Enhanced-Per-Transaction-Limit-for-IMPS-Transactions-from-Rs-2-Lakh-to-Rs-5-Lakh.pdf
+    note: SMS and IVR channels have their own, lower limits. Banks may also set lower limits.
+
+  - id: india-upi-category-limits
+    status: reference
+    applies_to: {field: rail, is: UPI}
+    message: >-
+      UPI person-to-person payments stay at ₹1 lakh a day. Some verified merchant categories
+      (capital markets, insurance, travel, loan EMIs, credit card bills, government) allow up to
+      ₹5 lakh per payment; jewellery ₹2 lakh. Needs the merchant category in the replay data.
+    source:
+      what: NPCI higher UPI limits for verified merchant categories (secondary report)
+      date: 2025-09-15
+      link: https://www.angelone.in/news/personal-finance/npci-raises-upi-limits-on-high-value-transactions-check-full-list-here
+
+  - id: india-failed-payment-reversal-t-plus-1
+    status: reference
+    message: >-
+      If a UPI or IMPS payment debits the customer but doesn't reach the beneficiary, it must be
+      reversed by T+1 (the day after the payment), or the bank pays the customer ₹100 for every
+      day of delay. Needs payment and reversal timestamps in the replay data.
+    source:
+      what: RBI circular RBI/2019-20/67, Harmonisation of Turn Around Time and customer compensation for failed transactions
+      date: 2019-09-20
+      link: https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=11693&Mode=0
+
+  - id: india-upi-mdr
+    status: pending
+    applies_to: {field: rail, is: UPI}
+    message: >-
+      Merchant fee (MDR) on person-to-merchant UPI payments above ₹2,000: 0.4%, capped at ₹300
+      per payment. Payments up to ₹2,000, person-to-person transfers and small merchants (up to
+      ₹1 lakh a month through UPI QR) pay nothing. Railways, telecom, insurance and fuel pay a
+      flat ₹5. Merchants may not pass the fee on to customers.
+    source:
+      what: NPCI UPI MDR FAQs (reported by SCC Online)
+      date: 2026-09-15
+      link: https://www.scconline.com/blog/post/2026/09/16/npci-released-upi-mdr-faqs-explained/
+    note: >-
+      Planned start was 15 Oct 2026. A secondary source reports NPCI postponed it on
+      13 Oct 2026 to after Diwali, with a new date to be announced
+      (https://www.terra-insight.com/insights/upi-mdr-p2m-merchant-charges-india/).
+      Confirm the start date with NPCI before switching this rule on.
