@@ -135,6 +135,13 @@ def comment(verdict: str, callers: dict, money: dict, approval: dict | None,
         lines.append(f"Format check ({fc['tool']}): "
                      + ("no breaking changes found" if found == 0 else f"{found} breaking change(s)"))
         lines.append("")
+    skipped = [r for r in money.get("rules", []) if r.get("not_checked_no_column")]
+    if skipped:
+        lines += ["**Rules not checked on every payment** (the replay data lacks a column they need)", ""]
+        for r in skipped:
+            lines.append(f"- `{r['id']}`{' (' + r['pack'] + ' pack)' if r.get('pack') else ''}: "
+                         f"{r['not_checked_no_column']:,} of {money['replayed']:,} not checked")
+        lines.append("")
     lines += ["</details>", "", f"Audit record `{audit_id}` · {ARTIFACT_LINK}"]
     if label:
         lines += ["", f"<sub>Countersign demo · one sample API and made-up {label}</sub>"]

@@ -39,15 +39,20 @@ def rule_holds(check: str, values: dict) -> bool:
     return COMPARE[compare](value(left), value(right))
 
 
+PACKS = Path(__file__).resolve().parent / "packs"
+
+
 def load_pack_rules(base: Path, config: dict) -> list[dict]:
     """Active rules from the compliance packs named in countersign.yaml (e.g. packs: [india]).
 
-    Packs are read from the base branch, like the repo's own rules, so a PR can't switch them off.
-    Rules marked reference or pending are recorded in the pack but not checked yet.
+    Packs ship with Countersign itself (countersign/packs/), so a repo that uses the GitHub Action
+    gets them without copying files. Which packs are on is read from countersign.yaml on the base
+    branch, so a PR can't switch them off. Rules marked reference or pending are recorded in the
+    pack but not checked yet.
     """
     rules = []
     for name in config.get("packs") or []:
-        pack = load_yaml(base / "countersign" / "packs" / f"{name}.yaml")
+        pack = load_yaml(PACKS / f"{name}.yaml")
         for rule in pack["rules"]:
             if rule.get("status", "active") == "active" and rule.get("check"):
                 rules.append({**rule, "pack": pack["pack"]})

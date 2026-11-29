@@ -95,3 +95,12 @@ def test_the_rupees_change_is_diagnosed(head, tmp_path):
     assert cause["id"] == "minor-read-as-major" and cause["explains"] == 890
     imps = next(r for r in money["rules"] if r["id"] == "india-imps-per-transaction-limit")
     assert imps["not_checked_no_column"] == 4180  # the sample data has no rail column yet
+
+
+def test_skipped_pack_rules_are_named_in_the_pr_comment(head, tmp_path):
+    from countersign.report import comment
+    make_rupees_change(head)
+    _, money = run_check("check_money", ROOT, head, tmp_path / "money.json")
+    _, callers = run_check("check_callers", ROOT, head, tmp_path / "callers.json")
+    text = comment("stopped", callers, money, None, "payments lead", "lead", "cs-1")
+    assert "`india-imps-per-transaction-limit` (india pack): 4,180 of 4,180 not checked" in text
