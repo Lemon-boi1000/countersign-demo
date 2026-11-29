@@ -133,4 +133,4 @@ echo "  fix          tests ✓   Check 1 ✓                   Check 2 ✓      
 echo "  review-limit tests ✓   Check 1 ⚠ 1 caller affected Check 2 ✗ 7 turned away    → STOPPED, then APPROVED with a reason"
 echo "  Results and audit records: out/local/"
 echo "  Dashboard: open out/local/dashboard.html (and dashboard-fixed.html, dashboard-approved.html)"
-echo "  Website:   open site/index.html"
+echo "  Website:   open site/index.html (the demo is site/demo.html)"
