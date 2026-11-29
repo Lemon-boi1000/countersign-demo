@@ -409,6 +409,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .receipt .amt.over { color: var(--stop); }
 .receipt .arrow { color: var(--muted); font-size: 20px; }
 .receipt .note { font-size: 13px; color: var(--ink-2); justify-self: end; text-align: right; }
+/* Check 2's diagnosis: why the money changed, and what to do about it. */
+.cause { margin-top: 10px; padding: 12px 16px; border-radius: var(--r); background: var(--sheet-2); border: 1px solid var(--rule); border-left: 3px solid var(--stop); font-size: 14px; color: var(--ink-2); }
+.cause b { color: var(--ink); }
+.cause p { margin: 0; overflow-wrap: anywhere; }
+.cause p + p { margin-top: 6px; }
 .rows { margin-top: 12px; border: 1px solid var(--rule); border-radius: var(--r); }
 .rows th, .rows td { padding: 8px 14px; }
 
@@ -970,7 +975,7 @@ details.raw pre { margin-top: 8px; border-radius: var(--r); border: 1px solid va
         welcomeCard("Who signs off?", "A risky change waits for a named person. Their approval counts for one exact commit, and their reason is kept in an audit record.") +
       '</div>' +
       '<section class="sheet sheet-b" style="margin-top:18px"><h2 style="margin:0 0 6px;font-size:17px">Try it on your own repo</h2>' +
-        '<p class="explain" style="margin-top:0">Countersign is a GitHub Action. It runs inside your own CI, so code and payment data never leave your company. You give it your handler, a masked copy of last week\'s payments, and your money rules.</p>' +
+        '<p class="explain" style="margin-top:0">Countersign is a GitHub Action. It runs in your own CI. Nothing is sent to us. You give it your handler, a masked copy of last week\'s payments, and your money rules.</p>' +
         '<p style="margin:12px 0 0"><a class="btn" href="' + REPO + '#use-it-on-your-own-repo" target="_blank" rel="noopener">Setup guide on GitHub' + ICON.arrow + '</a></p></section>' +
       '<section class="sheet sheet-b" style="margin-top:18px"><h2 style="margin:0 0 6px;font-size:17px">Money first. Other APIs next.</h2>' +
         '<p class="explain" style="margin-top:0">The method isn\'t tied to money. Countersign replays real past requests through the old code and the new code, checks rules on what comes out, and has a named person sign for anything risky. That works for any API. We are starting with APIs that move money, because that is where one wrong change costs the most. Other kinds of API come next.</p>' +
@@ -1173,7 +1178,7 @@ details.raw pre { margin-top: 8px; border-radius: var(--r); border: 1px solid va
     var b = document.getElementById("verdict"), stamp = S.justStamped ? " thud" : "";
     b.className = "sheet verdict";
     if (S.phase === "idle") b.innerHTML = '<div><h2>Ready to check</h2><p>' + DEV.first + '\'s change touches <span class="ref">' + esc(D.api) + '</span>, so Countersign has to check it before it can go live. Press <b>Run Countersign</b>.</p></div>';
-    else if (S.phase === "running") b.innerHTML = '<div class="spinner" aria-hidden="true"></div><div><h2>Countersign is checking this change</h2><p>It runs inside the company\'s own CI. The code and the payment data never leave.</p></div>';
+    else if (S.phase === "running") b.innerHTML = '<div class="spinner" aria-hidden="true"></div><div><h2>Countersign is checking this change</h2><p>It runs in the company\'s own CI. Nothing is sent to us.</p></div>';
     else if (S.phase === "stopped") { b.classList.add("stop"); b.innerHTML = '<div class="stamp' + stamp + '">Stopped</div><div><h2>This change can\'t go live yet</h2><p>' + TXT().stopped(v) + '</p></div>'; }
     else if (S.phase === "merged") { b.classList.add("merged"); b.innerHTML = mergeGraph(S.justMerged, v.commit) + '<div><div class="live">Live</div><h2>Merged into main</h2><p>' +
         (S.mergedFrom === "approved" ? "Merged with " + LEAD.first + "'s countersignature on commit " + esc(v.commit) + ". The approval and every check result are in the audit log."
@@ -1335,6 +1340,16 @@ details.raw pre { margin-top: 8px; border-radius: var(--r); border: 1px solid va
     return c.affected ? "broke" : "ok";
   }
 
+  // Check 2's likely cause, from the real check results (site.py copies it from money.json).
+  // `code` in the library's text becomes <code>code</code>.
+  function causeHtml(d) {
+    var top = d && d.causes && d.causes[0];
+    if (!top) return "";
+    var withCode = function (t) { return esc(t).replace(/`([^`]+)`/g, "<code>$1</code>"); };
+    return '<div class="cause"><p><b>Likely cause: ' + esc(top.name) + '</b> (' + n(top.explains) + ' of ' + n(d.total) + ' wrong)</p>' +
+      '<p>' + withCode(top.cause) + '</p><p><b>Suggested fix:</b> ' + withCode(top.fix) + '</p></div>';
+  }
+
   // Check 2: the replay
   function paintMoney() {
     var el = document.getElementById("chkMoney"), v = V(), s = S.steps.money, m = v.money;
@@ -1365,6 +1380,7 @@ details.raw pre { margin-top: 8px; border-radius: var(--r); border: 1px solid va
       body += '<div class="receipt"><div><div class="lbl">' + (lost ? "Last week this refund went out" : "Customer paid") + '</div><div class="amt">' + inr(lost ? ex[4] : ex[3]) + '</div></div><div class="arrow">→</div>' +
         '<div><div class="lbl">' + (lost ? "With this change" : "This change refunds") + '</div><div class="amt over">' + (lost ? "Turned away" : inr(ex[5])) + '</div></div>' +
         '<div class="note">Order <code>' + esc(ex[1]) + '</code> · ' + esc(ex[2]) + '<br>' + TXT().receiptNote + '</div></div>';
+      if (done) body += causeHtml(V().diagnosis);
       var shown = m.wrong.slice(0, Math.min(5, wrongSeen));
       body += '<div class="tablewrap rows"><table><thead><tr><th>Order</th><th>App</th><th class="num">Paid</th><th class="num">Old code sent</th><th class="num">This change sends</th></tr></thead><tbody>' +
         shown.map(function (w, i) {
@@ -1783,7 +1799,7 @@ details.raw pre { margin-top: 8px; border-radius: var(--r); border: 1px solid va
         '<div class="box us"><b>Countersign</b>runs in the company\'s own CI (GitHub Actions)</div><div class="arr">' + ICON.arrow + '</div>' +
         '<div class="box"><b>Reads, inside the company</b>API spec, gateway logs, masked payments</div><div class="arr">' + ICON.arrow + '</div>' +
         '<div class="box"><b>Result on the pull request</b>stopped or all clear, a comment, an audit record</div>' +
-      '</div><div class="sheet-b" style="padding-top:0"><p class="explain" style="margin:0">Code and payment data never leave the company. Countersign\'s own rules run from the main branch, so a pull request can\'t switch them off.</p></div></section>' +
+      '</div><div class="sheet-b" style="padding-top:0"><p class="explain" style="margin:0">It runs in the company\'s own CI. Nothing is sent to us. Countersign\'s own rules run from the main branch, so a pull request can\'t switch them off.</p></div></section>' +
       '<section class="sheet sheet-b" style="margin-top:18px"><b>About this demo.</b> <span class="muted">It runs on one sample refund API with made-up, masked data. Countersign installs as a GitHub Action, but no real company has run it on its own payments yet. Rohan and Ananya are made-up teammates. Every number on this site comes from really running the checks on that sample, except the earlier records in the audit log, which are marked as samples.</span></section>' +
       '<p style="margin-top:20px"><a class="btn primary" href="#/change">See it on change #' + CHANGES[0].change.number + ICON.arrow + '</a></p>';
     updateNav();
