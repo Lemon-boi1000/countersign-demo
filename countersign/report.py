@@ -61,6 +61,8 @@ def comment(verdict: str, callers: dict, money: dict, approval: dict | None,
         row_money = f"All {money['replayed']:,} of last week's {nouns} come out right"
     else:
         row_money = f"**{money['wrong']:,} of {money['replayed']:,}** of last week's {nouns} come out wrong"
+    if money.get("error"):
+        row_money = f"**Couldn't check:** {money['error']}"
     if verdict == "stopped":
         row_sign = f"Waiting for the {who}"
     elif verdict == "approved":
@@ -72,7 +74,10 @@ def comment(verdict: str, callers: dict, money: dict, approval: dict | None,
               f"| Is the money right? | {row_money} |",
               f"| Who signs off? | {row_sign} |", ""]
 
-    if not money["passed"]:
+    if money.get("error"):
+        lines += ["**Why it's stopped:** Countersign couldn't trust the replay, so it stops the change "
+                  "instead of guessing. Fix the cause, or ask the payments lead to approve.", ""]
+    elif not money["passed"]:
         first = money["examples"][0]
         if first["after_paise"] is None:
             example = f"paid {inr(first['paid_paise'])}, now turned away (the old code sent {inr(first['before_paise'])})"
@@ -191,7 +196,9 @@ def main() -> int:
                                    "over_refund_by_caller": money.get("by_caller", {}),
                                    "rules": money["rules"],
                                    "examples": money["examples"],
-                                   "diagnosis": money.get("diagnosis")},
+                                   "diagnosis": money.get("diagnosis"),
+                                   "error": money.get("error"),
+                                   "crashed": money.get("crashed", 0)},
         },
         "sign_off": {
             "needed": verdict != "all clear",

@@ -22,8 +22,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+from countersign.sandbox import UntrustedOutput, fingerprint_files, replay, trusted_files
 from countersign.common import (
-    load_config, load_yaml, paint, read_gateway_log, read_refunds, request_builder, short_count,
+    load_config, load_yaml, paint, read_gateway_log, read_refunds, short_count,
     unit_sent, write_json,
 )
 
@@ -151,6 +152,22 @@ def main() -> int:
     log = read_gateway_log(args.base / config["gateway_log"])
     in_repo = config.get("clients_in_repo") or {}
 
+    # What each caller sends, built by the old and the new code in separate processes
+    # (countersign/sandbox.py), so the PR's caller code can't rewrite this check.
+    trusted = fingerprint_files(trusted_files(args.base, config))
+    ids = [row["id"] for row in refunds]
+    try:
+        old_sent = {r["id"]: r["request"] for r in replay(args.base, args.base, config, ids)}
+        new_sent = {r["id"]: r["request"] for r in replay(args.base, args.head, config, ids)}
+        if fingerprint_files(trusted_files(args.base, config)) != trusted:
+            raise UntrustedOutput("Countersign's own files changed while the code under test ran")
+    except UntrustedOutput as e:
+        write_json(args.out, {"check": "who-will-break", "api": config.get("api_name"), "total": len(log),
+                              "passed": False, "error": str(e), "callers": []})
+        print(paint("Check 1 · Who will break?", "bold"))
+        print(paint(f"  ✗ Countersign can't trust this replay: {e}", "red", "bold"))
+        return 1
+
     callers = []
     for entry in log:
         op = (entry["method"], entry["path"])
@@ -159,10 +176,12 @@ def main() -> int:
         if sends_refunds:
             # What this caller sent before the change, and what it will send after it.
             mine = [row for row in refunds if row["caller"] == entry["caller"]]
-            old_build = request_builder(entry, args.base, config, ledger)
-            new_build = request_builder(entry, args.head, config, ledger)
+            old_build = lambda row: old_sent[row["id"]]
+            new_build = lambda row: new_sent[row["id"]]
+            # A request the new caller code failed to build comes back as None.
+            failed = sum(1 for row in mine if new_build(row) is None)
             old_requests = [old_build(row) for row in mine[:5]]
-            new_requests = [new_build(row) for row in mine[:5]]
+            new_requests = [r for r in (new_build(row) for row in mine[:5]) if r is not None]
             seen = unit_sent(new_requests, ledger, money)
             fields_sent = {key for request in new_requests for key in request}
             if entry["caller"] in in_repo:
@@ -173,6 +192,8 @@ def main() -> int:
             fields_sent = set(entry.get("fields_sent", []))
 
         uses = [c["field"] for c in changes if (c["method"], c["path"]) == op and c["field"] in fields_sent]
+        if sends_refunds and failed:
+            uses = []  # its requests can't be judged field by field; the failure is the finding
         if not changes:
             reason = "nothing it uses changed"
         elif not uses:
@@ -188,12 +209,15 @@ def main() -> int:
                 reason = f"sends {name} in {sends}, new code reads {reads}"
                 break
             limit = new_limit(base_ops[op][name], head_ops[op][name])
-            over = sum(1 for row in mine if new_build(row)[name] > limit) if limit is not None else 0
+            over = sum(1 for row in mine if (new_build(row) or {}).get(name, 0) > limit) if limit is not None else 0
             if over:
                 affected = True
                 reason = f"{over} of its {nouns} last week were above the new limit"
                 break
             reason = f"updated to {sends} in this change" if old_requests != new_requests else "works as before"
+        if sends_refunds and failed:
+            affected = True
+            reason = f"its code in this change fails to build {failed} of its {len(mine)} requests"
         callers.append({
             "caller": entry["caller"], "name": entry["name"], "calls_per_day": entry["calls_per_day"],
             "affected": affected, "reason": reason, "evidence": evidence,
