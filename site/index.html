@@ -54,10 +54,6 @@
     </div>
   </div>
 
-  <div class="statement" id="statement">
-    <div class="pin"><div class="wrap"><p id="statementText">Every test passed. The change was still wrong. Countersign checks what a change actually does to real traffic, and a named person signs before it goes live.</p></div></div>
-  </div>
-
   <section>
     <div class="wrap reveal">
       <h2 id="proofTitle">Every test passed. Refunds were still wrong.</h2>
@@ -138,10 +134,11 @@
 <script>
 (function () {
   "use strict";
-  // The opening: on every visit, the mark is inked in full screen on dark, holds, then opens onto the page.
+  // The opening: once per visit, the mark is inked in full screen on dark, then opens onto the page.
   // Click, a key or a scroll skips it, and people who ask for less motion never see it.
-  var intro = document.getElementById("intro");
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  var intro = document.getElementById("intro"), seen = false;
+  try { seen = sessionStorage.getItem("cs-intro") === "1"; sessionStorage.setItem("cs-intro", "1"); } catch (e) {}
+  if (!seen && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     intro.hidden = false;
     document.body.classList.add("intro-on");
     void intro.offsetWidth;   // lay it out first, so the animation starts from the beginning
@@ -155,33 +152,6 @@
     };
     setTimeout(finish, 4300);
     ["click", "keydown", "wheel", "touchstart"].forEach(function (ev) { window.addEventListener(ev, finish, { passive: true }); });
-  }
-
-  // Scroll effects: the top of the page settles back, the pinned statement lights up word by word,
-  // and the video grows to full size as it arrives.
-  var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var hero = document.querySelector(".hero"), statement = document.getElementById("statement"), video = document.querySelector(".video");
-  var text = document.getElementById("statementText");
-  text.innerHTML = text.textContent.split(" ").map(function (w) {
-    return '<span class="w' + (/wrong\./.test(w) ? " hot" : "") + '">' + esc(w) + "</span>";
-  }).join(" ");
-  var lights = text.querySelectorAll(".w"), ticking = false;
-  var clamp = function (x) { return Math.max(0, Math.min(1, x)); };
-  function onScroll() {
-    ticking = false;
-    var h = innerHeight;
-    hero.style.setProperty("--hp", clamp(scrollY / (hero.offsetHeight * .9)).toFixed(3));
-    var r = statement.getBoundingClientRect(), p = clamp(-r.top / (r.height - h));
-    var lit = Math.ceil(p * 1.2 * lights.length);
-    lights.forEach(function (w, i) { w.classList.toggle("on", i < lit); });
-    var v = video.getBoundingClientRect();
-    video.style.setProperty("--vp", clamp((h - v.top) / (h * .75)).toFixed(3));
-  }
-  if (calm) lights.forEach(function (w) { w.classList.add("on"); });
-  else {
-    window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-    window.addEventListener("resize", onScroll);
-    onScroll();
   }
 
   // Sections ease in as they come into view.
