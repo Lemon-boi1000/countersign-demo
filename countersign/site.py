@@ -132,6 +132,8 @@ def main() -> int:
             "diff": [d for d in (file_diff(old, new, p) for p in DIFF_FILES) if d],
             "callers": callers,
             "money": replay(args.base, new, config),
+            # Check 2's own diagnosis (countersign/diagnose.py), taken from the real check results.
+            "diagnosis": read(name, "money.json").get("diagnosis"),
             "audit": audit,
         }
 
