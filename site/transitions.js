@@ -6,7 +6,11 @@
   "use strict";
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var root = document.documentElement;
-  root.classList.add("page-in");
+  // Browsers with native cross-page transitions (CSS @view-transition) animate the change themselves.
+  // Opening the site as files (file://) never gets them, so it always uses the fallback below.
+  var native = "onpagereveal" in window && location.protocol !== "file:";
+  if (!native) root.classList.add("page-in");
+  setTimeout(function () { root.classList.remove("page-in"); }, 1200);
 
   // The header turns solid once the page has scrolled under it.
   var header = document.querySelector("header");
@@ -40,10 +44,10 @@
     }
     if (url.pathname === location.pathname) return;                      // e.g. the demo's own #/ routes
 
-    // Another page on this site: fade this one out first.
-    if (calm) return;
+    // Another page on this site: the browser animates it natively, or we fade this one out first.
+    if (calm || native) return;
     e.preventDefault();
     root.classList.add("page-out");
-    setTimeout(function () { location.href = url.href; }, 260);
+    setTimeout(function () { location.href = url.href; }, 220);
   });
 })();
