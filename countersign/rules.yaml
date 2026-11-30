@@ -10,3 +10,9 @@ rules:
   - id: refund-not-more-than-paid
     check: refund_out <= paid
     message: refund can't be more than the amount paid
+
+  # Differential replay: the old code is the answer key. Any refund that comes out different,
+  # bigger or smaller, needs a fix or the payments lead's sign-off (₹900 -> ₹9 used to pass).
+  - id: refund-unchanged
+    check: refund_out == refund_before
+    message: a refund must not change unless the payments lead signs off

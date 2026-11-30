@@ -204,6 +204,8 @@ def main() -> int:
                 line = f"paid {inr(e['paid_paise']):>12}  →  turned away"
             elif e["after_paise"] > e["paid_paise"]:
                 line = f"paid {inr(e['paid_paise']):>12}  →  {noun} sent {inr(e['after_paise'])}"
+            elif e["before_paise"] is None:  # the old code turned it away; the new code sends money
+                line = f"old code turned it away  →  this change sends {inr(e['after_paise'])}"
             else:  # within what was paid, but not what the old code sent
                 line = f"old code sent {inr(e['before_paise']):>12}  →  this change sends {inr(e['after_paise'])}"
             print(paint(f"    {e['order']}  {e['caller']:<22} {line}", "red"))
