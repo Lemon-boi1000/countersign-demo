@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="fonts.css">
 <style>
 /* Layout: a plain product screen. White surfaces on a pale grey page, thin grey lines, small type.
-   A side panel, one main column, a narrow tray for controls. The stamp and the handwritten
+   A side panel, one main column, a narrow tray for controls. The handwritten
    countersignature are the only loud things. */
 :root {
   --paper: #f6f7f9; --sheet: #ffffff; --sheet-2: #f8f9fb; --tint: #eef0f3;
@@ -264,12 +264,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 16px); background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 10; max-width: calc(100vw - 32px); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-/* ---------- stamps and signatures (the loud bit) ---------- */
-.stamp { display: inline-block; font: 700 15px/1 var(--font-ui); letter-spacing: .16em; text-transform: uppercase; padding: 9px 14px 8px; color: var(--stop);
-  border: 2.5px solid currentColor; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--sheet), inset 0 0 0 3.5px currentColor; transform: rotate(-5deg); white-space: nowrap; }
-.stamp.clear { color: var(--clear); } .stamp.signed { color: var(--pen); }
-.stamp.thud { animation: thud .45s cubic-bezier(.2, .9, .3, 1.2) both; }
-@keyframes thud { from { transform: rotate(-5deg) scale(1.8); opacity: 0; } to { transform: rotate(-5deg) scale(1); opacity: 1; } }
+/* ---------- results and signatures ----------
+   A result is shown the way a code host shows a check: a small mark in a circle, a plain
+   heading, one sentence. The handwritten countersignature is the only loud thing. */
 .signature { font-family: var(--font-sign); font-size: 52px; line-height: 1; color: var(--pen); white-space: nowrap; padding: 0 6px; }
 .signature.write { animation: write 1.6s steps(28) both; }
 @keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
@@ -319,7 +316,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .verdict { display: flex; align-items: center; gap: 30px; padding: 20px 24px; scroll-margin-top: 16px; }
-.verdict .stamp { flex: none; margin-left: 4px; }
 .verdict h2 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
 .verdict p { margin: 4px 0 0; color: var(--ink-2); max-width: 64ch; }
 .verdict.stop { background: var(--stop-soft); border-color: var(--stop-rule); }
@@ -602,7 +598,6 @@ details.raw pre { margin-top: 8px; border-radius: var(--r); border: 1px solid va
   .doc { padding: 22px 18px 18px; }
   .doc-title { font-size: 19px; }
   .sig { grid-template-columns: minmax(0, 1fr); }
-  .doc-h .stamp { font-size: 12px; padding: 7px 10px 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before { animation: none !important; transition: none !important; }
@@ -792,21 +787,13 @@ table.changes .ct { min-width: 180px; }
 .cstat:not(.wait) .cv { animation: arrive .5s cubic-bezier(.16, 1, .3, 1) both; }
 #switcher .switch { margin-bottom: 0; }
 
-/* ---------- Audit log summary cards ---------- */
-.sumcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
-.sumcard { text-align: left; padding: 16px 20px; cursor: pointer; font: inherit; color: inherit; transition: box-shadow .3s, transform .3s cubic-bezier(.16, 1, .3, 1), border-color .2s; }
-.sumcard:hover { box-shadow: var(--lift-2); transform: translateY(-2px); border-color: var(--rule-2); }
-.sumcard .sl { display: block; font-size: 13px; color: var(--ink-2); font-weight: 500; }
-.sumcard .sv { display: block; font-size: 28px; font-weight: 600; letter-spacing: -.03em; margin-top: 6px; font-variant-numeric: tabular-nums; }
-.sumcard .sv.no { color: var(--stop); } .sumcard .sv.ok { color: var(--clear); } .sumcard .sv.pen { color: var(--pen); }
-
 /* ---------- How it works cards ---------- */
 .how { padding: 22px 24px; transition: box-shadow .3s, transform .3s cubic-bezier(.16, 1, .3, 1); }
 .how:hover { box-shadow: var(--lift-2); transform: translateY(-2px); }
 .how-top { display: flex; align-items: center; gap: 10px; }
 .how-top .eyebrow { margin: 0; }
 
-@media (max-width: 1100px) { .change-stats, .sumcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cstat:nth-child(3) { border-left: 0; } .cstat:nth-child(n+3) { border-top: 1px solid var(--rule); } }
+@media (max-width: 1100px) { .change-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cstat:nth-child(3) { border-left: 0; } .cstat:nth-child(n+3) { border-top: 1px solid var(--rule); } }
 @media (max-width: 560px) { .change-head { padding: 18px 16px 0; } .change-stats { margin: 0 -16px; } .cstat { padding: 12px 16px 14px; } .cstat .cv { font-size: 18px; } }
 /* ================= Fewer boxes =================
    Only the Overview is a dashboard of cards. Every other page reads like a document or a tool:
@@ -899,6 +886,160 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
   .ledger th:nth-child(5), .ledger td:nth-child(5) { display: none; }
   .ledger td.what { min-width: 0; }
   .doc-steps li { padding-left: 36px; }
+}
+
+/* ================= Polish =================
+   1. The side panel's background runs the full height of the page, however long it is. */
+@property --rail-w { syntax: "<length>"; inherits: true; initial-value: 248px; }
+@media (min-width: 881px) {
+  body { transition: --rail-w .32s cubic-bezier(.2, .7, .2, 1); }
+  .app { transition: none; background: linear-gradient(to right, var(--sheet) calc(var(--rail-w) - 1px), var(--rule) calc(var(--rail-w) - 1px), var(--rule) var(--rail-w), transparent var(--rail-w)); }
+  .rail-toggle { transition: background .15s; }
+}
+
+/* 2. Results: a mark in a circle, a heading, one sentence, and a thin coloured line on the left. */
+.vmark { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--sheet); background: var(--rule-2); }
+.vmark svg { width: 15px; height: 15px; }
+.vmark.stop { background: var(--stop); } .vmark.clear { background: var(--clear); } .vmark.signed, .vmark.merged { background: var(--pen); }
+.vmark.wait { background: none; border: 2px solid var(--rule-2); }
+.vtext { min-width: 0; }
+.verdict, body[data-page="change"] #view .verdict { display: flex; flex-direction: row; align-items: flex-start; gap: 14px; padding: 18px 20px;
+  background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--rule-2); border-radius: var(--r); }
+body[data-page="change"] #view .verdict.stop { background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--stop); }
+body[data-page="change"] #view .verdict.clear { background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--clear); }
+body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .verdict.merged { background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--pen); }
+.verdict h2 { font-size: 17px; line-height: 1.3; margin: 3px 0 0; }
+.verdict p { margin-top: 3px; font-size: 14.5px; }
+.verdict .spinner { width: 28px; height: 28px; }
+.spinner.sm { display: block; width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid var(--pen); border-top-color: transparent; animation: spin .8s linear infinite; }
+/* the merge panel says where it stands the same way, without a box */
+.mstat { display: flex; align-items: flex-start; gap: 10px; padding: 2px 0 2px 12px; border-left: 3px solid var(--rule-2); }
+.mstat.stop { border-left-color: var(--stop); } .mstat.clear { border-left-color: var(--clear); } .mstat.merged { border-left-color: var(--pen); }
+.mstat .vmark { width: 22px; height: 22px; } .mstat .vmark svg { width: 12px; height: 12px; }
+.mstat b { display: block; font-size: 14px; line-height: 1.35; }
+.mstat.stop b { color: var(--stop); }
+.mstat small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.45; margin-top: 1px; }
+.mergecard .merge-btn.locked { border-style: solid; }
+/* the result at the top of an audit record */
+.vtag { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; white-space: nowrap; }
+.vtag .vmark { width: 22px; height: 22px; } .vtag .vmark svg { width: 12px; height: 12px; }
+.vtag.stop { color: var(--stop); } .vtag.signed, .vtag.merged { color: var(--pen); } .vtag.clear { color: var(--clear); }
+code.fp { font: 12px var(--font-mono); color: var(--ink-2); word-break: break-all; }
+
+/* 3. Overview: same padding, gaps and corners everywhere, and things that line up. */
+body[data-page="overview"] { --gap: 16px; --pad: 20px; }
+body[data-page="overview"] .kpis { gap: var(--gap); }
+body[data-page="overview"] .dash-grid, body[data-page="overview"] .cols { gap: var(--gap); margin-top: var(--gap); }
+body[data-page="overview"] .kpi { padding: 18px var(--pad); }
+body[data-page="overview"] .sheet-h { padding: 14px var(--pad) 12px; align-items: center; }
+body[data-page="overview"] .inbox-b { padding: 4px var(--pad) 14px; }
+body[data-page="overview"] .bars { padding: 16px var(--pad) 4px; }
+body[data-page="overview"] .chart-note { margin: 12px var(--pad) 16px; }
+body[data-page="overview"] .sheet th:first-child, body[data-page="overview"] .sheet td:first-child { padding-left: var(--pad); }
+body[data-page="overview"] .sheet th:last-child, body[data-page="overview"] .sheet td:last-child { padding-right: var(--pad); }
+table.changes th, table.changes td { height: 64px; padding-top: 0; padding-bottom: 0; }
+table.changes thead th { height: 40px; }
+table.changes td:nth-child(3), table.changes th:nth-child(3) { width: 90px; }
+table.changes td:nth-child(4), table.changes th:nth-child(4) { width: 170px; white-space: nowrap; }
+table.changes td:last-child { width: 1%; text-align: right; }
+table.changes .btn.sm { min-width: 104px; }
+.ref, .apiname { white-space: nowrap; }
+.apiname { display: inline-flex; align-items: center; }
+body[data-page="overview"] .cols { align-items: stretch; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+body[data-page="overview"] .cols > .sheet { display: flex; flex-direction: column; }
+.cols table td { height: 52px; padding-top: 0; padding-bottom: 0; }
+.cols table th:nth-child(3), .cols table td:nth-child(3) { width: 64px; }
+.cols table th:last-child, .cols table td:last-child { width: 170px; white-space: nowrap; }
+.feed { padding: 6px 0 10px; }
+.feed li { padding: 10px var(--pad, 20px); gap: 12px; }
+.feed li .t { line-height: 1.45; }
+.feed .t time { display: block; padding: 0; margin-top: 2px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* 4. Audit log: a ledger. One line per decision, grouped by day. */
+.chain { gap: 0; display: block; margin: -8px 0 18px; font-size: 14px; color: var(--ink-2); }
+.chain .stopc { color: var(--stop); font-weight: 500; } .chain .penc { color: var(--pen); font-weight: 500; }
+.chain #chainMark.ok { color: var(--clear); font-weight: 500; }
+.ledger table.log { table-layout: fixed; min-width: 760px; }
+.ledger col.c-time { width: 64px; } .ledger col.c-res { width: 138px; } .ledger col.c-money { width: 190px; }
+.ledger col.c-sign { width: 130px; } .ledger col.c-rec { width: 96px; }
+.ledger th { padding: 10px 14px 8px 0; }
+.ledger th.num { padding-right: 24px; }
+.ledger td, .ledger td.what { padding: 0 14px 0 0; height: 42px; vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-size: 13.5px; }
+.ledger td.what { color: var(--ink); }
+.ledger td.what .cnum { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 8px; }
+.ledger td.money { padding-right: 24px; font-variant-numeric: tabular-nums; color: var(--ink-2); text-align: right; }
+.ledger td.when { color: var(--muted); font-variant-numeric: tabular-nums; }
+.ledger td.signer { color: var(--ink-2); }
+.ledger .none { color: var(--muted); }
+.ledger tr.day th { height: auto; padding: 22px 0 6px; font-size: 12px; letter-spacing: .02em; text-transform: none; color: var(--ink); font-weight: 600; border-bottom: 1px solid var(--rule); background: none; }
+.ledger tbody tr.day:first-child th { padding-top: 14px; }
+.ledger tbody tr.day:hover th { background: none; }
+.ledger tr.day { cursor: default; }
+.rs { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); }
+.rs::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.rs.clear { color: var(--clear); } .rs.merged { color: var(--muted); }
+.rs.stop { color: var(--stop); font-weight: 600; } .rs.signed { color: var(--pen); font-weight: 600; }
+.ledger code.hash { font: 12.5px var(--font-mono); color: var(--muted); letter-spacing: .02em; }
+.ledger .tablewrap { overflow-x: auto; }
+
+/* 5. How it works: a short article. */
+.seq { list-style: none; margin: 34px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.seq li { border-top: 1px solid var(--rule); padding-top: 16px; }
+.seq-n { display: block; font-size: 40px; line-height: 1; font-weight: 600; letter-spacing: -.03em; color: var(--pen); font-variant-numeric: tabular-nums; }
+.seq h3 { margin: 12px 0 6px; font-size: 17px; font-weight: 600; }
+.seq p { margin: 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.6; }
+.seq .seq-demo { margin-top: 10px; font-size: 13.5px; color: var(--muted); }
+.seq .seq-demo b { color: var(--ink-2); font-weight: 600; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; max-width: 900px; margin-top: 14px; }
+.pair h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.pair p { margin: 0 0 8px; color: var(--ink-2); font-size: 14.5px; line-height: 1.6; }
+.pair a { font-size: 14px; }
+.timeline { list-style: none; margin: 18px 0 16px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 960px; }
+.timeline li { position: relative; padding: 28px 22px 0 0; }
+.timeline li::before { content: ""; position: absolute; top: 7px; left: 0; right: 0; height: 2px; background: var(--rule-2); }
+.timeline li:last-child::before { right: auto; width: 16px; }
+.timeline li::after { content: ""; position: absolute; top: 0; left: 0; width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--rule-2); background: var(--paper); }
+.timeline li.now::after { background: var(--pen); border-color: var(--pen); box-shadow: 0 0 0 4px var(--pen-soft); }
+.timeline li.now::before { background: linear-gradient(to right, var(--pen), var(--rule-2)); }
+.timeline b { display: block; font-size: 14.5px; color: var(--muted); }
+.timeline li.now b { color: var(--pen); }
+.timeline span { display: block; font-size: 13.5px; color: var(--ink-2); margin-top: 2px; line-height: 1.5; }
+body[data-page="how"] .flow { align-items: stretch; max-width: 960px; }
+body[data-page="how"] .flow .arr { align-self: center; }
+body[data-page="overview"] .dash-grid.wide { align-items: stretch; }
+body[data-page="overview"] .dash-grid.wide > .sheet { display: flex; flex-direction: column; }
+body[data-page="how"] .flow .box { background: none; border: 1px solid var(--rule-2); }
+body[data-page="how"] .flow .box.us { background: var(--pen-soft); border-color: var(--pen); }
+body[data-page="how"] .flow .box.us b { color: var(--pen); }
+.doc-note b { color: var(--ink-2); }
+
+/* 6. Changes: the four checks as a plain row, never cut off. */
+body[data-page="change"] .step { flex: none; min-width: auto; }
+body[data-page="change"] .step .txt, body[data-page="change"] .step .txt b { overflow: visible; text-overflow: clip; }
+body[data-page="change"] .step .ico { font-size: 0; }
+body[data-page="change"] .counters { border: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); border-radius: 0; }
+body[data-page="change"] .counter:first-child { padding-left: 0; }
+
+@media (max-width: 880px) {
+  .seq, .pair { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .timeline { grid-template-columns: minmax(0, 1fr); }
+  .timeline li { padding: 0 0 18px 30px; }
+  .timeline li::before { top: 0; bottom: 0; left: 7px; right: auto; width: 2px; height: auto; }
+  .timeline li:last-child::before { display: none; }
+  .timeline li.now::before { background: linear-gradient(var(--pen), var(--rule-2)); }
+  body[data-page="overview"] .cols { grid-template-columns: minmax(0, 1fr); }
+  .ledger table.log { min-width: 0; }
+  .ledger col.c-sign, .ledger col.c-rec { width: 0; }
+  .ledger th:nth-child(5), .ledger td:nth-child(5), .ledger th:nth-child(6), .ledger td:nth-child(6) { display: none; }
+  .ledger tr.day th { padding-left: 0; }
+  .verdict, body[data-page="change"] #view .verdict { padding: 16px; }
+}
+@media (max-width: 560px) {
+  .ledger col.c-money { width: 0; }
+  .ledger th:nth-child(4), .ledger td:nth-child(4) { display: none; }
+  .ledger col.c-time { width: 52px; } .ledger col.c-res { width: 118px; }
+  table.changes td:nth-child(4), table.changes th:nth-child(4) { width: auto; }
+  .cols table th:nth-child(2), .cols table td:nth-child(2), .cols table th:nth-child(3), .cols table td:nth-child(3) { display: none; }
 }
 </style>
 </head>
@@ -1022,6 +1163,8 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
     warn: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 3.5v4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="10.6" r="1.1" fill="currentColor"/></svg>',
     lock: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="6" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
     branch: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="4" cy="3.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="4" cy="12.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="6" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 5.3v5.4M12 7.8c0 2.4-3 2.6-6.4 3.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    pen: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9.2 2.6l2.2 2.2-6.3 6.3-2.9.7.7-2.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    merge: '<svg viewBox="0 0 14 14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4" cy="3" r="1.5"/><circle cx="4" cy="11" r="1.5"/><circle cx="10.5" cy="8.5" r="1.5"/><path d="M4 4.5v5M4 5c0 2.6 2.2 3.5 5 3.5"/></g></svg>',
     arrow: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
 
@@ -1234,6 +1377,14 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
   }
   window.addEventListener("hashchange", route);
 
+  // A result, the way a code host shows a check: a mark in a circle, a heading, one sentence.
+  function vmark(kind) {
+    var icon = { stop: ICON.fail, clear: ICON.pass, signed: ICON.pen, merged: ICON.merge }[kind] || "";
+    return '<span class="vmark ' + kind + '" aria-hidden="true">' + icon + '</span>';
+  }
+  function result(kind, title, text) {
+    return vmark(kind) + '<div class="vtext"><h2>' + title + '</h2><p>' + text + '</p></div>';
+  }
   function statusPill(state) {
     var p = (state || S).phase;
     if (p === "idle") return '<span class="pill">Waiting for checks</span>';
@@ -1282,16 +1433,14 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
       '<p class="doc-p">Countersign is a GitHub Action. It runs in your own CI. Nothing is sent to us. You give it your handler, a masked copy of last week\'s payments, and your money rules. <a href="' + REPO + '#use-it-on-your-own-repo" target="_blank" rel="noopener">Read the setup guide on GitHub</a>.</p>' +
       '<h2 class="doc-h2">Money first. Other APIs next.</h2>' +
       '<p class="doc-p">The method isn\'t tied to money. Countersign replays real past requests through the old code and the new code, checks rules on what comes out, and has a named person sign for anything risky. That works for any API. We are starting with APIs that move money, because that is where one wrong change costs the most. <a href="#/how">See the roadmap</a>.</p>' +
-      '<p class="doc-note">It is a walkthrough on one sample refund API with made-up data. The people and the payment company are made up too. Every number comes from really running the checks on that sample, except the earlier records in the audit log, which are marked as samples.</p>';
+      '<p class="doc-note"><b>About this site.</b> It is a walkthrough on one sample refund API with made-up data. The people and the payment company are made up too. Every number comes from really running the checks on that sample, except the earlier records in the audit log, which are marked as samples.</p>';
     view.querySelectorAll("[data-play]").forEach(function (b) {
       // Autoplay is read when the page loads, so load the page again at the new address.
       b.onclick = function () { location.hash = b.getAttribute("data-play"); location.reload(); };
     });
     updateNav();
   }
-  function welcomeCard(title, text) {
-    return '<section class="sheet how"><h3>' + title + '</h3><p>' + text + '</p></section>';
-  }
+
 
   // ---------- Overview ----------
   // The bar across the top: where you are, and what's waiting for the payments lead.
@@ -1390,8 +1539,8 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
       '<div class="cols"><section class="sheet"><div class="sheet-h"><h2>Protected APIs</h2><span class="aside">1 connected in this demo</span></div>' +
         '<div class="tablewrap"><table><thead><tr><th>API</th><th>What it does</th><th class="num">Apps</th><th>Latest change</th></tr></thead><tbody>' +
         '<tr><td><span class="ref">' + esc(D.api) + '</span></td><td>Refunds to customers</td><td class="num">8</td><td>' + statusPill(latest) + '</td></tr>' +
-        '<tr><td><span class="ref">payments-api</span><span class="sample">sample</span></td><td>Taking payments</td><td class="num muted">–</td><td><span class="muted" style="font-size:13px">Not connected</span></td></tr>' +
-        '<tr><td><span class="ref">payouts-api</span><span class="sample">sample</span></td><td>Paying merchants</td><td class="num muted">–</td><td><span class="muted" style="font-size:13px">Not connected</span></td></tr>' +
+        '<tr><td><span class="apiname"><span class="ref">payments-api</span><span class="sample">sample</span></span></td><td>Taking payments</td><td class="num muted">–</td><td><span class="muted" style="font-size:13px">Not connected</span></td></tr>' +
+        '<tr><td><span class="apiname"><span class="ref">payouts-api</span><span class="sample">sample</span></span></td><td>Paying merchants</td><td class="num muted">–</td><td><span class="muted" style="font-size:13px">Not connected</span></td></tr>' +
         '</tbody></table></div></section>' +
       '<section class="sheet"><div class="sheet-h"><h2>Activity</h2></div><ul class="feed">' + feedHtml(7) + '</ul></section></div>';
     updateNav();
@@ -1406,7 +1555,7 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
     return all.slice(0, max || 50).map(function (a) {
       var who = a.who ? av(a.who) : BOT.replace(" lg", "");
       var name = a.who ? a.who.first : "Countersign";
-      return '<li>' + who + '<span class="t"><b>' + name + '</b> ' + esc(a.text) + '</span><time>' + clock(a.t) + '</time></li>';
+      return '<li>' + who + '<span class="t"><b>' + name + '</b> ' + esc(a.text) + '<time>' + clock(a.t) + '</time></span></li>';
     }).join("");
   }
 
@@ -1423,7 +1572,8 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
   var WORDS = {
     482: {
       say: 'Making <code>amount</code> mean rupees instead of paise. It\'s simpler for the app developers. I\'ve updated the mobile app in the same change, and all the unit tests pass.',
-      stopped: function (v) { return 'Every normal test passes, but a ₹900.00 refund would send <b>' + inr(v.money.wrong[0][5]) + '</b>. ' + DEV.first + ' can fix it, or ' + LEAD.first + ', the payments lead, can sign off.'; },
+      head: "Countersign found a money problem",
+      stopped: function (v) { return 'A ' + inr(v.money.wrong[0][3]) + ' refund would send <b>' + inr(v.money.wrong[0][5]) + '</b>. ' + DEV.first + ' can fix it, or ' + LEAD.first + ' can sign off.'; },
       callers: 'These two apps still send <code>amount</code> in paise, but the new code reads it as rupees.',
       affected: function (c) { return c.affected + " of " + c.total + " apps break"; }, chip: "breaks",
       receiptNote: '100 times too much: 90000 paise read as ₹90,000',
@@ -1433,7 +1583,8 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
     },
     483: {
       say: 'Finance asked for this: a refund above ₹1,00,000 should be looked at by a person before it goes out. The API now turns those away, and they go to the manual review queue. Tests pass.',
-      stopped: function (v) { return 'This change does what it means to do, and that changes real refunds: <b>' + n(v.money.wrong.length) + '</b> of last week\'s refunds, <b>' + big(v.money.not_sent_paise) + '</b> in all, would no longer go out automatically. Nothing here needs fixing. ' + LEAD.first + ', the payments lead, has to decide.'; },
+      head: "This change needs a decision",
+      stopped: function (v) { return n(v.money.wrong.length) + ' of last week\'s refunds, <b>' + big(v.money.not_sent_paise) + '</b> in all, would no longer go out automatically. Nothing needs fixing. ' + LEAD.first + ' has to decide.'; },
       callers: 'Only the mobile app sent refunds above the new limit last week. Every other app stays under it.',
       affected: function (c) { return c.affected + " of " + c.total + " apps affected"; }, chip: "affected",
       receiptNote: 'Above ₹1,00,000, so it would wait for a person',
@@ -1500,8 +1651,9 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
           '<small>These act out what happens on GitHub, using results from a real run of the checks. Press <b>M</b> to merge.</small>' +
         '</div></section>' +
         '<section class="sheet mergecard" id="mergeBox"><div class="head">' + ICON.branch + 'Merge into <span class="ref">main</span></div>' +
+          '<div class="mstat" id="mergeStat"><span id="mergeMark"></span><div><b id="mergeHead"></b><small id="mergeNote"></small></div></div>' +
           '<ul class="reqs" id="mergeReqs"></ul>' +
-          '<button class="btn merge-btn" id="bMerge" type="button"></button><small id="mergeNote"></small></section>' +
+          '<button class="btn merge-btn" id="bMerge" type="button"></button></section>' +
         '<section class="sheet"><div class="sheet-h"><h3>Audit record</h3><span class="aside" id="auditCount"></span></div><div class="sheet-b mini" id="auditMini"></div></section>' +
       '</aside></div>';
     document.getElementById("bRun").onclick = function () { runChecks(); };
@@ -1544,7 +1696,7 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
     document.getElementById("changeStats").innerHTML = changeStats(v);
 
     document.getElementById("stepper").innerHTML = ["tests", "callers", "money", "signoff"].map(function (k, i) {
-      var s = st[k], icon = ICON[s] || (s === "running" ? "" : String(i + 1));
+      var s = st[k], icon = ICON[s] || "";
       var sub = STEP_INFO[k][1];
       if (k === "tests" && s === "pass") sub = v.tests + " of " + v.tests + " passed";
       if (k === "callers" && (s === "warn" || s === "pass")) sub = v.callers.affected ? TXT().affected(v.callers) : "No apps break";
@@ -1554,16 +1706,16 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
       return '<div class="step ' + (s === "pending" ? "" : s) + '"><div class="ico">' + icon + '</div><div class="txt"><b>' + STEP_INFO[k][0] + '</b><span>' + esc(sub) + '</span></div></div>';
     }).join("");
 
-    var b = document.getElementById("verdict"), stamp = S.justStamped ? " thud" : "";
+    var b = document.getElementById("verdict");
     b.className = "sheet verdict";
-    if (S.phase === "idle") b.innerHTML = '<div><h2>Ready to check</h2><p>' + DEV.first + '\'s change touches <span class="ref">' + esc(D.api) + '</span>, so Countersign has to check it before it can go live. Press <b>Run Countersign</b>.</p></div>';
-    else if (S.phase === "running") b.innerHTML = '<div class="spinner" aria-hidden="true"></div><div><h2>Countersign is checking this change</h2><p>It runs in the company\'s own CI. Nothing is sent to us.</p></div>';
-    else if (S.phase === "stopped") { b.classList.add("stop"); b.innerHTML = '<div class="stamp' + stamp + '">Stopped</div><div><h2>This change can\'t go live yet</h2><p>' + TXT().stopped(v) + '</p></div>'; }
-    else if (S.phase === "merged") { b.classList.add("merged"); b.innerHTML = mergeGraph(S.justMerged, v.commit) + '<div><div class="live">Live</div><h2>Merged into main</h2><p>' +
-        (S.mergedFrom === "approved" ? "Merged with " + LEAD.first + "'s countersignature on commit " + esc(v.commit) + ". The approval and every check result are in the audit log."
-          : "Every check passed, so refunds now go out through " + DEV.first + "'s fixed code (commit " + esc(v.commit) + "). The record is in the audit log.") + '</p></div>'; S.justMerged = false; }
-    else if (S.phase === "approved") { b.classList.add("signed"); b.innerHTML = '<div class="stamp signed' + stamp + '">Countersigned</div><div><h2>' + LEAD.name + ' signed off on this commit</h2><p>The risk was accepted by a named person, on this exact version of the code' + (S.reason ? ', with her reason written down' : '') + '. It\'s in the audit log.</p></div>'; }
-    else { b.classList.add("clear"); b.innerHTML = '<div class="stamp clear' + stamp + '">All clear</div><div><h2>Safe to go live</h2><p>Every app keeps working, and every one of last week\'s ' + n(v.money.replayed) + ' refunds comes out right.</p></div>'; }
+    if (S.phase === "idle") { b.classList.add("wait"); b.innerHTML = result("wait", "Ready to check", DEV.first + '\'s change touches <span class="ref">' + esc(D.api) + '</span>, so Countersign has to check it before it can go live. Press <b>Run Countersign</b>.'); }
+    else if (S.phase === "running") { b.classList.add("wait"); b.innerHTML = '<div class="spinner" aria-hidden="true"></div><div class="vtext"><h2>Countersign is checking this change</h2><p>It runs in the company\'s own CI. Nothing is sent to us.</p></div>'; }
+    else if (S.phase === "stopped") { b.classList.add("stop"); b.innerHTML = result("stop", TXT().head, TXT().stopped(v)); }
+    else if (S.phase === "merged") { b.classList.add("merged"); b.innerHTML = result("merged", "Merged into main",
+        S.mergedFrom === "approved" ? "Merged with " + LEAD.first + "'s countersignature on commit " + esc(v.commit) + ". The approval and every check result are in the audit log."
+          : "Every check passed, so refunds now go out through " + DEV.first + "'s fixed code (commit " + esc(v.commit) + "). The record is in the audit log."); S.justMerged = false; }
+    else if (S.phase === "approved") { b.classList.add("signed"); b.innerHTML = result("signed", "Signed by " + LEAD.name, "She accepted the risk on this exact commit" + (S.reason ? ", and her reason is written down" : "") + ". It\'s in the audit log."); }
+    else { b.classList.add("clear"); b.innerHTML = result("clear", "All clear", "Every app keeps working, and every one of last week\'s " + n(v.money.replayed) + " refunds comes out right."); }
     S.justStamped = false;
 
     document.getElementById("tlFix").hidden = S.version !== "fix";
@@ -1625,25 +1777,21 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
       return '<li class="' + r[1] + '"><span class="dot">' + icon + '</span>' + r[0] + '<span class="st">' + r[2] + '</span></li>';
     }).join("");
     var btn = document.getElementById("bMerge"), note = document.getElementById("mergeNote");
+    var kind = merged ? "merged" : canMerge() ? "clear" : p === "stopped" ? "stop" : "wait";
+    document.getElementById("mergeStat").className = "mstat " + kind;
+    document.getElementById("mergeMark").innerHTML = p === "running" ? '<span class="spinner sm" aria-hidden="true"></span>' : vmark(kind);
+    document.getElementById("mergeHead").textContent = merged ? "Merged" : canMerge() ? "Ready to merge" : p === "stopped" ? "Merge blocked" : p === "running" ? "Checks running" : "Waiting for checks";
     note.classList.remove("flash");
     if (merged) { btn.className = "btn merge-btn done"; btn.innerHTML = '<span>' + ICON.pass.replace('viewBox', 'width="14" height="14" viewBox') + '</span><span>Merged</span>'; note.textContent = "Merged into main at " + clock(S.mergedAt) + "."; }
     else if (canMerge()) { btn.className = "btn merge-btn ready"; btn.innerHTML = '<span>Merge into main</span>'; note.textContent = "Everything required has passed."; }
     else {
-      btn.className = "btn merge-btn locked"; btn.innerHTML = '<span>' + ICON.lock + '</span><span>' + (p === "stopped" ? "Merge blocked" : "Waiting for checks") + '</span>';
+      btn.className = "btn merge-btn locked"; btn.innerHTML = '<span>' + ICON.lock + '</span><span>Merge into main</span>';
       note.textContent = p === "stopped" ? TXT().mergeNote(v)
         : p === "running" ? "Countersign is still checking." : "Countersign has to check this change first.";
     }
     btn.setAttribute("aria-disabled", String(!canMerge()));
   }
-  function mergeGraph(animate, commit) {
-    return '<svg class="graph' + (animate ? " animate" : "") + '" viewBox="0 0 236 78" role="img" aria-label="Branch merged into main">' +
-      '<path class="main" d="M8 56 H186"/>' +
-      '<path class="branch" d="M26 56 C46 56 44 24 66 24 H150 C172 24 170 56 186 56"/>' +
-      '<path class="main after" d="M186 56 H228"/>' +
-      '<circle class="commit c1" cx="94" cy="24" r="6"/><circle class="commit c2" cx="124" cy="24" r="6"/>' +
-      '<circle class="ring" cx="186" cy="56" r="8"/><circle class="mergept" cx="186" cy="56" r="8"/>' +
-      '<text x="8" y="75">main</text><text class="b" x="66" y="13">' + esc(D.change.branch) + ' · ' + esc(commit) + '</text></svg>';
-  }
+
   async function merge() {
     if (S.busy || S.phase === "merged") return;
     if (!onChangePage()) { location.hash = changeHref(); return; }
@@ -1970,7 +2118,6 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
   function pastDoc(a) {
     var vl = verdictLabel(a), at = new Date(a.created_at), so = a.sign_off, m = a.checks_run.is_the_money_right, c = a.checks_run.who_will_break;
     var who = PEOPLE[a.author] || DEV, signed = !!so.approved_by;
-    var stampCls = vl[1] === "stop" ? "" : vl[1] === "clear" ? " clear" : " signed";
     var s4 = !so.needed ? '<p>No signature was needed: nothing risky was found.</p>'
       : signed ? '<p>This change was risky, so it needed the ' + esc(so.approver_role) + '\'s approval.</p>' +
           '<div class="sig"><p class="sig-statement">I have read the results above and approve commit <span class="ref">' + esc(a.commit) + '</span> of change #' + a.pull_request + '. This approval is for this commit only.</p>' +
@@ -1984,14 +2131,18 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
       : "Merged into <span class=\"ref\">main</span> by " + esc(a.author) + " at " + clock(at) + (signed ? ", with the " + so.approver_role + "'s countersignature." : ", after every check passed.");
     if (a.what_happened_next) out += " " + esc(a.what_happened_next);
     return '<article class="sheet doc">' +
-      '<header class="doc-h"><div class="lh">' + mark(36) + '<div><b>Countersign</b><span>Audit record</span></div></div><div class="stamp' + stampCls + '">' + vl[0] + '</div></header>' +
+      '<header class="doc-h"><div class="lh">' + mark(36) + '<div><b>Countersign</b><span>Audit record</span></div></div><div class="vtag ' + vl[1] + '">' + vmark(vl[1]) + vl[0] + '</div></header>' +
       '<div class="doc-id">Record <code>' + esc(a.audit_id) + '</code> · ' + longDate(at) + ' <span class="sample">sample</span></div>' +
       '<h2 class="doc-title">Change #' + a.pull_request + ': ' + esc(a.title) + '</h2>' +
       '<dl class="facts"><dt>API</dt><dd><span class="ref">' + esc(a.api) + '</span></dd>' +
         '<dt>Author</dt><dd>' + av(who) + esc(a.author) + ', developer</dd>' +
         '<dt>Commit</dt><dd><span class="ref">' + esc(a.commit) + '</span></dd>' +
         '<dt>Branch</dt><dd><span class="ref">' + esc(a.branch) + '</span> into <span class="ref">main</span></dd>' +
-        '<dt>Checked by</dt><dd>Countersign, in the company\'s own CI</dd></dl>' +
+        '<dt>Checked by</dt><dd>Countersign, in the company\'s own CI</dd>' +
+        '<dt>Money affected</dt><dd>' + esc(moneyOf(a) || "None") + '</dd>' +
+        '<dt>Record hash</dt><dd><code class="fp" data-fp="hash">computing…</code></dd>' +
+        '<dt>Previous hash</dt><dd><code class="fp" data-fp="prev">computing…</code></dd>' +
+        '</dl>' +
       docSection(1, "Normal tests", '<span class="res ok">Passed</span>', '<p>' + esc(a.checks_run.normal_tests.replace("passed (", "All ").replace(" tests)", "")) + ' of the team\'s own unit tests passed.</p>') +
       docSection(2, "Who will break?", c.passed ? '<span class="res ok">No apps break</span>' : '<span class="res warn">' + c.callers_affected.length + ' of 8 apps affected</span>',
         '<p>' + (c.passed ? "None of the 8 apps that call " + esc(a.api) + " break." : esc(c.callers_affected.join(" and ")) + (c.callers_affected.length === 1 ? " is" : " are") + " affected. " + esc(c.finding || "")) + '</p>') +
@@ -2014,24 +2165,33 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
     var m = versionOf(a).money;
     return m.over_refund_paise > 0 ? big(m.over_refund_paise) + " too much" : m.not_sent_paise > 0 ? big(m.not_sent_paise) + " turned away" : null;
   }
+  // One line per decision, grouped by day, newest first. Only Stopped and Countersigned are coloured.
+  var CHAIN = null;
+  function dayLabel(d) {
+    var t = new Date(); if (d.toDateString() === t.toDateString()) return "Today";
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  }
   function logRows() {
-    var q = logFilter.q.trim().toLowerCase(), today = new Date().toDateString();
+    var q = logFilter.q.trim().toLowerCase();
     var rows = logRecords().filter(function (a) {
       if (logFilter.verdict && a.verdict !== logFilter.verdict) return false;
       return !q || (("#" + a.pull_request + " " + changeTitle(a) + " " + a.author + " " + a.commit + " " + verdictLabel(a)[0]).toLowerCase().indexOf(q) >= 0);
     });
     document.getElementById("logCount").textContent = rows.length + (rows.length === 1 ? " record" : " records");
-    setTimeout(showChain, 0);
-    document.getElementById("logBody").innerHTML = rows.length ? rows.map(function (a) {
-      var vl = verdictLabel(a), at = new Date(a.created_at), who = PEOPLE[a.author] || DEV, money = moneyOf(a), so = a.sign_off;
-      return '<tr tabindex="0" role="button" data-record="' + esc(a.audit_id) + '">' +
-        '<td class="when">' + (at.toDateString() === today ? "Today" : shortDate(at)) + ', ' + clock(at) + '</td>' +
-        '<td class="what"><span class="ref">#' + a.pull_request + '</span><b>' + esc(changeTitle(a).replace(/^Refund API: /, "")) + '</b>' + (a.sample ? '<span class="sample">sample</span>' : "") +
-          '<span class="sub"><span class="res ' + vl[1] + '">' + vl[0] + '</span>' + (money ? ' · ' + esc(money) : "") + ' · by ' + esc(a.author) + '</span></td>' +
-        '<td class="' + (so.approved_by ? "" : "none") + '">' + (so.approved_by ? LEAD.name : !so.needed ? "Not needed" : a.verdict === "stopped" ? "Not signed" : "Not needed") + '</td>' +
-        '<td class="reason' + (so.reason ? "" : " none") + '">' + (so.reason ? esc(so.reason) : "–") + '</td>' +
-        '<td><code class="hash" data-hash="' + esc(a.audit_id) + '">' + esc(String(a.commit).slice(0, 7)) + '</code></td></tr>';
-    }).join("") : '<tr><td colspan="5" class="log-empty">No records match. Clear the search or choose All.</td></tr>';
+    var day = "", html = "";
+    rows.forEach(function (a) {
+      var vl = verdictLabel(a), at = new Date(a.created_at), money = moneyOf(a), so = a.sign_off, d = dayLabel(at);
+      if (d !== day) { day = d; html += '<tr class="day"><th colspan="6" scope="rowgroup">' + d + '</th></tr>'; }
+      var h = CHAIN && CHAIN[a.audit_id];
+      html += '<tr tabindex="0" role="button" data-record="' + esc(a.audit_id) + '" aria-label="Open the record for change #' + a.pull_request + '">' +
+        '<td class="when">' + clock(at) + '</td>' +
+        '<td class="what"><span class="cnum">#' + a.pull_request + '</span>' + esc(changeTitle(a).replace(/^Refund API: /, "")) + '</td>' +
+        '<td><span class="rs ' + vl[1] + '">' + vl[0] + '</span></td>' +
+        '<td class="num money">' + (money ? esc(money) : '<span class="none">–</span>') + '</td>' +
+        '<td class="signer">' + (so.approved_by ? LEAD.name : '<span class="none">–</span>') + '</td>' +
+        '<td><code class="hash" data-hash="' + esc(a.audit_id) + '">' + (h ? h.hash.slice(0, 8) : "········") + '</code></td></tr>';
+    });
+    document.getElementById("logBody").innerHTML = html || '<tr><td colspan="6" class="log-empty">No records match. Clear the search or choose All.</td></tr>';
   }
   // A hash chain over the records, computed here in the browser: each record's fingerprint
   // includes the one before it, so changing any old record changes every fingerprint after it.
@@ -2043,23 +2203,28 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
       var a = oldest[i++], so = a.sign_off || {};
       var body = JSON.stringify({ id: a.audit_id, at: a.created_at, change: a.pull_request, commit: a.commit, verdict: a.verdict, signed: so.approved_by || null, reason: so.reason || null });
       crypto.subtle.digest("SHA-256", enc.encode(prev + body)).then(function (buf) {
-        prev = Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
-        out[a.audit_id] = prev; next();
+        var hash = Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+        out[a.audit_id] = { hash: hash, prev: prev }; prev = hash; next();
       }, function () { done(null); });
     })();
   }
+  function withChain(done) { chainHashes(logRecords(), function (h) { CHAIN = h; done(h); }); }
   function showChain() {
-    var all = logRecords();
-    chainHashes(all, function (h) {
-      var line = document.getElementById("chainLine");
-      if (!line) return;
-      if (!h) { line.innerHTML = '<span class="chain-mark muted">–</span>The chain can\'t be checked in this browser. The Hash column shows each change\'s commit instead.'; return; }
-      document.querySelectorAll("[data-hash]").forEach(function (c) { var v = h[c.getAttribute("data-hash")]; if (v) { c.textContent = v.slice(0, 10); c.title = v; } });
-      line.innerHTML = '<span class="chain-mark">✓</span>Chain intact: ' + n(all.length) + ' records, each holding the fingerprint of the one before. Fingerprints computed in your browser.';
+    withChain(function (h) {
+      var mark = document.getElementById("chainMark");
+      if (!mark) return;
+      if (!h) { mark.className = "muted"; mark.textContent = "chain can't be checked in this browser"; return; }
+      document.querySelectorAll("[data-hash]").forEach(function (c) { var v = h[c.getAttribute("data-hash")]; if (v) { c.textContent = v.hash.slice(0, 8); c.title = v.hash; } });
+      mark.className = "ok"; mark.textContent = "chain verified ✓";
+      mark.title = "Each record holds the fingerprint of the one before. Computed in your browser.";
     });
   }
   function openRecord(a) {
     openDrawer("Audit record" + (a.sample ? " · sample" : ""), "Change #" + a.pull_request, a.sample ? pastDoc(a) : auditDoc(a), true);
+    withChain(function (h) {
+      var v = h && h[a.audit_id];
+      drawerEl.querySelectorAll("[data-fp]").forEach(function (c) { c.textContent = v ? v[c.getAttribute("data-fp")] : "can't be computed in this browser"; });
+    });
     drawerEl.querySelector("[data-download-audit]").onclick = function () {
       var link = document.createElement("a");
       link.href = URL.createObjectURL(new Blob([JSON.stringify(a, null, 2) + "\n"], { type: "application/json" }));
@@ -2068,34 +2233,24 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
       setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
     };
   }
-  function auditSummary() {
-    var all = logRecords(), count = function (v) { return all.filter(function (a) { return a.verdict === v; }).length; };
-    var card = function (label, value, tone, verdict) {
-      return '<button type="button" class="sumcard sheet" data-verdict-card="' + verdict + '"><span class="sl">' + label + '</span><span class="sv ' + tone + '">' + n(value) + '</span></button>';
-    };
-    return '<div class="sumcards">' + card("All decisions", all.length, "", "") + card("Stopped", count("stopped"), "no", "stopped") +
-      card("Countersigned", count("approved"), "pen", "approved") + card("Merged", count("merged"), "ok", "merged") + '</div>';
-  }
   function renderAudit() {
-    var live = allAudits().length, results = [["", "All"], ["stopped", "Stopped"], ["approved", "Countersigned"], ["merged", "Merged"], ["all clear", "All clear"]];
+    var live = allAudits().length, all = logRecords(), results = [["", "All"], ["stopped", "Stopped"], ["approved", "Countersigned"], ["merged", "Merged"], ["all clear", "All clear"]];
+    var count = function (v) { return all.filter(function (a) { return a.verdict === v; }).length; };
     view.innerHTML =
       '<div class="page-head"><div><h1>Audit log</h1><p>Every decision Countersign makes is written down: what it checked, what it found, who signed, and when.</p></div></div>' +
-      '<p class="chain" id="chainLine"><span class="chain-mark">✓</span>Checking the chain…</p>' +
+      '<p class="chain" id="chainLine">' + n(all.length) + ' decisions · <span class="stopc">' + count("stopped") + ' stopped</span> · <span class="penc">' + count("approved") + ' signed off</span> · <span id="chainMark" class="muted">checking the chain…</span></p>' +
       '<section class="ledger">' +
         '<div class="log-bar"><input id="logSearch" type="search" placeholder="Search by change, number, author or commit" aria-label="Search the audit log" value="' + esc(logFilter.q) + '">' +
           '<div class="pick" role="group" aria-label="Filter by result">' + results.map(function (r) {
             return '<button type="button" data-verdict="' + r[0] + '" class="' + (logFilter.verdict === r[0] ? "on" : "") + '">' + r[1] + '</button>'; }).join("") + '</div>' +
           '<span class="count" id="logCount"></span></div>' +
-        '<div class="tablewrap"><table class="log"><thead><tr><th>Date</th><th>Change</th><th>Signed by</th><th>Reason</th><th>Hash</th></tr></thead><tbody id="logBody"></tbody></table></div>' +
+        '<div class="tablewrap"><table class="log"><colgroup><col class="c-time"><col><col class="c-res"><col class="c-money"><col class="c-sign"><col class="c-rec"></colgroup>' +
+          '<thead><tr><th>Time</th><th>Change</th><th>Result</th><th class="num">Money affected</th><th>Signed by</th><th>Record</th></tr></thead><tbody id="logBody"></tbody></table></div>' +
       '</section>' +
-      '<p class="muted" style="font-size:13px;margin-top:12px">' + (live ? "" : 'Nothing from today yet: open <a href="#/change">change #' + CHANGES[0].change.number + '</a> and run Countersign, and its decisions appear at the top. ') +
-        'Rows marked <span class="sample" style="margin-left:0">sample</span> are illustrations of earlier records, not real runs. On GitHub, each record is also saved as a file on the workflow run and linked from the pull request.</p>';
-    logRows();
+      '<p class="doc-note" style="margin-top:16px">' + (live ? "" : 'Nothing from today yet: open <a href="#/change">change #' + CHANGES[0].change.number + '</a> and run Countersign, and its decisions appear at the top. ') +
+        'Records from before today are sample illustrations of earlier decisions, not real runs. Click a row to open the full record. On GitHub, each record is also saved as a file on the workflow run and linked from the pull request.</p>';
+    logRows(); showChain();
     document.getElementById("logSearch").oninput = function (e) { logFilter.q = e.target.value; logRows(); };
-    // The summary cards filter the table too.
-    view.querySelectorAll("[data-verdict-card]").forEach(function (b) {
-      b.onclick = function () { var btn = view.querySelector('[data-verdict="' + b.getAttribute("data-verdict-card") + '"]'); if (btn) btn.click(); };
-    });
     view.querySelectorAll("[data-verdict]").forEach(function (b) {
       b.onclick = function () {
         logFilter.verdict = b.getAttribute("data-verdict");
@@ -2117,7 +2272,6 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
     var C = changeOf(a.pull_request), v = versionOf(a), m = v.money, c = v.callers, vl = verdictLabel(a), at = new Date(a.created_at);
     var broken = c.callers.filter(function (x) { return x.affected; });
     var so = a.sign_off, signed = !!so.approved_by;
-    var stampCls = vl[1] === "stop" ? "" : vl[1] === "clear" ? " clear" : " signed";
     var fc = c.format_check || {};
 
     var s1 = docSection(1, "Normal tests", '<span class="res ok">Passed</span>',
@@ -2163,7 +2317,7 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
 
     return '<article class="sheet doc">' +
       '<header class="doc-h"><div class="lh"><svg class="logo-mark" height="36" viewBox="448 270 361 574" aria-hidden="true"><path d="M622.00 274.25c-0.50 0.75 -0.50 0.50 -0.50 25.00 0.00 20.00 -0.25 22.00 -1.25 25.25 0.00 0.75 -0.25 1.75 -0.25 2.00 0.00 0.25 -0.25 1.00 -0.25 1.25 -0.25 0.25 -0.75 1.25 -1.00 2.25 -0.50 1.75 -2.00 5.00 -2.25 5.50 -0.25 0.25 -0.25 0.75 -0.50 1.00 -0.25 0.25 -0.50 0.75 -0.75 1.25 -0.25 0.25 -1.00 1.50 -1.50 2.25 -2.25 3.50 -3.00 4.50 -5.00 6.50 -1.75 2.00 -7.25 6.75 -7.75 6.75 0.00 -0.00 -0.50 0.25 -0.75 0.50 -0.50 0.50 -2.00 1.50 -6.00 3.50 -4.00 2.00 -7.25 3.25 -12.25 4.25 -1.75 0.25 -5.50 0.25 -22.50 0.50 -21.00 0.25 -23.00 0.25 -28.25 1.25 -1.00 0.25 -2.50 0.50 -3.50 0.75 -5.00 1.00 -14.00 3.75 -18.00 5.75 -0.75 0.25 -2.00 1.00 -3.00 1.25 -1.25 0.50 -2.25 1.00 -2.50 1.25 -0.25 0.25 -0.75 0.50 -1.25 0.50 -1.25 0.75 -8.25 5.00 -10.50 6.50 -10.00 7.00 -18.50 15.75 -24.50 25.25 -1.00 1.25 -2.00 2.75 -2.25 3.25 -1.50 2.25 -6.50 12.50 -7.50 15.25 -0.25 0.75 -0.75 2.00 -1.00 2.75 -0.75 2.50 -2.25 7.25 -2.75 10.25 -0.50 1.75 -1.00 3.50 -1.00 4.00 0.00 0.50 -0.50 2.25 -0.75 4.00 0.00 1.75 -0.50 3.50 -0.50 4.00 -0.25 1.75 -0.25 71.25 0.25 72.00 0.00 0.25 0.50 2.00 0.75 3.50 0.25 3.25 1.50 8.50 2.00 10.25 0.25 0.75 0.75 1.75 1.00 2.50 0.00 1.00 0.50 1.75 0.50 1.75 0.00 0.25 0.25 1.00 0.50 1.50 1.00 3.00 1.75 5.00 4.25 10.00 1.50 2.75 3.00 5.25 3.00 5.50 0.25 0.25 0.75 0.75 1.00 1.25 1.00 2.25 6.75 10.00 8.75 12.00 7.25 7.75 13.50 13.00 19.00 16.50 1.00 0.75 2.25 1.50 2.50 1.75 0.50 0.25 0.75 0.50 0.75 0.50 0.25 -0.00 1.50 0.75 3.00 1.50 2.50 1.50 7.75 4.00 10.50 5.25 3.00 1.25 6.25 2.25 14.25 4.50 1.50 0.50 3.00 1.00 3.50 1.25 0.50 0.25 1.25 0.50 1.25 0.50 0.50 -0.00 2.00 0.75 4.00 1.75 0.25 0.25 1.00 0.50 1.50 0.75 1.25 0.75 5.75 3.50 7.25 4.75 4.25 3.50 9.25 9.25 11.75 13.75 0.25 0.50 0.75 1.50 1.25 2.25 1.50 2.75 2.75 6.25 3.75 11.00 0.50 2.50 0.50 3.25 0.75 18.75 0.25 16.50 0.25 17.25 1.00 17.75 0.25 0.25 12.75 0.25 27.75 0.25 27.50 -0.00 27.50 -0.00 28.50 -0.50 0.25 -0.25 0.75 -0.75 1.00 -1.25 0.25 -1.25 0.25 -117.00 -0.25 -119.00 -0.50 -2.75 -2.25 -6.25 -4.50 -8.50 -2.25 -2.50 -4.25 -3.75 -7.50 -5.00 -4.25 -1.50 -11.75 -5.50 -13.25 -7.00 -0.25 -0.25 -0.75 -0.50 -0.75 -0.50 -0.25 -0.00 -0.50 -0.25 -1.00 -0.50 -0.25 -0.25 -0.75 -0.75 -1.00 -0.75 -2.75 -1.75 -10.50 -9.00 -13.00 -12.25 -1.00 -1.25 -2.00 -2.50 -2.25 -3.00 -0.50 -0.50 -1.00 -1.25 -1.25 -1.75 -0.50 -0.25 -1.25 -1.50 -1.75 -2.50 -2.00 -3.00 -2.50 -4.00 -4.00 -7.25 -2.25 -4.25 -2.50 -5.00 -3.50 -8.00 -1.50 -5.25 -2.50 -9.75 -3.25 -15.75 -1.00 -9.25 0.75 -22.25 4.25 -31.25 1.00 -2.00 2.50 -5.25 2.75 -5.75 0.00 -0.25 0.75 -1.25 1.25 -2.25 3.75 -7.75 12.25 -18.00 18.75 -22.50 3.00 -2.25 7.75 -5.25 10.00 -6.50 3.00 -1.50 9.25 -4.25 10.00 -4.25 0.00 -0.00 0.50 -0.25 1.00 -0.25 0.75 -0.50 4.50 -1.50 6.50 -2.00 5.00 -1.00 3.25 -1.00 45.25 -1.25 28.50 -0.00 39.75 -0.25 40.50 -0.50 2.25 -0.75 3.50 -1.25 4.00 -1.50 0.25 -0.25 0.75 -0.75 1.50 -1.00 2.75 -2.00 5.50 -5.50 6.00 -8.75 0.75 -2.25 0.75 -114.25 0.25 -115.25l-0.50 -0.75 -44.75 -0.00 -44.75 -0.00 -0.25 0.50z" fill="currentColor"/><path d="M653.00 470.00c-1.75 0.50 -1.50 -1.75 -1.50 34.50 0.00 18.25 0.00 33.25 0.25 33.75 1.00 7.25 3.00 12.00 6.25 16.50 3.50 4.75 5.25 6.25 11.75 10.50 1.50 1.00 5.25 2.75 9.75 4.50 2.25 0.75 8.25 4.00 9.00 4.50 0.25 0.25 0.50 0.50 0.75 0.50 0.00 -0.00 0.25 0.25 0.50 0.50 0.25 0.25 0.75 0.50 1.00 0.75 0.50 -0.00 1.00 0.25 1.50 0.75 0.25 0.25 1.25 1.00 2.00 1.50 2.25 1.50 9.00 8.75 10.75 11.50 5.25 7.25 8.50 14.75 10.00 22.25 0.25 1.75 0.75 3.25 0.75 3.75 0.25 0.75 0.25 6.00 0.50 12.00 0.00 11.25 -0.25 15.00 -1.25 20.50 -1.25 7.00 -1.25 6.50 -2.50 11.00 -2.25 8.50 -5.75 16.50 -11.00 25.00 -4.00 6.75 -7.75 11.50 -14.50 18.25 -5.50 5.25 -11.50 9.75 -16.75 13.00 -1.00 0.50 -2.25 1.25 -3.00 1.75 -3.50 2.00 -16.00 7.00 -17.75 7.00 -0.25 -0.00 -1.00 0.25 -1.50 0.25 -1.50 0.50 -6.50 1.50 -9.75 1.75 -1.75 0.25 -14.00 0.25 -38.50 0.25l-35.75 0.25 -2.00 0.50c-5.00 1.50 -8.75 4.75 -10.50 9.75l-0.50 2.00 0.00 50.25c0.00 45.00 0.00 50.25 0.50 50.50 0.50 0.50 83.25 0.50 83.75 -0.00 0.50 -0.25 0.50 -2.25 0.50 -19.50 0.25 -17.75 0.25 -19.50 0.50 -21.00 0.75 -2.25 2.25 -7.00 2.50 -7.50 0.50 -0.75 1.50 -3.50 1.50 -3.75 0.00 -0.00 0.25 -0.25 0.25 -0.50 0.25 -0.25 0.75 -1.00 1.25 -2.00 2.75 -5.00 8.50 -11.25 14.00 -14.75 1.25 -1.00 5.50 -3.25 6.50 -3.75 0.25 -0.00 1.00 -0.25 1.75 -0.75 2.50 -1.25 7.00 -2.25 10.25 -2.75 1.00 -0.25 15.25 -0.25 31.50 -0.25 18.75 -0.25 29.75 -0.25 30.25 -0.50 0.50 -0.25 1.50 -0.25 2.00 -0.25 2.25 -0.00 12.50 -2.25 14.25 -3.25 0.25 -0.00 1.00 -0.50 2.00 -0.75 6.00 -2.00 16.25 -7.50 20.00 -10.75 0.50 -0.50 1.00 -0.75 1.00 -0.75 0.25 -0.00 3.50 -3.00 6.75 -6.00 4.50 -4.50 8.50 -9.00 11.25 -13.75 0.75 -1.25 4.50 -7.75 4.50 -8.00 0.00 -0.00 0.50 -1.00 1.00 -2.00 0.75 -1.75 1.00 -2.50 2.00 -5.25 0.50 -1.25 2.25 -6.50 2.25 -7.50 0.25 -0.25 0.50 -2.50 1.00 -4.75l0.75 -4.25 0.25 -13.75c0.50 -33.50 0.25 -70.25 -0.50 -74.75 -0.50 -2.75 -1.25 -6.75 -1.50 -7.00 -0.25 -0.25 -0.25 -0.75 -0.25 -1.00 0.00 -0.50 -1.75 -6.25 -2.25 -7.00 0.00 -0.50 -0.25 -1.00 -0.25 -1.00 0.00 -0.50 -4.00 -8.50 -5.25 -10.75 -0.75 -1.00 -1.50 -2.25 -1.75 -2.75 -2.50 -4.00 -11.75 -14.00 -16.50 -17.50 -2.00 -1.25 -6.00 -4.00 -6.25 -4.00 0.00 -0.00 -0.75 -0.25 -1.50 -0.75 -1.00 -0.75 -4.25 -2.25 -8.25 -4.25 -2.50 -1.00 -6.75 -2.50 -12.00 -4.00 -2.25 -0.75 -4.50 -1.50 -5.00 -1.75 -0.25 -0.00 -0.75 -0.25 -1.00 -0.25 -0.25 -0.00 -0.50 -0.25 -1.00 -0.25 -0.25 -0.25 -0.75 -0.50 -1.00 -0.50 -1.75 -0.75 -7.50 -4.25 -10.25 -6.75 -3.25 -2.75 -8.25 -8.25 -9.50 -10.50 -0.25 -0.25 -0.75 -1.00 -1.00 -1.50 -2.75 -4.25 -3.50 -5.75 -3.75 -7.00 -0.25 -0.25 -0.50 -1.75 -1.00 -2.75 -2.25 -7.00 -2.50 -8.75 -2.50 -28.50 -0.25 -14.00 -0.25 -16.00 -0.50 -16.75l-0.50 -0.75 -29.00 -0.00c-17.00 -0.00 -29.25 0.25 -29.75 0.25z" fill="currentColor"/><path d="M635 547Q645 577 671 583Q645 589 635 619Q635.5 592 628 583Q635.5 574 635 547Z" fill="var(--spark)"/></svg>' +
-        '<div><b>Countersign</b><span>Audit record</span></div></div><div class="stamp' + stampCls + '">' + vl[0] + '</div></header>' +
+        '<div><b>Countersign</b><span>Audit record</span></div></div><div class="vtag ' + vl[1] + '">' + vmark(vl[1]) + vl[0] + '</div></header>' +
       '<div class="doc-id">Record <code>' + esc(a.audit_id) + '</code> · ' + longDate(at) + '</div>' +
       '<h2 class="doc-title">Change #' + a.pull_request + ': ' + esc(C.change.title) + '</h2>' +
       '<dl class="facts">' +
@@ -2172,7 +2326,10 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
         '<dt>Commit</dt><dd><span class="ref">' + esc(a.commit) + '</span> ' + esc(v.title) + '</dd>' +
         '<dt>Branch</dt><dd><span class="ref">' + esc(C.change.branch) + '</span> into <span class="ref">' + esc(C.change.base) + '</span></dd>' +
         '<dt>Checked by</dt><dd>Countersign, in the company\'s own CI</dd>' +
-      '</dl>' + s1 + s2 + s3 + s4 + s5 +
+        '<dt>Money affected</dt><dd>' + esc(moneyOf(a) || "None") + '</dd>' +
+        '<dt>Record hash</dt><dd><code class="fp" data-fp="hash">computing…</code></dd>' +
+        '<dt>Previous hash</dt><dd><code class="fp" data-fp="prev">computing…</code></dd>' +
+        '</dl>' + s1 + s2 + s3 + s4 + s5 +
       '<footer class="doc-foot"><span>Written by Countersign when it made this decision. Sample workspace: the people, payments and companies are made up.</span>' +
         '<span><button class="linkish" type="button" data-download-audit>Download this record (JSON)</button></span>' +
         '<details class="raw"><summary>Show the raw record (JSON)</summary><pre class="json">' + esc(JSON.stringify(a, null, 2)) + '</pre></details></footer>' +
@@ -2188,29 +2345,31 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
     view.innerHTML =
       '<div class="page-head"><div><h1>How Countersign works</h1></div></div>' +
       '<p class="lede">A code change can pass every test and still send the wrong amount of money. Countersign checks every pull request that touches money. When a change could pay out wrongly, it stops the change, shows the exact payment that would go wrong, and waits for a named person to sign.</p>' +
-      howSection(1, "Who will break?", "Compares the old and new API, then works out what every app really sends: from requests recorded in the company's own gateway logs, matched with last week's ledger, or from the app's code when it lives in the same repo. Nobody has to label anything.",
-          "The merchant dashboard and the partner shopping app still send paise. The new code reads rupees.",
-          "The standard API checker (oasdiff) passes this change. A number is still a number. Only its meaning changed.") +
+      '<ol class="seq">' +
+      howSection(1, "Who will break?", "Works out what every app really sends, from the company's own gateway logs or from the app's code, and names the apps a change breaks. Nobody has to label anything.",
+          "the merchant dashboard and the partner app still send paise; the new code reads rupees.") +
       howSection(2, "Is the money right?", "Replays last week's real payments (a masked copy) through the old and the new code, then checks money rules like \"a refund can't be more than what was paid\".",
-          n(bad.money.wrong.length) + " of " + n(bad.money.replayed) + " refunds come out wrong. Paid " + inr(ex[3]) + ", refunded " + inr(ex[5]) + ".",
-          "The developer writes the tests, so the tests agree with the bug. Last week's real traffic doesn't.") +
-      howSection(3, "Who signs off?", "A risky change needs a named approver, such as the payments lead. The approval counts for one exact commit, and every decision is saved in an audit record.",
-          "Stopped until Ananya, the payments lead, approves, or Rohan pushes a fix.",
-          "Someone accountable looks at the risk before money moves.") +
+          n(bad.money.wrong.length) + " of " + n(bad.money.replayed) + " refunds come out wrong. Paid " + inr(ex[3]) + ", refunded " + inr(ex[5]) + ".") +
+      howSection(3, "Who signs off?", "A risky change waits for a named approver, such as the payments lead. The approval counts for one exact commit and goes in the audit record.",
+          "stopped until Ananya approves, or Rohan pushes a fix.") +
+      '</ol>' +
       '<h2 class="doc-h2">An old rule from banking</h2>' +
       '<p class="doc-p">Banks have done this for a long time. One person makes a payment and a second person checks it before it goes out. It\'s called <b>maker–checker</b>. Countersign brings the same rule to code that moves money.</p>' +
       (second ? '<h2 class="doc-h2">Fix it, or sign it</h2>' +
         '<p class="doc-p">Countersign can\'t tell a mistake from a decision. It can only show what a change does to real money. In this demo there is one of each.</p>' +
-        '<p class="doc-p"><b>A mistake.</b> Change #' + CHANGES[0].change.number + ' would send ' + crore(bad.money.over_refund_paise) + ' too much. Nobody should sign that. The developer fixes it, and the checks go green.</p>' +
-        '<p class="doc-p"><b>A decision.</b> Change #' + second.change.number + ' sends refunds above ₹1,00,000 to manual review, because finance asked. It turns away ' + n(second.bad.money.wrong.length) + ' of last week\'s refunds, ' + big(second.bad.money.not_sent_paise) + ' in all. That is the point of the change, so there is nothing to fix. The payments lead reads the numbers, signs that exact commit and gives her reason. All of it goes in the audit record.</p>' +
-        '<p class="doc-p"><a href="#/' + second.change.route + '">See the decision on change #' + second.change.number + '</a></p>' : "") +
+        '<div class="pair">' +
+          '<div><h3>A mistake: fix it</h3><p>Change #' + CHANGES[0].change.number + ' would send ' + crore(bad.money.over_refund_paise) + ' too much. Nobody should sign that. The developer fixes it, and the checks go green.</p>' +
+            '<a href="#/' + CHANGES[0].change.route + '">See change #' + CHANGES[0].change.number + '</a></div>' +
+          '<div><h3>A decision: sign it</h3><p>Change #' + second.change.number + ' sends refunds above ₹1,00,000 to manual review, because finance asked. It turns away ' + n(second.bad.money.wrong.length) + ' of last week\'s refunds, ' + big(second.bad.money.not_sent_paise) + ' in all. That is the point, so the payments lead signs that exact commit and gives her reason.</p>' +
+            '<a href="#/' + second.change.route + '">See change #' + second.change.number + '</a></div>' +
+        '</div>' : "") +
       '<h2 class="doc-h2">Roadmap</h2>' +
-      '<div class="flow">' +
-        '<div class="box us"><b>Now</b>All three checks run on pull requests, on two sample APIs: refunds and payouts.</div><div class="arr">' + ICON.arrow + '</div>' +
-        '<div class="box"><b>Next</b>One real payments team runs it on a masked copy of their own data.</div><div class="arr">' + ICON.arrow + '</div>' +
-        '<div class="box"><b>Then</b>Services in any language, more than one endpoint, and currencies other than rupees.</div><div class="arr">' + ICON.arrow + '</div>' +
-        '<div class="box"><b>Later</b>APIs that don\'t move money.</div>' +
-      '</div>' +
+      '<ol class="timeline">' +
+        '<li class="now"><b>Now</b><span>All three checks run on pull requests, on two sample APIs: refunds and payouts.</span></li>' +
+        '<li><b>Next</b><span>One real payments team runs it on a masked copy of their own data.</span></li>' +
+        '<li><b>Then</b><span>Services in any language, more than one endpoint, and currencies other than rupees.</span></li>' +
+        '<li><b>Later</b><span>APIs that don\'t move money.</span></li>' +
+      '</ol>' +
       '<p class="doc-p"><b>Money first, other APIs next.</b> The method isn\'t tied to money. Countersign replays real past requests through the old code and the new code, checks rules on what comes out, and has a named person sign for anything risky. That works for any API. We are starting with APIs that move money, because that is where one wrong change costs the most. Only the first step works today; the rest is planned.</p>' +
       '<h2 class="doc-h2">Where it runs</h2>' +
       '<div class="flow">' +
@@ -2220,19 +2379,12 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
         '<div class="box"><b>Result on the pull request</b>stopped or all clear, a comment, an audit record</div>' +
       '</div>' +
       '<p class="doc-p">It runs in the company\'s own CI. Nothing is sent to us. Countersign\'s own rules run from the main branch, so a pull request can\'t switch them off.</p>' +
-      '<p class="doc-note">It runs on one sample refund API with made-up, masked data. Countersign installs as a GitHub Action, but no real company has run it on its own payments yet. Rohan and Ananya are made-up teammates. Every number on this site comes from really running the checks on that sample, except the earlier records in the audit log, which are marked as samples.</p>' +
-      '<p style="margin-top:20px"><a class="btn primary" href="#/change">See it on change #' + CHANGES[0].change.number + ICON.arrow + '</a></p>';
+      '<p style="margin-top:28px"><a class="btn primary" href="#/change">See it on change #' + CHANGES[0].change.number + ICON.arrow + '</a></p>' +
+      '<p class="doc-note"><b>About this demo.</b> It runs on one sample refund API with made-up, masked data. Countersign installs as a GitHub Action, but no real company has run it on its own payments yet. Rohan and Ananya are made-up teammates. Every number on this site comes from really running the checks on that sample, except the earlier records in the audit log, which are marked as samples.</p>';
     updateNav();
   }
-  function howSection(num, title, how, demo, why) {
-    return '<h2 class="doc-h2"><span class="doc-num">' + num + '</span>' + esc(title) + '</h2><p class="doc-p">' + esc(how) + '</p>' +
-      '<p class="doc-p"><b>In this demo:</b> ' + esc(demo) + '</p><p class="doc-p"><b>Why it matters:</b> ' + esc(why) + '</p>';
-  }
-  function howCard(num, title, how, demo, why) {
-    var icons = ['<circle cx="9" cy="9" r="2.2"/><path d="M9 2.5v2.4M9 13.1v2.4M2.5 9h2.4M13.1 9h2.4M4.4 4.4l1.7 1.7M11.9 11.9l1.7 1.7M13.6 4.4l-1.7 1.7M6.1 11.9l-1.7 1.7"/>',
-      '<path d="M3.5 9a5.5 5.5 0 1 0 1.6-3.9M3.5 3.6v2.9h2.9"/>', '<path d="M3 13.5c2-3 3.5-6.5 5-6.5s1.5 3.5 3 3.5 2-2 4-4"/><path d="M3 15.5h12"/>'];
-    return '<section class="sheet how"><div class="how-top"><span class="kpi-ic"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + icons[num - 1] + '</svg></span><div class="eyebrow">Check ' + num + '</div></div><h3>' + esc(title) + '</h3><p>' + esc(how) + '</p>' +
-      '<dl><div><dt>In this demo</dt><dd>' + esc(demo) + '</dd></div><div><dt>Why it matters</dt><dd>' + esc(why) + '</dd></div></dl></section>';
+  function howSection(num, title, how, demo) {
+    return '<li><span class="seq-n">' + num + '</span><h3>' + esc(title) + '</h3><p>' + esc(how) + '</p><p class="seq-demo"><b>In this demo:</b> ' + esc(demo) + '</p></li>';
   }
 
   // ---------- what the side panel shows ----------
