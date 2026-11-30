@@ -53,3 +53,37 @@ def test_a_pull_request_cannot_edit_the_evidence(head, tmp_path):
     (head / "data/refunds_last_week.csv").write_text("order_id,caller,paid_paise,refund_paise\n")
     code, money = run_check("check_money", ROOT, head, tmp_path / "money.json")
     assert code == 1 and money["wrong"] == 890
+
+
+def test_a_refund_that_gets_smaller_is_caught(head, tmp_path):
+    """₹900 -> ₹9 is within what was paid, but it isn't what the old code sent."""
+    change(head / "service/refund_api.py", '"refund_paise": amount,', '"refund_paise": amount // 100,')
+    code, money = run_check("check_money", ROOT, head, tmp_path / "money.json")
+    assert code == 1 and money["wrong"] == money["replayed"] == 4180
+    assert money["over_refund_paise"] < 0  # less money goes out, not more
+    first = money["examples"][0]
+    assert (first["before_paise"], first["after_paise"]) == (90000, 900)
+    assert first["rule"] == "a refund must not change unless the payments lead signs off"
+
+
+def test_a_refund_the_old_code_turned_away_is_reported(head, tmp_path):
+    """If the new code sends money the old code refused, the report says so instead of crashing."""
+    import shutil
+    from countersign.report import comment
+
+    base = tmp_path / "base"
+    for folder in ("service", "clients", "data"):
+        shutil.copytree(ROOT / folder, base / folder)
+    (base / "countersign").mkdir()
+    shutil.copy(ROOT / "countersign.yaml", base / "countersign.yaml")
+    shutil.copy(ROOT / "countersign/rules.yaml", base / "countersign/rules.yaml")
+    change(base / "service/refund_api.py", '    return {', '    if amount > 10000000:\n        raise ValueError("needs manual review")\n\n    return {')
+
+    code, money = run_check("check_money", base, head, tmp_path / "money.json")
+    assert code == 1 and money["wrong"] == 7
+    assert all(e["before_paise"] is None for e in money["examples"])
+
+    callers = {"api": "refund-api", "passed": True, "total": 0, "changed_fields": [], "format_check": {},
+               "callers": []}
+    text = comment("stopped", callers, money, None, "payments lead", "lead", "cs-test")
+    assert "the old code turned it away" in text
