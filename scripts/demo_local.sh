@@ -126,6 +126,7 @@ approve_change review-limit "Intended. Finance asked for manual review above ₹
 "$PY" -m countersign.dashboard --results out/local/review-limit --out out/local/dashboard-approved.html --change-number 483 >/dev/null
 "$PY" -m countersign.site --base "$WORK/main" --bad "$WORK/bad-change" --fix "$WORK/fix" --review "$WORK/review-limit" \
   --results out/local --out site/data.js >/dev/null
+"$PY" scripts/stamp_site.py >/dev/null   # new data.js -> new ?v= stamp, so browsers fetch it again
 
 title "Summary"
 echo "  bad-change   tests ✓   Check 1 ⚠ 2 callers break   Check 2 ✗ ₹900 → ₹90,000   → STOPPED"

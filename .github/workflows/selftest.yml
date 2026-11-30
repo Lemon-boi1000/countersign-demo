@@ -11,6 +11,8 @@ on:
       - "tests/**"
       - "examples/**"
       - "data/**"
+      - "site/**"
+      - "scripts/stamp_site.py"
       - ".github/workflows/selftest.yml"
 
 permissions:
