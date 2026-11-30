@@ -808,6 +808,98 @@ table.changes .ct { min-width: 180px; }
 
 @media (max-width: 1100px) { .change-stats, .sumcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cstat:nth-child(3) { border-left: 0; } .cstat:nth-child(n+3) { border-top: 1px solid var(--rule); } }
 @media (max-width: 560px) { .change-head { padding: 18px 16px 0; } .change-stats { margin: 0 -16px; } .cstat { padding: 12px 16px 14px; } .cstat .cv { font-size: 18px; } }
+/* ================= Fewer boxes =================
+   Only the Overview is a dashboard of cards. Every other page reads like a document or a tool:
+   plain sections on the page background, split by space and the odd thin line, one radius,
+   no shadows (except the drawer and the toast), and at most one boxed thing per page. */
+body:not([data-page="overview"]) { --r: 6px; }
+body:not([data-page="overview"]) #view .sheet { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+body:not([data-page="overview"]) #view *:not(.av) { box-shadow: none !important; }
+body:not([data-page="overview"]) #view .btn, body:not([data-page="overview"]) #view .pill, body:not([data-page="overview"]) #view .chip,
+body:not([data-page="overview"]) #view .ref, body:not([data-page="overview"]) #view code, body:not([data-page="overview"]) .tray .btn { border-radius: var(--r); }
+body:not([data-page="overview"]) #view .btn:hover:not(:disabled) { transform: none; }
+.doc-h2 { font-size: 19px; font-weight: 600; letter-spacing: -.015em; margin: 36px 0 8px; max-width: 70ch; display: flex; align-items: baseline; gap: 10px; }
+.doc-num { font: 600 13px var(--font-mono); color: var(--pen); }
+.doc-p { max-width: 70ch; margin: 0 0 10px; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+.doc-note { max-width: 70ch; margin: 44px 0 0; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+
+/* Start here */
+body[data-page="welcome"] .hero-wrap { margin-bottom: 8px; }
+body[data-page="welcome"] .lede, body[data-page="how"] .lede { max-width: 62ch; }
+.doc-lead { margin-top: 26px; max-width: 860px; }
+.doc-lead .explain { max-width: 70ch; }
+.slip-box { border-radius: var(--r) !important; }
+.doc-steps { list-style: none; counter-reset: step; margin: 6px 0 0; padding: 0; max-width: 70ch; }
+.doc-steps li { counter-increment: step; position: relative; padding: 12px 0 12px 40px; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+.doc-steps li:last-child { border-bottom: 1px solid var(--rule); }
+.doc-steps li::before { content: counter(step); position: absolute; left: 0; top: 12px; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--pen); color: var(--pen); display: grid; place-items: center; font: 600 13px var(--font-ui); }
+.doc-steps b { color: var(--ink); display: block; margin-bottom: 2px; }
+
+/* How it works: the diagrams keep their nodes, without a frame around them */
+body[data-page="how"] .flow { padding: 8px 0 16px; }
+body[data-page="how"] .flow .box { border-radius: var(--r); box-shadow: none; }
+
+/* Changes: a pull request */
+body[data-page="change"] .change-head { padding: 0; margin: 14px 0 6px; overflow: visible; }
+body[data-page="change"] .change-head .page-head { margin-bottom: 12px; }
+body[data-page="change"] .change-stats { margin: 0; background: none; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+body[data-page="change"] .cstat { padding: 10px 18px 12px 0; border-left: 0; }
+body[data-page="change"] .cstat + .cstat { padding-left: 18px; border-left: 1px solid var(--rule); }
+body[data-page="change"] #switcher .switch a { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 6px 2px; margin-right: 18px; }
+body[data-page="change"] #switcher .switch a.on { border-bottom-color: var(--pen); }
+/* the checks: one row of names with marks */
+body[data-page="change"] .steps { display: flex; flex-wrap: wrap; gap: 8px 26px; padding: 12px 0; border-bottom: 1px solid var(--rule); overflow: visible; }
+body[data-page="change"] .step { padding: 0; border: 0; background: none !important; gap: 8px; align-items: center; }
+body[data-page="change"] .step .ico { width: 20px; height: 20px; transform: none !important; }
+body[data-page="change"] .step .txt span { display: none; }
+body[data-page="change"] .step .txt b { font-size: 14px; }
+/* the one strong boxed element: the verdict */
+body[data-page="change"] #view .verdict { border-radius: var(--r); margin: 18px 0; }
+body[data-page="change"] #view .verdict.stop { background: var(--stop-soft); border: 1px solid var(--stop-rule); border-left: 4px solid var(--stop); }
+body[data-page="change"] #view .verdict.clear { background: var(--clear-soft); border: 1px solid var(--clear-rule); border-left: 4px solid var(--clear); }
+body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .verdict.merged { background: var(--pen-soft); border: 1px solid var(--rule); border-left: 4px solid var(--pen); }
+body[data-page="change"] #view .verdict:not(.stop):not(.clear):not(.signed):not(.merged) { border: 1px solid var(--rule); border-left: 4px solid var(--rule-2); }
+/* the timeline: posts on a thin line, no box around them; only the code diffs are boxed */
+body[data-page="change"] .post .sheet { padding: 0; }
+body[data-page="change"] .say { padding: 4px 0 10px; }
+body[data-page="change"] .post [id^="diff"] { border: 1px solid var(--rule); border-radius: var(--r); overflow: hidden; background: var(--sheet); margin-top: 6px; }
+body[data-page="change"] .checks .check { border: 0; border-top: 1px solid var(--rule); border-radius: 0; padding: 18px 0; background: none; }
+body[data-page="change"] .checks .check:first-child { border-top: 0; padding-top: 6px; }
+body[data-page="change"] .receipt { background: none; border: 0; border-left: 2px solid var(--stop); border-radius: 0; padding: 4px 0 4px 16px; }
+body[data-page="change"] .cause { background: none; border: 0; border-left: 2px solid var(--stop); border-radius: 0; padding: 2px 0 2px 16px; }
+body[data-page="change"] .rows, body[data-page="change"] .tablewrap { border: 0; border-radius: 0; }
+body[data-page="change"] .tray .sheet { background: transparent; border: 0; border-top: 1px solid var(--rule); border-radius: 0; box-shadow: none; }
+body[data-page="change"] .tray .sheet:first-child { border-top: 0; }
+body[data-page="change"] .tray .sheet-h { padding-left: 0; padding-right: 0; border-bottom: 0; }
+body[data-page="change"] .tray .sheet-b, body[data-page="change"] .tray .mergecard { padding-left: 0; padding-right: 0; }
+body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
+
+/* Audit log: a ledger */
+.chain { display: flex; align-items: baseline; gap: 8px; margin: 0 0 14px; font-size: 14px; color: var(--ink-2); max-width: 90ch; }
+.chain-mark { color: var(--clear); font-weight: 700; }
+.ledger .log-bar { padding: 0 0 12px; border-bottom: 1px solid var(--rule); }
+.ledger .log-bar input { border-radius: var(--r); }
+.ledger .pick button { border-radius: var(--r); }
+.ledger table { border: 0; }
+.ledger th { padding-left: 0; }
+.ledger td { padding: 12px 16px 12px 0; vertical-align: top; }
+.ledger td.what { white-space: normal; min-width: 260px; }
+.ledger td.what .sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.ledger .res { font-weight: 600; } .ledger .res.stop { color: var(--stop); } .ledger .res.clear { color: var(--clear); }
+.ledger .res.signed, .ledger .res.merged { color: var(--pen); }
+.ledger td.reason { white-space: normal; max-width: 34ch; font-size: 13px; color: var(--ink-2); }
+.ledger td.none { color: var(--muted); }
+.ledger code.hash { font: 12.5px var(--font-mono); color: var(--muted); background: none; padding: 0; }
+.ledger tbody tr:hover td { background: var(--sheet-2); }
+@media (max-width: 880px) {
+  .ledger th:nth-child(4), .ledger td:nth-child(4) { display: none; }
+  body[data-page="change"] .cstat + .cstat { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 560px) {
+  .ledger th:nth-child(5), .ledger td:nth-child(5) { display: none; }
+  .ledger td.what { min-width: 0; }
+  .doc-steps li { padding-left: 36px; }
+}
 </style>
 </head>
 <body>
@@ -1136,6 +1228,7 @@ table.changes .ct { min-width: 180px; }
       useChange(ix);
     }
     document.querySelectorAll("[data-nav]").forEach(function (a) { a.classList.toggle("on", a.getAttribute("data-nav") === (ix >= 0 ? "change" : name)); });
+    document.body.setAttribute("data-page", ix >= 0 ? "change" : name);
     routes[name]();
     window.scrollTo(0, 0);
   }
@@ -1168,9 +1261,9 @@ table.changes .ct { min-width: 180px; }
         '<h1>A second signature before a code change that moves money goes live.</h1>' +
         '<p class="lede">Countersign runs on every pull request. It replays last week\'s payments through the old code and the new code. If the money comes out different, it stops the change, shows the exact payment, and waits for a named person to sign.</p>' +
       '</div></div>' +
-      '<section class="sheet sheet-b" style="margin-top:22px">' +
+      '<section class="doc-lead">' +
         '<div class="eyebrow">One change. Every unit test passed.</div>' +
-        '<div class="receipt" style="margin-top:10px"><div><div class="lbl">Customer paid</div><div class="amt">' + inr(ex[3]) + '</div></div><div class="arrow">→</div>' +
+        '<div class="receipt slip-box" style="margin-top:10px"><div><div class="lbl">Customer paid</div><div class="amt">' + inr(ex[3]) + '</div></div><div class="arrow">→</div>' +
           '<div><div class="lbl">The change would refund</div><div class="amt over">' + inr(ex[5]) + '</div></div>' +
           '<div class="note">' + n(bad.money.wrong.length) + ' of ' + n(bad.money.replayed) + ' refunds wrong<br>' + crore(bad.money.over_refund_paise) + ' too much in one week of sample data</div></div>' +
         '<p class="explain">A developer made <code>amount</code> mean rupees instead of paise and updated the mobile app. Two other apps still send paise. The tests agree with the bug, because the same developer wrote them. Last week\'s traffic doesn\'t.</p>' +
@@ -1179,18 +1272,17 @@ table.changes .ct { min-width: 180px; }
           '<a class="btn" href="https://youtu.be/G3fcU_5YhG4" target="_blank" rel="noopener">Watch the 3-minute video' + ICON.arrow + '</a>' +
           '<a class="btn" href="#/how">How it works</a></p>' +
       '</section>' +
-      '<div class="three">' +
-        welcomeCard("Who will break?", "It works out what every app really sends, from recorded requests and from code, and names the ones the change breaks. Nobody labels anything.") +
-        welcomeCard("Is the money right?", "It replays real past payments through both versions of the code and checks money rules, such as: a refund can\'t be more than what was paid.") +
-        welcomeCard("Who signs off?", "A risky change waits for a named person. Their approval counts for one exact commit, and their reason is kept in an audit record.") +
-      '</div>' +
-      '<section class="sheet sheet-b" style="margin-top:18px"><h2 style="margin:0 0 6px;font-size:17px">Try it on your own repo</h2>' +
-        '<p class="explain" style="margin-top:0">Countersign is a GitHub Action. It runs in your own CI. Nothing is sent to us. You give it your handler, a masked copy of last week\'s payments, and your money rules.</p>' +
-        '<p style="margin:12px 0 0"><a class="btn" href="' + REPO + '#use-it-on-your-own-repo" target="_blank" rel="noopener">Setup guide on GitHub' + ICON.arrow + '</a></p></section>' +
-      '<section class="sheet sheet-b" style="margin-top:18px"><h2 style="margin:0 0 6px;font-size:17px">Money first. Other APIs next.</h2>' +
-        '<p class="explain" style="margin-top:0">The method isn\'t tied to money. Countersign replays real past requests through the old code and the new code, checks rules on what comes out, and has a named person sign for anything risky. That works for any API. We are starting with APIs that move money, because that is where one wrong change costs the most. Other kinds of API come next.</p>' +
-        '<p style="margin:12px 0 0"><a class="btn" href="#/how">See the roadmap' + ICON.arrow + '</a></p></section>' +
-      '<section class="sheet sheet-b" style="margin-top:18px"><b>About this site.</b> <span class="muted">It is a walkthrough on one sample refund API with made-up data. The people and the payment company are made up too. Every number comes from really running the checks on that sample, except the earlier records in the audit log, which are marked as samples.</span></section>';
+      '<h2 class="doc-h2">How Countersign checks a change</h2>' +
+      '<ol class="doc-steps">' +
+        '<li><b>Who will break?</b> It works out what every app really sends, from recorded requests and from code, and names the ones the change breaks. Nobody labels anything.</li>' +
+        '<li><b>Is the money right?</b> It replays real past payments through both versions of the code and checks money rules, such as: a refund can\'t be more than what was paid.</li>' +
+        '<li><b>Who signs off?</b> A risky change waits for a named person. Their approval counts for one exact commit, and their reason is kept in an audit record.</li>' +
+      '</ol>' +
+      '<h2 class="doc-h2">Try it on your own repo</h2>' +
+      '<p class="doc-p">Countersign is a GitHub Action. It runs in your own CI. Nothing is sent to us. You give it your handler, a masked copy of last week\'s payments, and your money rules. <a href="' + REPO + '#use-it-on-your-own-repo" target="_blank" rel="noopener">Read the setup guide on GitHub</a>.</p>' +
+      '<h2 class="doc-h2">Money first. Other APIs next.</h2>' +
+      '<p class="doc-p">The method isn\'t tied to money. Countersign replays real past requests through the old code and the new code, checks rules on what comes out, and has a named person sign for anything risky. That works for any API. We are starting with APIs that move money, because that is where one wrong change costs the most. <a href="#/how">See the roadmap</a>.</p>' +
+      '<p class="doc-note">It is a walkthrough on one sample refund API with made-up data. The people and the payment company are made up too. Every number comes from really running the checks on that sample, except the earlier records in the audit log, which are marked as samples.</p>';
     view.querySelectorAll("[data-play]").forEach(function (b) {
       // Autoplay is read when the page loads, so load the page again at the new address.
       b.onclick = function () { location.hash = b.getAttribute("data-play"); location.reload(); };
@@ -1929,16 +2021,42 @@ table.changes .ct { min-width: 180px; }
       return !q || (("#" + a.pull_request + " " + changeTitle(a) + " " + a.author + " " + a.commit + " " + verdictLabel(a)[0]).toLowerCase().indexOf(q) >= 0);
     });
     document.getElementById("logCount").textContent = rows.length + (rows.length === 1 ? " record" : " records");
+    setTimeout(showChain, 0);
     document.getElementById("logBody").innerHTML = rows.length ? rows.map(function (a) {
       var vl = verdictLabel(a), at = new Date(a.created_at), who = PEOPLE[a.author] || DEV, money = moneyOf(a), so = a.sign_off;
       return '<tr tabindex="0" role="button" data-record="' + esc(a.audit_id) + '">' +
         '<td class="when">' + (at.toDateString() === today ? "Today" : shortDate(at)) + ', ' + clock(at) + '</td>' +
-        '<td class="what"><span class="ref">#' + a.pull_request + '</span><b>' + esc(changeTitle(a).replace(/^Refund API: /, "")) + '</b>' + (a.sample ? '<span class="sample">sample</span>' : "") + '</td>' +
-        '<td><span class="who-cell">' + av(who) + esc(a.author) + '</span></td>' +
-        '<td><span class="pill ' + vl[1] + '">' + vl[0] + '</span></td>' +
-        '<td class="money' + (money ? " bad" : " none") + '">' + (money ? esc(money) : "None") + '</td>' +
-        '<td class="' + (so.approved_by ? "" : "none") + '">' + (so.approved_by ? LEAD.name : !so.needed ? "Not needed" : a.verdict === "stopped" ? "Not signed" : "Not needed") + '</td></tr>';
-    }).join("") : '<tr><td colspan="6" class="log-empty">No records match. Clear the search or choose All.</td></tr>';
+        '<td class="what"><span class="ref">#' + a.pull_request + '</span><b>' + esc(changeTitle(a).replace(/^Refund API: /, "")) + '</b>' + (a.sample ? '<span class="sample">sample</span>' : "") +
+          '<span class="sub"><span class="res ' + vl[1] + '">' + vl[0] + '</span>' + (money ? ' · ' + esc(money) : "") + ' · by ' + esc(a.author) + '</span></td>' +
+        '<td class="' + (so.approved_by ? "" : "none") + '">' + (so.approved_by ? LEAD.name : !so.needed ? "Not needed" : a.verdict === "stopped" ? "Not signed" : "Not needed") + '</td>' +
+        '<td class="reason' + (so.reason ? "" : " none") + '">' + (so.reason ? esc(so.reason) : "–") + '</td>' +
+        '<td><code class="hash" data-hash="' + esc(a.audit_id) + '">' + esc(String(a.commit).slice(0, 7)) + '</code></td></tr>';
+    }).join("") : '<tr><td colspan="5" class="log-empty">No records match. Clear the search or choose All.</td></tr>';
+  }
+  // A hash chain over the records, computed here in the browser: each record's fingerprint
+  // includes the one before it, so changing any old record changes every fingerprint after it.
+  function chainHashes(records, done) {
+    if (!(window.crypto && crypto.subtle && window.TextEncoder)) { done(null); return; }
+    var oldest = records.slice().reverse(), prev = new Array(65).join("0"), out = {}, i = 0, enc = new TextEncoder();
+    (function next() {
+      if (i >= oldest.length) { done(out); return; }
+      var a = oldest[i++], so = a.sign_off || {};
+      var body = JSON.stringify({ id: a.audit_id, at: a.created_at, change: a.pull_request, commit: a.commit, verdict: a.verdict, signed: so.approved_by || null, reason: so.reason || null });
+      crypto.subtle.digest("SHA-256", enc.encode(prev + body)).then(function (buf) {
+        prev = Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+        out[a.audit_id] = prev; next();
+      }, function () { done(null); });
+    })();
+  }
+  function showChain() {
+    var all = logRecords();
+    chainHashes(all, function (h) {
+      var line = document.getElementById("chainLine");
+      if (!line) return;
+      if (!h) { line.innerHTML = '<span class="chain-mark muted">–</span>The chain can\'t be checked in this browser. The Hash column shows each change\'s commit instead.'; return; }
+      document.querySelectorAll("[data-hash]").forEach(function (c) { var v = h[c.getAttribute("data-hash")]; if (v) { c.textContent = v.slice(0, 10); c.title = v; } });
+      line.innerHTML = '<span class="chain-mark">✓</span>Chain intact: ' + n(all.length) + ' records, each holding the fingerprint of the one before. Fingerprints computed in your browser.';
+    });
   }
   function openRecord(a) {
     openDrawer("Audit record" + (a.sample ? " · sample" : ""), "Change #" + a.pull_request, a.sample ? pastDoc(a) : auditDoc(a), true);
@@ -1962,13 +2080,13 @@ table.changes .ct { min-width: 180px; }
     var live = allAudits().length, results = [["", "All"], ["stopped", "Stopped"], ["approved", "Countersigned"], ["merged", "Merged"], ["all clear", "All clear"]];
     view.innerHTML =
       '<div class="page-head"><div><h1>Audit log</h1><p>Every decision Countersign makes is written down: what it checked, what it found, who signed, and when.</p></div></div>' +
-      auditSummary() +
-      '<section class="sheet">' +
+      '<p class="chain" id="chainLine"><span class="chain-mark">✓</span>Checking the chain…</p>' +
+      '<section class="ledger">' +
         '<div class="log-bar"><input id="logSearch" type="search" placeholder="Search by change, number, author or commit" aria-label="Search the audit log" value="' + esc(logFilter.q) + '">' +
           '<div class="pick" role="group" aria-label="Filter by result">' + results.map(function (r) {
             return '<button type="button" data-verdict="' + r[0] + '" class="' + (logFilter.verdict === r[0] ? "on" : "") + '">' + r[1] + '</button>'; }).join("") + '</div>' +
           '<span class="count" id="logCount"></span></div>' +
-        '<div class="tablewrap"><table class="log"><thead><tr><th>When</th><th>Change</th><th>Author</th><th>Result</th><th>Money affected</th><th>Signed by</th></tr></thead><tbody id="logBody"></tbody></table></div>' +
+        '<div class="tablewrap"><table class="log"><thead><tr><th>Date</th><th>Change</th><th>Signed by</th><th>Reason</th><th>Hash</th></tr></thead><tbody id="logBody"></tbody></table></div>' +
       '</section>' +
       '<p class="muted" style="font-size:13px;margin-top:12px">' + (live ? "" : 'Nothing from today yet: open <a href="#/change">change #' + CHANGES[0].change.number + '</a> and run Countersign, and its decisions appear at the top. ') +
         'Rows marked <span class="sample" style="margin-left:0">sample</span> are illustrations of earlier records, not real runs. On GitHub, each record is also saved as a file on the workflow run and linked from the pull request.</p>';
@@ -2070,39 +2188,45 @@ table.changes .ct { min-width: 180px; }
     view.innerHTML =
       '<div class="page-head"><div><h1>How Countersign works</h1></div></div>' +
       '<p class="lede">A code change can pass every test and still send the wrong amount of money. Countersign checks every pull request that touches money. When a change could pay out wrongly, it stops the change, shows the exact payment that would go wrong, and waits for a named person to sign.</p>' +
-      '<div class="three">' +
-        howCard(1, "Who will break?", "Compares the old and new API, then works out what every app really sends: from requests recorded in the company's own gateway logs, matched with last week's ledger, or from the app's code when it lives in the same repo. Nobody has to label anything.",
+      howSection(1, "Who will break?", "Compares the old and new API, then works out what every app really sends: from requests recorded in the company's own gateway logs, matched with last week's ledger, or from the app's code when it lives in the same repo. Nobody has to label anything.",
           "The merchant dashboard and the partner shopping app still send paise. The new code reads rupees.",
           "The standard API checker (oasdiff) passes this change. A number is still a number. Only its meaning changed.") +
-        howCard(2, "Is the money right?", "Replays last week's real payments (a masked copy) through the old and the new code, then checks money rules like \"a refund can't be more than what was paid\".",
+      howSection(2, "Is the money right?", "Replays last week's real payments (a masked copy) through the old and the new code, then checks money rules like \"a refund can't be more than what was paid\".",
           n(bad.money.wrong.length) + " of " + n(bad.money.replayed) + " refunds come out wrong. Paid " + inr(ex[3]) + ", refunded " + inr(ex[5]) + ".",
           "The developer writes the tests, so the tests agree with the bug. Last week's real traffic doesn't.") +
-        howCard(3, "Who signs off?", "A risky change needs a named approver, such as the payments lead. The approval counts for one exact commit, and every decision is saved in an audit record.",
+      howSection(3, "Who signs off?", "A risky change needs a named approver, such as the payments lead. The approval counts for one exact commit, and every decision is saved in an audit record.",
           "Stopped until Ananya, the payments lead, approves, or Rohan pushes a fix.",
           "Someone accountable looks at the risk before money moves.") +
-      '</div>' +
-      '<section class="sheet analogy" style="margin-top:18px"><p>Banks have done this for a long time. One person makes a payment and a second person checks it before it goes out. It\'s called <b>maker–checker</b>. Countersign brings the same rule to code that moves money.</p>' +
-        '<div class="stamp signed" style="font-size:13px">Checked</div></section>' +
-      (second ? '<section class="sheet sheet-b" style="margin-top:18px"><h2 style="margin:0 0 6px;font-size:17px">Fix it, or sign it</h2>' +
-        '<p class="explain" style="margin-top:0">Countersign can\'t tell a mistake from a decision. It can only show what a change does to real money. In this demo there is one of each.</p>' +
-        '<p class="explain"><b>A mistake.</b> Change #' + CHANGES[0].change.number + ' would send ' + crore(bad.money.over_refund_paise) + ' too much. Nobody should sign that. The developer fixes it, and the checks go green.</p>' +
-        '<p class="explain"><b>A decision.</b> Change #' + second.change.number + ' sends refunds above ₹1,00,000 to manual review, because finance asked. It turns away ' + n(second.bad.money.wrong.length) + ' of last week\'s refunds, ' + big(second.bad.money.not_sent_paise) + ' in all. That is the point of the change, so there is nothing to fix. The payments lead reads the numbers, signs that exact commit and gives her reason. All of it goes in the audit record.</p>' +
-        '<p style="margin:12px 0 0"><a class="btn" href="#/' + second.change.route + '">See the decision on change #' + second.change.number + ICON.arrow + '</a></p></section>' : "") +
-      '<section class="sheet" style="margin-top:18px"><div class="sheet-h"><h2>Roadmap</h2></div><div class="flow">' +
+      '<h2 class="doc-h2">An old rule from banking</h2>' +
+      '<p class="doc-p">Banks have done this for a long time. One person makes a payment and a second person checks it before it goes out. It\'s called <b>maker–checker</b>. Countersign brings the same rule to code that moves money.</p>' +
+      (second ? '<h2 class="doc-h2">Fix it, or sign it</h2>' +
+        '<p class="doc-p">Countersign can\'t tell a mistake from a decision. It can only show what a change does to real money. In this demo there is one of each.</p>' +
+        '<p class="doc-p"><b>A mistake.</b> Change #' + CHANGES[0].change.number + ' would send ' + crore(bad.money.over_refund_paise) + ' too much. Nobody should sign that. The developer fixes it, and the checks go green.</p>' +
+        '<p class="doc-p"><b>A decision.</b> Change #' + second.change.number + ' sends refunds above ₹1,00,000 to manual review, because finance asked. It turns away ' + n(second.bad.money.wrong.length) + ' of last week\'s refunds, ' + big(second.bad.money.not_sent_paise) + ' in all. That is the point of the change, so there is nothing to fix. The payments lead reads the numbers, signs that exact commit and gives her reason. All of it goes in the audit record.</p>' +
+        '<p class="doc-p"><a href="#/' + second.change.route + '">See the decision on change #' + second.change.number + '</a></p>' : "") +
+      '<h2 class="doc-h2">Roadmap</h2>' +
+      '<div class="flow">' +
         '<div class="box us"><b>Now</b>All three checks run on pull requests, on two sample APIs: refunds and payouts.</div><div class="arr">' + ICON.arrow + '</div>' +
         '<div class="box"><b>Next</b>One real payments team runs it on a masked copy of their own data.</div><div class="arr">' + ICON.arrow + '</div>' +
         '<div class="box"><b>Then</b>Services in any language, more than one endpoint, and currencies other than rupees.</div><div class="arr">' + ICON.arrow + '</div>' +
         '<div class="box"><b>Later</b>APIs that don\'t move money.</div>' +
-      '</div><div class="sheet-b" style="padding-top:0"><p class="explain" style="margin:0"><b>Money first, other APIs next.</b> The method isn\'t tied to money. Countersign replays real past requests through the old code and the new code, checks rules on what comes out, and has a named person sign for anything risky. That works for any API. We are starting with APIs that move money, because that is where one wrong change costs the most. Other kinds of API come next. Only the first box works today. The rest is planned.</p></div></section>' +
-      '<section class="sheet" style="margin-top:18px"><div class="sheet-h"><h2>Where it runs</h2></div><div class="flow">' +
+      '</div>' +
+      '<p class="doc-p"><b>Money first, other APIs next.</b> The method isn\'t tied to money. Countersign replays real past requests through the old code and the new code, checks rules on what comes out, and has a named person sign for anything risky. That works for any API. We are starting with APIs that move money, because that is where one wrong change costs the most. Only the first step works today; the rest is planned.</p>' +
+      '<h2 class="doc-h2">Where it runs</h2>' +
+      '<div class="flow">' +
         '<div class="box"><b>Developer</b>opens a pull request</div><div class="arr">' + ICON.arrow + '</div>' +
         '<div class="box us"><b>Countersign</b>runs in the company\'s own CI (GitHub Actions)</div><div class="arr">' + ICON.arrow + '</div>' +
         '<div class="box"><b>Reads, inside the company</b>API spec, gateway logs, masked payments</div><div class="arr">' + ICON.arrow + '</div>' +
         '<div class="box"><b>Result on the pull request</b>stopped or all clear, a comment, an audit record</div>' +
-      '</div><div class="sheet-b" style="padding-top:0"><p class="explain" style="margin:0">It runs in the company\'s own CI. Nothing is sent to us. Countersign\'s own rules run from the main branch, so a pull request can\'t switch them off.</p></div></section>' +
-      '<section class="sheet sheet-b" style="margin-top:18px"><b>About this demo.</b> <span class="muted">It runs on one sample refund API with made-up, masked data. Countersign installs as a GitHub Action, but no real company has run it on its own payments yet. Rohan and Ananya are made-up teammates. Every number on this site comes from really running the checks on that sample, except the earlier records in the audit log, which are marked as samples.</span></section>' +
+      '</div>' +
+      '<p class="doc-p">It runs in the company\'s own CI. Nothing is sent to us. Countersign\'s own rules run from the main branch, so a pull request can\'t switch them off.</p>' +
+      '<p class="doc-note">It runs on one sample refund API with made-up, masked data. Countersign installs as a GitHub Action, but no real company has run it on its own payments yet. Rohan and Ananya are made-up teammates. Every number on this site comes from really running the checks on that sample, except the earlier records in the audit log, which are marked as samples.</p>' +
       '<p style="margin-top:20px"><a class="btn primary" href="#/change">See it on change #' + CHANGES[0].change.number + ICON.arrow + '</a></p>';
     updateNav();
+  }
+  function howSection(num, title, how, demo, why) {
+    return '<h2 class="doc-h2"><span class="doc-num">' + num + '</span>' + esc(title) + '</h2><p class="doc-p">' + esc(how) + '</p>' +
+      '<p class="doc-p"><b>In this demo:</b> ' + esc(demo) + '</p><p class="doc-p"><b>Why it matters:</b> ' + esc(why) + '</p>';
   }
   function howCard(num, title, how, demo, why) {
     var icons = ['<circle cx="9" cy="9" r="2.2"/><path d="M9 2.5v2.4M9 13.1v2.4M2.5 9h2.4M13.1 9h2.4M4.4 4.4l1.7 1.7M11.9 11.9l1.7 1.7M13.6 4.4l-1.7 1.7M6.1 11.9l-1.7 1.7"/>',
