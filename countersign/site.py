@@ -106,6 +106,81 @@ def caller_samples(base: Path, head: Path, config: dict) -> dict:
     return samples
 
 
+def _no_comments(text: str) -> str:
+    """A config file without its comment lines or trailing comments, for showing on the website."""
+    out = []
+    for line in text.splitlines():
+        if line.lstrip().startswith("#"):
+            continue
+        out.append(line.split("  #")[0].rstrip())
+    return "\n".join(out).strip() + "\n"
+
+
+def _csv_sample(path: Path, rows: int = 2) -> str:
+    lines = [l for l in path.read_text().splitlines() if l and not l.startswith("#")]
+    return "\n".join(lines[: rows + 1]) + "\n"
+
+
+def _log_sample(path: Path) -> tuple[str, int]:
+    """One recorded caller from a gateway log (two requests kept), and how many apps call the API."""
+    entries = [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
+    callers = [e for e in entries if "caller" in e]
+    first = dict(next(e for e in callers if "recent_requests" in e))
+    first["recent_requests"] = first["recent_requests"][:2]
+    return json.dumps(first, ensure_ascii=False) + "\n", len(callers)
+
+
+def _readme_workflow(repo: Path) -> str:
+    """The workflow shown under "Use it on your own repo" in the README, so the site and README agree."""
+    text = (repo / "README.md").read_text()
+    part = text[text.index("## Use it on your own repo"):]
+    block = part[part.index("```yaml") + len("```yaml"):]
+    block = block[: block.index("```")]
+    lines = [l for l in block.splitlines() if l.strip()]
+    indent = min(len(l) - len(l.lstrip()) for l in lines)
+    return "\n".join(l[indent:] for l in lines) + "\n"
+
+
+def setup_info(repo: Path) -> dict:
+    """What the website's company page shows: the APIs, and the real files a team adds to use Countersign.
+    Everything is read from this repo, so the page can't drift from the README and the examples."""
+    config = load_config(repo)
+    refund_log, refund_apps = _log_sample(repo / config["gateway_log"])
+    payouts = repo / "examples/payouts/before"
+    payout_config = load_config(payouts)
+    payout_log, payout_apps = _log_sample(payouts / payout_config["gateway_log"])
+    keep = ("api_name", "spec", "handler", "gateway_log", "replay_data", "rules", "packs", "clients_in_repo",
+            "  mobile-app", "approver", "  role", "  github_user", "label")
+    trimmed = "\n".join(l for l in _no_comments((repo / "countersign.yaml").read_text()).splitlines()
+                         if l.startswith(keep)) + "\n"
+    return {
+        "apis": [
+            {"name": config["api_name"], "does": "Refunds to customers", "apps": refund_apps, "connected": True},
+            {"name": "payments-api", "does": "Taking payments", "apps": None, "connected": False},
+            {"name": "payouts-api", "does": "Paying merchants", "apps": payout_apps, "connected": False,
+             "example": "examples/payouts/before"},
+        ],
+        "packs": config.get("packs", []),
+        "refunds": {
+            "handler": config["handler"],
+            "replay_data": config["replay_data"], "csv": _csv_sample(repo / config["replay_data"]),
+            "gateway_log": config["gateway_log"], "log": refund_log,
+            "rules": _no_comments((repo / config["rules"]).read_text()),
+            "config": trimmed,
+        },
+        "payouts": {
+            "handler": payout_config["handler"],
+            "replay_data": payout_config["replay_data"], "csv": _csv_sample(payouts / payout_config["replay_data"]),
+            "gateway_log": payout_config["gateway_log"], "log": payout_log,
+            "rules": _no_comments((payouts / payout_config["rules"]).read_text()),
+            "config": _no_comments((payouts / "countersign.yaml").read_text()),
+            "approver_role": payout_config["approver"]["role"],
+        },
+        "workflow": _readme_workflow(repo),
+        "review_workflow": ".github/workflows/countersign-review.yml",
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--base", required=True, type=Path, help="main (before the change)")
@@ -163,6 +238,10 @@ def main() -> int:
         "fields": {key: config["money"][key] for key in ("request_id", "request_amount", "request_unit",
                                                          "minor_unit", "major_unit", "noun")},
         "changes": [first, second],
+        # The company page: its APIs, and the real files a team adds to use Countersign.
+        "setup": setup_info(args.base),
+        # Earlier audit records shown on the website's audit log. Made up, and marked as samples there.
+        "audit_samples": json.loads((args.base / "data/audit_samples.json").read_text()),
         # The first change again at the top level, where older tools (the video recorder) look for it.
         **first,
     }
