@@ -240,6 +240,8 @@ def main() -> int:
         "changes": [first, second],
         # The company page: its APIs, and the real files a team adds to use Countersign.
         "setup": setup_info(args.base),
+        # Earlier audit records shown on the website's audit log. Made up, and marked as samples there.
+        "audit_samples": json.loads((args.base / "data/audit_samples.json").read_text()),
         # The first change again at the top level, where older tools (the video recorder) look for it.
         **first,
     }
