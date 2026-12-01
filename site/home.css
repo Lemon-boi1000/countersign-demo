@@ -241,7 +241,7 @@ header .brand { view-transition-name: brand; }
 /* ---------- Interaction ---------- */
 .btn { transition: background-color .2s, border-color .2s, color .2s, box-shadow .25s, transform .2s cubic-bezier(.16, 1, .3, 1); }
 .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(18, 21, 28, .10); filter: none; }
-.btn.primary:hover { background: #1b527d; box-shadow: 0 8px 22px rgba(34, 97, 146, .28); }
+.btn.primary:hover { background: #1b527d; }
 .btn:not(.primary):hover { background: rgba(34, 97, 146, .06); }
 .btn:active { transform: translateY(0) scale(.98); box-shadow: none; transition-duration: .08s; }
 nav a { position: relative; padding: 4px 0; }
@@ -250,3 +250,108 @@ nav a:hover::after { transform: scaleX(1); transform-origin: left; }
 .way, .slip, table, .video { transition: transform .35s cubic-bezier(.16, 1, .3, 1), box-shadow .35s, border-color .2s; }
 .way:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(18, 21, 28, .10); }
 :focus-visible { outline: 2px solid var(--pen); outline-offset: 3px; border-radius: 4px; }
+
+/* ================= The page is the record =================
+   One change's record is the first thing on the page: ruled like a form, money in figures,
+   the result in words, and how it ended. No stamp, no cards, no sections fading in. */
+.opening { padding-top: 64px; padding-bottom: 36px; }
+.opening h1 { font-size: 56px; line-height: 1.06; font-weight: 600; letter-spacing: -.03em; max-width: 16ch; text-wrap: balance; }
+.opening .lead { font-size: 18px; margin-top: 20px; max-width: 58ch; }
+.record { background: var(--card); border: 1px solid var(--rule-2); border-radius: 4px; max-width: 880px; padding: 0 32px 6px;
+  box-shadow: 0 1px 2px rgba(18, 21, 28, .04), 0 18px 40px rgba(18, 21, 28, .07); }
+.rec-h { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; padding: 18px 0 12px; border-bottom: 2px solid var(--ink); font-size: 14px; color: var(--muted); }
+.rec-h b { color: var(--ink); font-weight: 600; }
+.rec-h .mono { font-size: 13.5px; }
+.rec-title { font-size: 24px; line-height: 1.25; font-weight: 600; letter-spacing: -.015em; margin: 18px 0 6px; max-width: none; }
+.fields { margin: 0; }
+.fields > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.fields dt { color: var(--muted); font-size: 14.5px; }
+.fields dd { margin: 0; color: var(--ink-2); font-size: 16px; }
+.money { font: 500 19px var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.was { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--stop); text-decoration-thickness: 2px; margin-right: 10px; }
+.now { color: var(--stop); font-weight: 600; font-size: 26px; }
+.why { display: block; font-size: 14.5px; color: var(--ink-2); margin-top: 4px; }
+.fields .ok { color: var(--clear); font-weight: 500; }
+.fields .result dd b { color: var(--stop); font-weight: 600; }
+.fields .result dd { color: var(--ink); }
+.fields dd b { color: var(--ink); font-weight: 600; }
+.attach { padding: 18px 0 8px; }
+.att-h { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+.attach table { background: none; border: 0; border-top: 1px solid var(--rule); }
+.attach th { padding: 10px 14px 8px 0; }
+.attach td { padding: 10px 14px 10px 0; font-size: 14.5px; }
+.attach th:last-child, .attach td:last-child { padding-right: 0; }
+.rec-end { display: grid; gap: 6px; padding: 14px 0 16px; border-top: 1px solid var(--ink); margin-top: 10px; font-size: 15px; color: var(--ink-2); }
+.rec-end .k { display: inline-block; min-width: 110px; color: var(--muted); font-size: 14px; }
+.opening + .wrap .go { margin: 30px 0 12px; }
+.record.small { max-width: 760px; margin-top: 36px; }
+.rec-sign { padding: 22px 0 18px; max-width: 360px; }
+.rec-sign .name { font: 54px/1 var(--font-sign); color: var(--pen-text); padding-bottom: 4px; }
+.rec-sign .rule { border-top: 1.5px solid var(--ink); padding-top: 8px; color: var(--muted); font-size: 14px; }
+/* the one moment of motion: the amount changes once, the signature is written once */
+.record.ready .now, .record.ready .why { opacity: 0; transition: opacity .5s ease .5s; }
+.record.ready .was { text-decoration-color: transparent; transition: text-decoration-color .4s ease .2s; }
+.record.ready.done .now, .record.ready.done .why { opacity: 1; }
+.record.ready.done .was { text-decoration-color: var(--stop); }
+.rec-sign.ready .name { clip-path: inset(0 100% 0 0); transition: clip-path 1.4s cubic-bezier(.4, 0, .2, 1) .2s; }
+.rec-sign.ready.done .name { clip-path: inset(0 0 0 0); }
+/* how it decides: a ruled list, not columns of cards */
+.how { margin: 34px 0 0; max-width: 880px; border-top: 2px solid var(--ink); }
+.how > div { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+.how dt { font-weight: 600; color: var(--ink); }
+.how dd { margin: 0; color: var(--ink-2); max-width: 62ch; }
+.close { padding-bottom: 88px; }
+.close h2 { margin-top: 0; max-width: 22ch; }
+.builders { margin: 36px 0 0; padding-top: 18px; border-top: 1px solid var(--rule); color: var(--ink-2); max-width: 70ch; }
+.builders b { color: var(--ink); font-weight: 600; }
+/* footer: one quiet line */
+.site-foot { background: none; color: var(--muted); padding: 0; border-top: 1px solid var(--rule); }
+.site-foot a { color: var(--ink-2); text-decoration: none; }
+.site-foot a:hover { color: var(--pen-text); text-decoration: underline; text-underline-offset: 3px; }
+.foot-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; padding-top: 22px; padding-bottom: 30px; font-size: 14px; }
+.foot-line span { margin-right: auto; color: var(--muted); }
+/* calm interactions: no lifting buttons */
+.btn:hover, .btn:active { transform: none; box-shadow: none; }
+.btn.primary:hover { background: #1b527d; box-shadow: none; }
+header.scrolled { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+::selection { background: #d7e5f0; color: var(--ink); }
+@media (max-width: 720px) {
+  .opening { padding-top: 32px; padding-bottom: 24px; }
+  .opening h1 { font-size: 38px; }
+  .opening .lead { font-size: 16.5px; }
+  .record { padding: 0 16px 4px; }
+  .fields > div, .how > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .now { font-size: 22px; }
+  .rec-title { font-size: 20px; }
+  .rec-sign .name { font-size: 44px; }
+  .attach .tablewrap { overflow-x: auto; }
+  .foot-line { gap: 6px 18px; }
+  .foot-line span { flex-basis: 100%; }
+}
+/* Old card rules no longer apply inside the record. */
+.record .ok { opacity: 1; }
+.record .now { display: inline; opacity: 1; transform: none; margin: 0; font: 600 26px var(--font-mono); }
+.record .why { opacity: 1; font: 400 14.5px/1.5 var(--font-ui); }
+.record .was::after { display: none; }
+.record.ready:not(.done) .now, .record.ready:not(.done) .why { opacity: 0; }
+/* First view: the headline and its sentence side by side, the record across the full width. */
+.opening { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px 64px; align-items: end; }
+.opening .lead { margin: 0; }
+.record { max-width: none; }
+.record.small { max-width: 880px; }
+.rec-end > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 20px; }
+.rec-end .k { min-width: 0; }
+@media (max-width: 980px) { .opening { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .record .now { font-size: 22px; }
+  .rec-end > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (max-width: 720px) {
+  .attach .tablewrap { overflow: visible; }
+  .attach th:nth-child(3), .attach td:nth-child(3) { display: none; }
+  .attach td { font-size: 13.5px; }
+}
+
+/* Typesetting: no single words left alone on a line, balanced headings. */
+p, dd, .lead { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
