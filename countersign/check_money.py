@@ -86,6 +86,15 @@ def rule_applies(rule: dict, row: dict) -> bool | None:
     return row[cond["field"]] == cond["is"]
 
 
+def app_money(app: dict) -> str:
+    """One app's line in the summary: "₹19.4 lakh too much, ₹2.4 lakh too little", or what else happened."""
+    parts = [f"{inr_short(app[k])} {what}" for k, what in
+             (("over_refund_paise", "too much"), ("under_refund_paise", "too little")) if app[k] > 0]
+    if app["not_sent_paise"] > 0:
+        parts.append(f"{inr_short(app['not_sent_paise'])} turned away")
+    return ", ".join(parts) or "no change in amount"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--base", required=True, type=Path, help="folder with the old code (base branch)")
@@ -225,9 +234,7 @@ def main() -> int:
             print(paint(f"  ✗ Together they would send {inr_short(under_refund)} too little", "red", "bold"))
         if over_refund > 0 or under_refund > 0:
             for name, app in by_caller.items():
-                parts = [f"{inr_short(app[k])} {what}" for k, what in
-                         (("over_refund_paise", "too much"), ("under_refund_paise", "too little")) if app[k] > 0]
-                print(paint(f"    {name:<22} {app['wrong']:>5,} {nouns}   {', '.join(parts) or 'turned away only'}", "red"))
+                print(paint(f"    {name:<22} {app['wrong']:>5,} {nouns}   {app_money(app)}", "red"))
         if not_sent > 0:
             print(paint(f"  ✗ Together, {inr_short(not_sent)} that went out last week would be turned away", "red", "bold"))
         if headline(diagnosis):
