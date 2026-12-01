@@ -62,4 +62,6 @@ jobs:
               echo "::error::The $repo checkout kept credentials in its git config."; exit 1
             fi
           done
-      - run: echo "Verdict from the action - ${{ steps.countersign.outputs.verdict }}"
+      - env:
+          VERDICT: ${{ steps.countersign.outputs.verdict }}
+        run: echo "Verdict from the action - $VERDICT"

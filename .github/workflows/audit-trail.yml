@@ -57,11 +57,15 @@ jobs:
           echo "path=$record" >> "$GITHUB_OUTPUT"
       - name: Check the ledger, then add the record
         if: steps.record.outputs.path
+        env:
+          # The path comes from files a pull request's run uploaded. As a variable it stays text;
+          # pasted into the script with ${{ }}, quotes or $( ) in it would run as commands.
+          RECORD: ${{ steps.record.outputs.path }}
         run: |
           set -o pipefail
           scripts/audit_trail.sh open
           python -m countersign.audit verify --ledger trail/ledger.jsonl
-          python -m countersign.audit append --record "${{ steps.record.outputs.path }}" --ledger trail/ledger.jsonl | tee append.txt
+          python -m countersign.audit append --record "$RECORD" --ledger trail/ledger.jsonl | tee append.txt
           python -m countersign.audit export --ledger trail/ledger.jsonl --out trail/report.md
           scripts/audit_trail.sh save "Audit record from Countersign run $RUN_ID (attempt $ATTEMPT)"
           {

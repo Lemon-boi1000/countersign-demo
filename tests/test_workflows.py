@@ -80,3 +80,33 @@ def test_the_credentials_check_in_ci_notices_a_token(tmp_path):
     (temp / "git-credentials-1.config").unlink()
     subprocess.run(["git", "-C", str(tmp_path / "head"), "config", "includeIf.gitdir:/x.path", "/y"], check=True)
     assert go() == 1
+
+
+def all_run_scripts():
+    files = ["action.yml"] + sorted(f".github/workflows/{p.name}" for p in (ROOT / ".github/workflows").glob("*.yml"))
+    return [(name, s.get("name", s["run"][:40]), s["run"]) for name in files for s in steps(name) if "run" in s]
+
+
+def test_no_value_is_pasted_into_a_shell_command():
+    """GitHub pastes ${{ }} into a script before the shell reads it, so a quote or $( ) in the value
+    becomes a command. Values go in through `env:` instead, where the shell reads them as text."""
+    pasted = [(name, step) for name, step, script in all_run_scripts() if "${{" in script]
+    assert not pasted, pasted
+
+
+def test_the_audit_trail_reads_the_record_path_as_text(tmp_path):
+    """A record path with shell code in it is passed to the ledger as it is, and runs nothing."""
+    script = next(run for name, step, run in all_run_scripts() if "--record" in run)
+    bin_ = tmp_path / "bin"
+    (bin_ / "scripts").mkdir(parents=True)
+    (bin_ / "python").write_text('#!/bin/sh\nfor a in "$@"; do printf "%s\\n" "$a"; done >> "$LOG"\n')
+    (bin_ / "scripts/audit_trail.sh").write_text("#!/bin/sh\nexit 0\n")
+    for f in (bin_ / "python", bin_ / "scripts/audit_trail.sh"):
+        f.chmod(0o755)
+    hostile = 'artifact/x"; touch "$PWNED"; echo "$(touch $PWNED)/audit.json'
+    log, pwned = tmp_path / "log", tmp_path / "pwned"
+    subprocess.run(["bash", "-e", "-c", script], cwd=bin_, capture_output=True, text=True,
+                   env={"PATH": f"{bin_}:/usr/bin:/bin", "RECORD": hostile, "LOG": str(log), "PWNED": str(pwned),
+                        "RUN_ID": "1", "ATTEMPT": "1", "GITHUB_STEP_SUMMARY": str(tmp_path / "summary")})
+    assert not pwned.exists()
+    assert hostile in log.read_text().splitlines()
