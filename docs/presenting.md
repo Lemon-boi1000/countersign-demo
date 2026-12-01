@@ -52,7 +52,7 @@ If the Wi-Fi fails: play the backup video, or run `scripts/demo_local.sh --pause
 - **"Doesn't API diff tooling already do this?"** Format checks (like oasdiff, which we use) pass this change, because a number is still a number. The bug is in what the number **means**.
 - **"Where does the data come from?"** The company's own gateway logs and a masked copy of recent payments, read inside their own CI. In this demo, both are made-up sample files.
 - **"What if the change is meant to change amounts?"** Then the payments lead approves it, and the approval is recorded.
-- **"Is this a product?"** It's an early one. It installs as a GitHub Action and works on two sample APIs, but no real company has run it yet. See [what works today](../README.md#what-works-today-and-whats-next).
+- **"Is this a product?"** It's an early one. It installs as a GitHub Action and works on two sample APIs, but no real company has run it yet. See [what works today](../README.md#limits).
 - **"Does it only work for refunds?"** No. [`examples/payouts/`](../examples/payouts/README.md) runs the same code on a payout API, where it catches a fee bug that changes no API field at all.
 
 ---

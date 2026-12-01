@@ -1,4 +1,4 @@
-"""A one-page HTML dashboard built from Countersign's results (matches the report's mock-up).
+"""A one-page HTML dashboard built from Countersign's results.
 
 Reads the same files the PR comment is built from (callers.json, money.json, audit.json)
 and writes a single self-contained HTML page. No internet needed to open it.
