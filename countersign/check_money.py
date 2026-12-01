@@ -98,7 +98,9 @@ def main() -> int:
     noun, nouns = money["noun"], money["noun"] + "s"
     # Rules, replay data and the gateway log come from the base branch, so a PR can't weaken
     # the checks on itself. Only the code under test (the API and in-repo callers) comes from the PR.
-    rules = load_yaml(args.base / config["rules"])["rules"] + load_pack_rules(args.base, config)
+    # Pack rules go first: each payment is reported under the first rule it breaks, and a broad
+    # rule like "refund unchanged" would otherwise hide a specific one like "no negative refunds".
+    rules = load_pack_rules(args.base, config) + load_yaml(args.base / config["rules"])["rules"]
     refunds = read_refunds(args.base / config["replay_data"], money)
     log = {e["caller"]: e for e in read_gateway_log(args.base / config["gateway_log"])}
 
@@ -161,7 +163,8 @@ def main() -> int:
     over_refund = not_sent = 0
     by_caller = {}
     for w in wrong:
-        extra = w["after"] - w["before"] if w["after"] is not None and w["before"] is not None else 0
+        # Only increases count as "too much": a refund that shrank must not cancel one that grew.
+        extra = max(0, w["after"] - w["before"]) if w["after"] is not None and w["before"] is not None else 0
         held = w["before"] if w["after"] is None else 0
         over_refund += extra
         not_sent += held
@@ -204,6 +207,8 @@ def main() -> int:
                 line = f"paid {inr(e['paid_paise']):>12}  →  turned away"
             elif e["after_paise"] > e["paid_paise"]:
                 line = f"paid {inr(e['paid_paise']):>12}  →  {noun} sent {inr(e['after_paise'])}"
+            elif e["before_paise"] is None:  # the old code turned it away; the new code sends money
+                line = f"old code turned it away  →  this change sends {inr(e['after_paise'])}"
             else:  # within what was paid, but not what the old code sent
                 line = f"old code sent {inr(e['before_paise']):>12}  →  this change sends {inr(e['after_paise'])}"
             print(paint(f"    {e['order']}  {e['caller']:<22} {line}", "red"))

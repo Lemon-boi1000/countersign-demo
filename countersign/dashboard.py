@@ -247,7 +247,7 @@ def build(callers: dict, money: dict, audit: dict, number: str, title: str) -> s
     if money["examples"]:
         rows = "".join(
             f"<tr><td><code>{esc(e['order'])}</code></td><td>{esc(e['caller'])}</td>"
-            f"<td class='num'>{inr(e['paid_paise'])}</td><td class='num'>{inr(e['before_paise'])}</td>"
+            f"<td class='num'>{inr(e['paid_paise'])}</td><td class='num'>{inr(e['before_paise']) if e['before_paise'] is not None else 'turned away'}</td>"
             f"<td class='num bad'>{inr(e['after_paise']) if e['after_paise'] is not None else 'turned away'}</td></tr>"
             for e in money["examples"])
         examples = (

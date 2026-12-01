@@ -83,6 +83,8 @@ def comment(verdict: str, callers: dict, money: dict, approval: dict | None,
             example = f"paid {inr(first['paid_paise'])}, now turned away (the old code sent {inr(first['before_paise'])})"
         elif first["after_paise"] > first["paid_paise"]:
             example = f"paid {inr(first['paid_paise'])}, {noun} sent {inr(first['after_paise'])}"
+        elif first["before_paise"] is None:
+            example = f"the old code turned it away, this change sends {inr(first['after_paise'])}"
         else:
             example = f"the old code sent {inr(first['before_paise'])}, this change sends {inr(first['after_paise'])}"
         lines += [f"**Rule broken:** {first['rule']}", f"**Example:** {example}"]
@@ -112,7 +114,8 @@ def comment(verdict: str, callers: dict, money: dict, approval: dict | None,
                   "| Order | Caller | Paid | Old code sent | This change sends |", "|---|---|---:|---:|---:|"]
         for e in money["examples"]:
             after = inr(e["after_paise"]) if e["after_paise"] is not None else "turned away"
-            lines.append(f"| `{e['order']}` | {e['caller']} | {inr(e['paid_paise'])} | {inr(e['before_paise'])} | **{after}** |")
+            before = inr(e["before_paise"]) if e["before_paise"] is not None else "turned away"
+            lines.append(f"| `{e['order']}` | {e['caller']} | {inr(e['paid_paise'])} | {before} | **{after}** |")
         lines.append("")
     if money.get("by_caller"):
         lines += [f"**Money affected, by app** (one week{' of ' + label if label else ''})", "",
