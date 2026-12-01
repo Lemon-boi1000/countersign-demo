@@ -142,9 +142,11 @@ def comment(verdict: str, callers: dict, money: dict, approval: dict | None,
     fc = callers["format_check"]
     if fc.get("tool"):
         found = fc.get("breaking")
-        lines.append(f"Format check ({fc['tool']}): "
-                     + ("no breaking changes found" if found == 0 else f"{found} breaking change(s)"))
-        lines.append("")
+        result = ("couldn't run" if found is None else "no breaking changes found" if found == 0
+                  else f"{found} breaking change(s)")
+        lines += [f"Format check ({fc['tool']}): {result}", ""]
+    elif fc.get("note"):
+        lines += ["Format check: skipped, because oasdiff wasn't installed", ""]
     skipped = [r for r in money.get("rules", []) if r.get("not_checked_no_column")]
     if skipped:
         lines += ["**Rules not checked on every payment** (the replay data lacks a column they need)", ""]

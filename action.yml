@@ -40,12 +40,14 @@ runs:
       with:
         ref: ${{ github.event.pull_request.base.sha }}
         path: base
+        persist-credentials: false   # the PR's code runs later: leave no token for it to read
     - name: Get the new code (this PR)
       if: inputs.checkout == 'true'
       uses: actions/checkout@v7
       with:
         ref: ${{ github.event.pull_request.head.sha }}
         path: head
+        persist-credentials: false
     - uses: actions/setup-python@v6
       with:
         python-version: ${{ inputs.python-version }}
@@ -55,10 +57,10 @@ runs:
         pip install -q pyyaml
         if [ -n "${{ inputs.requirements }}" ]; then pip install -q -r "base/${{ inputs.requirements }}"; fi
         # oasdiff: the free, open-source API diff tool used for the format check. Optional.
-        curl -fsSL -o /tmp/oasdiff.tar.gz \
+        curl -fsSL --retry 3 --retry-all-errors --max-time 120 -o /tmp/oasdiff.tar.gz \
           https://github.com/oasdiff/oasdiff/releases/download/v1.34.1/oasdiff_1.34.1_linux_amd64.tar.gz \
           && tar -xzf /tmp/oasdiff.tar.gz -C /tmp oasdiff && sudo mv /tmp/oasdiff /usr/local/bin/oasdiff \
-          || echo "::notice::oasdiff not installed; the format check is skipped"
+          || echo "::warning::oasdiff not installed; the format check is skipped"
 
     # Countersign's code comes from this action. The config, rules, replay data and gateway log
     # come from the base branch, so a pull request can't weaken the checks on itself.
