@@ -140,7 +140,9 @@ def write_json(path: Path, data: dict) -> None:
 
 
 def inr(paise: int) -> str:
-    """90000 -> "₹900.00"; 12500000 -> "₹1,25,000.00" (Indian digit grouping)."""
+    """90000 -> "₹900.00"; 12500000 -> "₹1,25,000.00" (Indian digit grouping); -4900 -> "-₹49.00"."""
+    if int(paise) < 0:
+        return "-" + inr(-int(paise))
     rupees, rest = divmod(int(paise), 100)
     digits = str(rupees)
     if len(digits) > 3:
