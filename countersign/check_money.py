@@ -163,7 +163,8 @@ def main() -> int:
     over_refund = not_sent = 0
     by_caller = {}
     for w in wrong:
-        extra = w["after"] - w["before"] if w["after"] is not None and w["before"] is not None else 0
+        # Only increases count as "too much": a refund that shrank must not cancel one that grew.
+        extra = max(0, w["after"] - w["before"]) if w["after"] is not None and w["before"] is not None else 0
         held = w["before"] if w["after"] is None else 0
         over_refund += extra
         not_sent += held

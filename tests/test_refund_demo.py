@@ -60,7 +60,7 @@ def test_a_refund_that_gets_smaller_is_caught(head, tmp_path):
     change(head / "service/refund_api.py", '"refund_paise": amount,', '"refund_paise": amount // 100,')
     code, money = run_check("check_money", ROOT, head, tmp_path / "money.json")
     assert code == 1 and money["wrong"] == money["replayed"] == 4180
-    assert money["over_refund_paise"] < 0  # less money goes out, not more
+    assert money["over_refund_paise"] == 0  # less money goes out, so nothing counts as "too much"
     first = money["examples"][0]
     assert (first["before_paise"], first["after_paise"]) == (90000, 900)
     assert first["rule"] == "a refund must not change unless the payments lead signs off"
@@ -103,3 +103,18 @@ def test_india_pack_rules_are_reported_before_the_general_rules(head, tmp_path):
     broken = {r["id"]: r["broken"] for r in money["rules"]}
     assert broken["india-refund-not-negative"] == 4180 and broken["refund-unchanged"] == 0
     assert money["examples"][0]["rule"].startswith("a refund can't be a negative amount")
+
+
+def test_smaller_refunds_do_not_cancel_bigger_ones(head, tmp_path):
+    """Refunds under ₹10,000 double and the rest halve: the extra sent is reported in full, not netted."""
+    change(head / "service/refund_api.py", '"refund_paise": amount,',
+           '"refund_paise": amount * 2 if amount < 1000000 else amount // 2,')
+    code, money = run_check("check_money", ROOT, head, tmp_path / "money.json")
+    assert code == 1 and money["wrong"] == 4180
+    assert money["over_refund_paise"] == 987635950
+    from countersign.common import inr_short, read_refunds
+    rows = read_refunds(ROOT / "data/refunds_last_week.csv")
+    increases = sum(r["asked"] for r in rows if r["asked"] < 1000000)  # each doubles, so the extra is the amount
+    assert money["over_refund_paise"] == increases
+    assert inr_short(money["over_refund_paise"]) == "₹98.8 lakh"  # netted, it would read ₹76.1 lakh
+    assert all(app["over_refund_paise"] >= 0 for app in money["by_caller"].values())
