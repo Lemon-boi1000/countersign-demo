@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from countersign.audit import evidence
+from countersign.rule_files import RuleFilesError
 from countersign.common import inr, inr_short, load_config, paint, short_count, write_json
 
 MARKER = "<!-- countersign -->"
@@ -176,6 +177,13 @@ def main() -> int:
     if args.approval and args.approval.exists():
         approval = json.loads(args.approval.read_text()) or None
 
+    # If the rules can't be loaded now, what this decision used can't be shown: stop it.
+    try:
+        used = evidence(Path("."), config)
+    except RuleFilesError as e:
+        used = {}
+        money = {**money, "passed": False, "error": money.get("error") or str(e)}
+
     verdict = decide(callers, money, approval)
     now = datetime.now(timezone.utc).replace(microsecond=0)
     audit_id = f"cs-{args.pr}-{args.commit[:7]}-{now:%Y%m%dT%H%M%SZ}"
@@ -213,7 +221,7 @@ def main() -> int:
         },
         "verdict": verdict,
         # Fingerprints of the rules, packs, library and data this decision used (see countersign.audit).
-        "evidence": evidence(Path("."), config),
+        "evidence": used,
     }
     if money.get("data_label"):
         audit["note"] = f"Countersign demo on one sample API with made-up {money['data_label']}."

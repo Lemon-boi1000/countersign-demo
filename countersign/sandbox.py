@@ -24,6 +24,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from countersign import rule_files
+
 WORKER = Path(__file__).resolve().parent / "replay_worker.py"
 OUTCOMES = {"sent", "refused", "crashed"}
 
@@ -94,6 +96,11 @@ def trusted_files(base: Path, config: dict) -> list[Path]:
     base, own = Path(base), Path(__file__).resolve().parent
     files = [base / "countersign.yaml", base / config["rules"], base / config["replay_data"],
              base / config["gateway_log"], base / config["spec"]]
-    files += [own / "packs" / f"{p}.yaml" for p in config.get("packs") or []]
+    try:
+        files += [path for _, path, _ in rule_files.pack_files(base, config)]
+        files += [path for path, _ in rule_files.library_files(base, config)]
+    except rule_files.RuleFilesError:
+        pass  # Check 2 stops the change for this; Check 1 doesn't use these files
     files += sorted(own.glob("*.py")) + [own / "library" / "money_bugs.yaml"]
+    files += [base / "countersign" / "config.yaml"]  # where older repos keep the config
     return files

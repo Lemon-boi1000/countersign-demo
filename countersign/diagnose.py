@@ -88,7 +88,8 @@ def diagnose(wrong: list[dict], patterns: list[dict] | None = None) -> dict:
         "cause": " ".join(by_id[pid]["cause"].split()),
         "fix": " ".join(by_id[pid]["fix"].split()),
         "explains": n,
-        "seen_in": by_id[pid].get("seen_in", []),
+        # Incidents behind a private pattern may be a customer's, so they never reach the results.
+        "seen_in": [] if by_id[pid].get("private") else by_id[pid].get("seen_in", []),
     } for pid, n in counts.most_common()]
     return {"causes": causes, "unexplained": labels.count(None), "total": len(wrong)}
 
