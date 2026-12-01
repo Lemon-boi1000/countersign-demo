@@ -1,5 +1,5 @@
 {
- "_note": "SAMPLE DATA. Made up for the Countersign demo: earlier audit records on refund-api, copied from design/audit-log-prototype.html. Not real runs of the checks. countersign_values: pass = passed, stop = stopped, sign = stopped then signed off. Amounts are in paise. reference_date is the 'today' these times were written for; the website moves them so they stay recent.",
+ "_note": "SAMPLE DATA. Made up for the Countersign demo: earlier audit records on refund-api. Not real runs of the checks. countersign_values: pass = passed, stop = stopped, sign = stopped then signed off. Amounts are in paise. reference_date is the 'today' these times were written for; the website moves them so they stay recent.",
  "reference_date": "2026-11-30",
  "replayed": 4180,
  "apps_total": 8,

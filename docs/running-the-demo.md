@@ -1,6 +1,6 @@
-# Presenting Countersign
+# Running the demo
 
-Notes for whoever is showing Countersign to other people. Nothing here is needed to use it.
+How to run the live GitHub walkthrough, remake the video and export the logo. Nothing here is needed to use Countersign.
 
 ---
 
@@ -26,34 +26,6 @@ You need: a **public** repo (branch rules are free on public repos), and a **sec
 6. Afterwards: `scripts/github_demo.sh reset` puts the PR back to the bad change. Any approval is cancelled, because the PR got a new push.
 
 The ruleset blocks direct pushes to `main`. To change `main`, switch the ruleset to **Disabled**, push, and switch it back to **Active**.
-
----
-
-## 90-second walkthrough script
-
-| Time | Show | Say |
-|---|---|---|
-| 0:00 | The PR title and its "Files changed" tab | "A developer makes `amount` rupees instead of paise. Simpler for app developers. They even update the mobile app." |
-| 0:15 | The checks list: **Normal tests** passed | "Every normal test passes. Any team would merge this." |
-| 0:25 | **Countersign** failed, and its comment | "Countersign stopped it." |
-| 0:35 | The "Who will break?" row: 2 of 8 apps affected | "First: who will break? From the company's own gateway logs: the merchant dashboard and the partner shopping app still send paise." |
-| 0:50 | The "Example: paid ₹900.00, refund sent ₹90,000.00" line | "Second: is the money right? We replayed last week's refunds. A ₹900 refund would send ₹90,000. 890 of 4,180 would be wrong. That's proof, not an opinion." |
-| 1:05 | The "Who signs off?" row: waiting for the payments lead. The merge button is blocked | "Third: who signs off? It can't merge until the payments lead approves, or it's fixed." |
-| 1:15 | Run `scripts/github_demo.sh fix`, wait, all green | "The developer adds an explicit unit, so old apps keep working. Everything is green." |
-| 1:25 | The audit record link | "And there's an audit record of who checked what, and when. A second signature before money moves." |
-
-If the Wi-Fi fails: play the backup video, or run `scripts/demo_local.sh --pause`.
-
----
-
-## Common questions
-
-- **"Couldn't a unit test catch this?"** The developer updated the tests along with the code, so the tests agree with the bug. Countersign checks against **real past traffic** and **money rules**, not against tests the same developer wrote.
-- **"Doesn't API diff tooling already do this?"** Format checks (like oasdiff, which we use) pass this change, because a number is still a number. The bug is in what the number **means**.
-- **"Where does the data come from?"** The company's own gateway logs and a masked copy of recent payments, read inside their own CI. In this demo, both are made-up sample files.
-- **"What if the change is meant to change amounts?"** Then the payments lead approves it, and the approval is recorded.
-- **"Is this a product?"** It's an early one. It installs as a GitHub Action and works on two sample APIs, but no real company has run it yet. See [what works today](../README.md#limits).
-- **"Does it only work for refunds?"** No. [`examples/payouts/`](../examples/payouts/README.md) runs the same code on a payout API, where it catches a fee bug that changes no API field at all.
 
 ---
 

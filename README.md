@@ -166,6 +166,8 @@ GitHub-hosted runners are GitHub's machines. If your payment data can't go there
 | `examples/payouts/` | A second sample API |
 | `site/` | The website and the interactive demo |
 | `tests/` | Tests of Countersign itself |
+| `video/`, `brand/` | The source of the demo video and the logo |
+| `docs/` | [Running the live demo](docs/running-the-demo.md) on GitHub, and remaking the video |
 | `.github/workflows/` | The checks on every pull request, and the audit trail |
 
 ## Sample data
