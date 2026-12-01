@@ -41,7 +41,7 @@ def fail_closed(out: Path, config: dict, replayed: int, problem: str) -> int:
     write_json(out, {
         "check": "is-the-money-right", "noun": config["money"]["noun"], "data_label": config.get("data_label"),
         "replayed": replayed, "wrong": 0, "rejected": 0, "crashed": 0, "over_refund_paise": 0,
-        "not_sent_paise": 0, "by_caller": {}, "rules": [], "examples": [], "diagnosis": None,
+        "under_refund_paise": 0, "not_sent_paise": 0, "by_caller": {}, "rules": [], "examples": [], "diagnosis": None,
         "error": problem, "passed": False,
     })
     print(paint("Check 2 · Is the money right?", "bold"))
@@ -158,20 +158,26 @@ def main() -> int:
         "rule": w["rule"],
     } for w in wrong[:EXAMPLES_TO_SHOW]]
 
-    # How much money the wrong refunds move, in total and per app: extra money sent, and
-    # money that went out before but would now be turned away.
-    over_refund = not_sent = 0
+    # How much money the wrong refunds move, in total and per app. Three separate totals, never
+    # netted against each other (₹10 too much on one refund doesn't cancel ₹10 too little on another):
+    #   too much     sent more than the old code; a refund the old code turned away counts in full
+    #   too little   sent less than the old code (but something still went out)
+    #   turned away  went out before, now refused
+    over_refund = under_refund = not_sent = 0
     by_caller = {}
     for w in wrong:
-        # Only increases count as "too much": a refund that shrank must not cancel one that grew.
-        extra = max(0, w["after"] - w["before"]) if w["after"] is not None and w["before"] is not None else 0
-        held = w["before"] if w["after"] is None else 0
+        before, after = w["before"], w["after"]
+        diff = after - (before or 0) if after is not None else 0
+        extra, short = max(diff, 0), max(-diff, 0)
+        held = before if after is None and before is not None else 0
         over_refund += extra
+        under_refund += short
         not_sent += held
         app = by_caller.setdefault(log[w["row"]["caller"]]["name"],
-                                   {"wrong": 0, "over_refund_paise": 0, "not_sent_paise": 0})
+                                   {"wrong": 0, "over_refund_paise": 0, "under_refund_paise": 0, "not_sent_paise": 0})
         app["wrong"] += 1
         app["over_refund_paise"] += extra
+        app["under_refund_paise"] += short
         app["not_sent_paise"] += held
 
     result = {
@@ -184,6 +190,7 @@ def main() -> int:
         "rejected": rejected,
         "crashed": crashed,
         "over_refund_paise": over_refund,
+        "under_refund_paise": under_refund,
         "not_sent_paise": not_sent,
         "by_caller": by_caller,
         "rules": [{"id": r["id"], "check": r["check"], "message": r["message"], "broken": broken_count[r["id"]],
@@ -214,8 +221,13 @@ def main() -> int:
             print(paint(f"    {e['order']}  {e['caller']:<22} {line}", "red"))
         if over_refund > 0:
             print(paint(f"  ✗ Together they would send {inr_short(over_refund)} too much", "red", "bold"))
+        if under_refund > 0:
+            print(paint(f"  ✗ Together they would send {inr_short(under_refund)} too little", "red", "bold"))
+        if over_refund > 0 or under_refund > 0:
             for name, app in by_caller.items():
-                print(paint(f"    {name:<22} {app['wrong']:>5,} {nouns}   {inr_short(app['over_refund_paise'])} too much", "red"))
+                parts = [f"{inr_short(app[k])} {what}" for k, what in
+                         (("over_refund_paise", "too much"), ("under_refund_paise", "too little")) if app[k] > 0]
+                print(paint(f"    {name:<22} {app['wrong']:>5,} {nouns}   {', '.join(parts) or 'turned away only'}", "red"))
         if not_sent > 0:
             print(paint(f"  ✗ Together, {inr_short(not_sent)} that went out last week would be turned away", "red", "bold"))
         if headline(diagnosis):

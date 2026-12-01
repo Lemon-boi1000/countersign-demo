@@ -60,7 +60,8 @@ def test_a_refund_that_gets_smaller_is_caught(head, tmp_path):
     change(head / "service/refund_api.py", '"refund_paise": amount,', '"refund_paise": amount // 100,')
     code, money = run_check("check_money", ROOT, head, tmp_path / "money.json")
     assert code == 1 and money["wrong"] == money["replayed"] == 4180
-    assert money["over_refund_paise"] == 0  # less money goes out, so nothing counts as "too much"
+    # Less money goes out, not more: counted as "too little", never as a negative "too much".
+    assert money["over_refund_paise"] == 0 and money["under_refund_paise"] > 0
     first = money["examples"][0]
     assert (first["before_paise"], first["after_paise"]) == (90000, 900)
     assert first["rule"] == "a refund must not change unless the payments lead signs off"
@@ -82,6 +83,8 @@ def test_a_refund_the_old_code_turned_away_is_reported(head, tmp_path):
     code, money = run_check("check_money", base, head, tmp_path / "money.json")
     assert code == 1 and money["wrong"] == 7
     assert all(e["before_paise"] is None for e in money["examples"])
+    # Money the old code wouldn't have sent at all counts in full as "too much", not as ₹0.
+    assert money["over_refund_paise"] > 0 and money["not_sent_paise"] == 0
 
     callers = {"api": "refund-api", "passed": True, "total": 0, "changed_fields": [], "format_check": {},
                "callers": []}
@@ -103,6 +106,23 @@ def test_india_pack_rules_are_reported_before_the_general_rules(head, tmp_path):
     broken = {r["id"]: r["broken"] for r in money["rules"]}
     assert broken["india-refund-not-negative"] == 4180 and broken["refund-unchanged"] == 0
     assert money["examples"][0]["rule"].startswith("a refund can't be a negative amount")
+
+
+def test_too_much_and_too_little_are_not_netted(head, tmp_path):
+    """Refunds over ₹10,000 double, smaller ones halve: both totals show, neither cancels the other."""
+    change(head / "service/refund_api.py", '"refund_paise": amount,',
+           '"refund_paise": amount * 2 if amount > 1000000 else amount // 2,')
+    code, money = run_check("check_money", ROOT, head, tmp_path / "money.json")
+    assert code == 1
+    assert money["over_refund_paise"] > 0 and money["under_refund_paise"] > 0
+    for app in money["by_caller"].values():
+        assert app["over_refund_paise"] >= 0 and app["under_refund_paise"] >= 0
+
+    from countersign.report import comment
+    callers = {"api": "refund-api", "passed": True, "total": 0, "changed_fields": [], "format_check": {},
+               "callers": []}
+    text = comment("stopped", callers, money, None, "payments lead", "lead", "cs-test")
+    assert "too little would go out" in text and "Too little sent" in text
 
 
 def test_smaller_refunds_do_not_cancel_bigger_ones(head, tmp_path):
