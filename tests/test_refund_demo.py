@@ -87,3 +87,19 @@ def test_a_refund_the_old_code_turned_away_is_reported(head, tmp_path):
                "callers": []}
     text = comment("stopped", callers, money, None, "payments lead", "lead", "cs-test")
     assert "the old code turned it away" in text
+
+    from countersign.dashboard import build
+    audit = {"verdict": "stopped", "sign_off": {"approver_role": "payments lead"},
+             "commit": "abc1234", "audit_id": "cs-test", "created_at": "2026-12-01T00:00:00+00:00"}
+    page = build(callers, money, audit, "1", "test")
+    assert "turned away" in page
+
+
+def test_india_pack_rules_are_reported_before_the_general_rules(head, tmp_path):
+    """A negative refund breaks the India pack and "refund unchanged"; the specific rule is the one shown."""
+    change(head / "service/refund_api.py", '"refund_paise": amount,', '"refund_paise": -amount,')
+    code, money = run_check("check_money", ROOT, head, tmp_path / "money.json")
+    assert code == 1 and money["wrong"] == 4180
+    broken = {r["id"]: r["broken"] for r in money["rules"]}
+    assert broken["india-refund-not-negative"] == 4180 and broken["refund-unchanged"] == 0
+    assert money["examples"][0]["rule"].startswith("a refund can't be a negative amount")

@@ -98,7 +98,9 @@ def main() -> int:
     noun, nouns = money["noun"], money["noun"] + "s"
     # Rules, replay data and the gateway log come from the base branch, so a PR can't weaken
     # the checks on itself. Only the code under test (the API and in-repo callers) comes from the PR.
-    rules = load_yaml(args.base / config["rules"])["rules"] + load_pack_rules(args.base, config)
+    # Pack rules go first: each payment is reported under the first rule it breaks, and a broad
+    # rule like "refund unchanged" would otherwise hide a specific one like "no negative refunds".
+    rules = load_pack_rules(args.base, config) + load_yaml(args.base / config["rules"])["rules"]
     refunds = read_refunds(args.base / config["replay_data"], money)
     log = {e["caller"]: e for e in read_gateway_log(args.base / config["gateway_log"])}
 
