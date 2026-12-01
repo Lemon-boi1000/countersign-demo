@@ -1309,6 +1309,40 @@ body.al-locked { overflow: hidden; }
   .al-veil { padding: 0; }
   .al-pop { width: 100%; height: 100%; max-height: none; border-radius: 0; border: 0; }
 }
+
+/* ================= Round 2: phones, and headings that speak for themselves ================= */
+.check-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.drawer-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.drawer-h h2 { margin: 0; }
+.doc-lead .receipt { margin-top: 0; }
+@media (max-width: 880px) {
+  /* The change page: the buttons that move the story come before the conversation. */
+  body[data-page="change"] .layout { display: flex; flex-direction: column; }
+  body[data-page="change"] .tray { display: contents; }
+  body[data-page="change"] .tray > section:first-child { order: -1; margin-bottom: 4px; }
+  body[data-page="change"] .stack { order: 0; }
+  body[data-page="change"] .tray > section:not(:first-child) { order: 1; }
+}
+@media (max-width: 560px) {
+  /* The audit log: each change is a small block, so nothing hides off the side. */
+  .al-tablebox { overflow: visible; border: 0; background: none; }
+  body #view .al-tablebox { border: 0; background: none; }
+  .al-table, .al-table tbody { display: block; min-width: 0; }
+  .al-table thead { display: none; }
+  .al-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .al-table td { display: block; padding: 0; border: 0; height: auto; }
+  .al-table td.al-cb { display: none; }
+  .al-table td.al-chg { grid-area: 1 / 1; max-width: none; min-width: 0; }
+  .al-table td:nth-child(5) { grid-area: 1 / 2; text-align: right; }
+  .al-table td.al-when { grid-area: 2 / 1; font-size: 12.5px; }
+  .al-table td.al-when small { display: inline; margin-left: 6px; }
+  .al-table td.al-money { grid-area: 2 / 2; text-align: right; }
+  .al-table td.al-out { grid-area: 3 / 1; white-space: normal; }
+  .al-table td.al-signer { grid-area: 3 / 2; text-align: right; }
+  .al-table td:nth-child(4) { display: none; }
+  .al-table td.al-empty { grid-column: 1 / -1; }
+  .al-meta .al-bulk { display: none; }
+}
 </style>
 </head>
 <body>
@@ -1544,7 +1578,7 @@ body.al-locked { overflow: hidden; }
   function openDrawer(eyebrow, title, body, wide) {
     drawerEl.classList.toggle("wide", !!wide);
     if (!document.body.classList.contains("drawer-open")) drawerFrom = document.activeElement;
-    document.getElementById("drawerTitle").innerHTML = '<div class="eyebrow">' + eyebrow + '</div><h2>' + title + '</h2>';
+    document.getElementById("drawerTitle").innerHTML = '<h2>' + title + '</h2><p class="drawer-sub">' + eyebrow + '</p>';
     var b = document.getElementById("drawerBody");
     b.innerHTML = body; b.scrollTop = 0;
     drawerEl.setAttribute("aria-hidden", "false");
@@ -1660,7 +1694,7 @@ body.al-locked { overflow: hidden; }
     if (p === "idle") return '<span class="pill">Waiting for checks</span>';
     if (p === "running") return '<span class="pill run">Checking</span>';
     if (p === "stopped") return '<span class="pill stop">Stopped</span>';
-    if (p === "approved") return '<span class="pill signed">Countersigned</span>';
+    if (p === "approved") return '<span class="pill signed">Signed off</span>';
     if (p === "merged") return '<span class="pill merged">Merged</span>';
     return '<span class="pill clear">All clear</span>';
   }
@@ -1678,16 +1712,14 @@ body.al-locked { overflow: hidden; }
     var bad = CHANGES[0].bad, ex = bad.money.wrong[0], second = CHANGES[1];
     view.innerHTML =
       '<div class="hero-wrap"><div class="hero">' +
-        '<div class="eyebrow">Maker–checker, for code that moves money</div>' +
         '<h1>A second signature before a code change that moves money goes live.</h1>' +
         '<p class="lede">Countersign runs on every pull request. It replays last week\'s payments through the old code and the new code. If the money comes out different, it stops the change, shows the exact payment, and waits for a named person to sign.</p>' +
       '</div></div>' +
       '<section class="doc-lead">' +
-        '<div class="eyebrow">One change. Every unit test passed.</div>' +
-        '<div class="receipt slip-box" style="margin-top:10px"><div><div class="lbl">Customer paid</div><div class="amt">' + inr(ex[3]) + '</div></div><div class="arrow">→</div>' +
+        '<div class="receipt slip-box"><div><div class="lbl">Customer paid</div><div class="amt">' + inr(ex[3]) + '</div></div><div class="arrow">→</div>' +
           '<div><div class="lbl">The change would refund</div><div class="amt over">' + inr(ex[5]) + '</div></div>' +
           '<div class="note">' + n(bad.money.wrong.length) + ' of ' + n(bad.money.replayed) + ' refunds wrong<br>' + crore(bad.money.over_refund_paise) + ' too much in one week of sample data</div></div>' +
-        '<p class="explain">A developer made <code>amount</code> mean rupees instead of paise and updated the mobile app. Two other apps still send paise. The tests agree with the bug, because the same developer wrote them. Last week\'s traffic doesn\'t.</p>' +
+        '<p class="explain">One change, and every unit test passed. A developer made <code>amount</code> mean rupees instead of paise and updated the mobile app. Two other apps still send paise. The tests agree with the bug, because the same developer wrote them. Last week\'s traffic doesn\'t.</p>' +
         '<p class="hero-go"><button class="btn primary" type="button" data-play="#/change?play=fix">Watch Countersign catch it' + ICON.arrow + '</button>' +
           (second ? '<button class="btn" type="button" data-play="#/' + second.change.route + '?play=approve">Watch a change get signed' + ICON.arrow + '</button>' : "") +
           '<a class="btn" href="https://youtu.be/G3fcU_5YhG4" target="_blank" rel="noopener">Watch the 3-minute video' + ICON.arrow + '</a>' +
@@ -2103,7 +2135,7 @@ body.al-locked { overflow: hidden; }
   function checkShell(el, k, num, answerHtml, body) {
     var s = S.steps[k];
     el.className = "check" + (s === "pending" ? " pending" : "");
-    el.innerHTML = '<div class="check-h"><div><div class="eyebrow">Check ' + num + ' · ' + STEP_INFO[k][1] + '</div><h3>' + STEP_INFO[k][0] + '</h3></div>' + (answerHtml || "") + '</div>' + body;
+    el.innerHTML = '<div class="check-h"><div><h3>' + STEP_INFO[k][0] + '</h3><p class="check-sub">Check ' + num + ' · ' + STEP_INFO[k][1] + '</p></div>' + (answerHtml || "") + '</div>' + body;
   }
 
   // Check 1: the caller map
@@ -2209,7 +2241,7 @@ body.al-locked { overflow: hidden; }
     var el = document.getElementById("chkSignoff"), s = S.steps.signoff, v = V();
     if (!el) return;
     var answer = s === "fail" ? '<div class="answer stop">Needs ' + LEAD.first + '</div>'
-      : s === "pass" ? '<div class="answer ' + (signedOff() ? "signed" : "clear") + '">' + (signedOff() ? "Countersigned" : "Not needed") + '</div>' : "";
+      : s === "pass" ? '<div class="answer ' + (signedOff() ? "signed" : "clear") + '">' + (signedOff() ? "Signed off" : "Not needed") + '</div>' : "";
     var body;
     if (s === "pending") body = '<p class="explain">If anything is risky, the change waits until a named person, the payments lead, approves this exact version. It\'s a bank\'s maker–checker rule, for code.</p>';
     else if (s === "running") body = '<p class="explain">Working out who needs to sign…</p>';
@@ -2326,7 +2358,7 @@ body.al-locked { overflow: hidden; }
   }
 
   // ---------- Audit log ----------
-  var VERDICT = { "stopped": ["Stopped", "stop"], "all clear": ["All clear", "clear"], "approved": ["Countersigned", "signed"], "merged": ["Merged", "merged"] };
+  var VERDICT = { "stopped": ["Stopped", "stop"], "all clear": ["All clear", "clear"], "approved": ["Signed off", "signed"], "merged": ["Merged", "merged"] };
   function verdictLabel(a) { return VERDICT[a.verdict] || [a.verdict, ""]; }
   function versionOf(a) { var c = changeOf(a.pull_request); return c.fix && a.commit === c.fix.commit ? c.fix : c.bad; }
   // Every change's records together, newest first.
@@ -2872,7 +2904,7 @@ body.al-locked { overflow: hidden; }
         '</div>' : "") +
       '<h2 class="doc-h2">Roadmap</h2>' +
       '<ol class="timeline">' +
-        '<li class="now"><b>Now</b><span>All three checks run on pull requests, on two sample APIs: refunds and payouts.</span></li>' +
+        '<li class="now"><b>Now</b><span>All three checks run on pull requests. They have been tried on two sample APIs: refunds in this demo, and payouts in the repo\'s examples.</span></li>' +
         '<li><b>Next</b><span>One real payments team runs it on a masked copy of their own data.</span></li>' +
         '<li><b>Then</b><span>Services in any language, more than one endpoint, and currencies other than rupees.</span></li>' +
         '<li><b>Later</b><span>APIs that don\'t move money.</span></li>' +
