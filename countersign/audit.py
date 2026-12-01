@@ -27,6 +27,7 @@ import json
 import sys
 from pathlib import Path
 
+from countersign import rule_files
 from countersign.common import inr_short, paint
 
 GENESIS = "0" * 64  # the "previous hash" of the very first record
@@ -55,8 +56,15 @@ def evidence(base: Path, config: dict) -> dict:
         "replay_data": base / config["replay_data"],
         "gateway_log": base / config["gateway_log"],
     }
-    for name in config.get("packs") or []:
-        files[f"pack:{name}"] = HERE / "packs" / f"{name}.yaml"
+    private = {}  # shown by name only, so a record doesn't reveal where private rules are kept
+    for name, path, is_private in rule_files.pack_files(base, config):
+        files[f"pack:{name}"] = path
+        if is_private:
+            private[f"pack:{name}"] = f"private/packs/{path.name}"
+    for path, is_private in rule_files.library_files(base, config):
+        if is_private:
+            key = f"library:{len(private) + 1}:{path.name}"
+            files[key], private[key] = path, f"private/library/{path.name}"
 
     def shown(path: Path) -> str:
         path = path.resolve()
@@ -65,7 +73,7 @@ def evidence(base: Path, config: dict) -> dict:
                 return label + str(path.relative_to(root))
         return str(path)
 
-    return {name: {"path": shown(path), "sha256": sha256_file(path)}
+    return {name: {"path": private.get(name) or shown(path), "sha256": sha256_file(path)}
             for name, path in files.items() if path.exists()}
 
 

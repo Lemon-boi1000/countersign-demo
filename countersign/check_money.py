@@ -16,6 +16,7 @@ import operator
 import sys
 from pathlib import Path
 
+from countersign import rule_files
 from countersign.diagnose import diagnose, headline
 from countersign.sandbox import UntrustedOutput, fingerprint_files, replay, trusted_files
 from countersign.common import (
@@ -53,27 +54,32 @@ def fail_closed(out: Path, config: dict, replayed: int, problem: str) -> int:
 def rule_holds(check: str, values: dict) -> bool:
     left, compare, right = check.split()
     value = lambda token: values[token] if token in values else float(token)
-    return COMPARE[compare](value(left), value(right))
+    a, b = value(left), value(right)
+    if (a is None or b is None) and compare not in ("==", "!="):
+        return False  # nothing to compare with (the old code refused it), so a person should look
+    return COMPARE[compare](a, b)
 
 
-PACKS = Path(__file__).resolve().parent / "packs"
+RULE_NAMES = set(rule_values({"reference": 0, "asked": 0}, 0, 0))  # what a rule may refer to
 
 
-def load_pack_rules(base: Path, config: dict) -> list[dict]:
-    """Active rules from the compliance packs named in countersign.yaml (e.g. packs: [india]).
+def load_pack_rules(base: Path, config: dict, head: Path | None = None) -> list[dict]:
+    """Active rules from the packs named in countersign.yaml (see countersign/rule_files.py).
 
-    Packs ship with Countersign itself (countersign/packs/), so a repo that uses the GitHub Action
-    gets them without copying files. Which packs are on is read from countersign.yaml on the base
-    branch, so a PR can't switch them off. Rules marked reference or pending are recorded in the
-    pack but not checked yet.
+    Starter packs ship with Countersign. Which packs and folders are on is read from countersign.yaml
+    on the base branch, so a PR can't switch them off.
     """
-    rules = []
-    for name in config.get("packs") or []:
-        pack = load_yaml(PACKS / f"{name}.yaml")
-        for rule in pack["rules"]:
-            if rule.get("status", "active") == "active" and rule.get("check"):
-                rules.append({**rule, "pack": pack["pack"]})
-    return rules
+    return rule_files.load_pack_rules(base, config, RULE_NAMES, head)
+
+
+def public_rule(rule: dict, broken: int, no_column: int) -> dict:
+    """A rule as the results show it. A private rule's check stays out: results can be public."""
+    shown = {"id": rule["id"], "check": rule["check"], "message": rule["message"], "broken": broken,
+             "pack": rule.get("pack"), "not_checked_no_column": no_column}
+    if rule.get("private"):
+        del shown["check"]
+        shown["private"] = True
+    return shown
 
 
 def rule_applies(rule: dict, row: dict) -> bool | None:
@@ -96,6 +102,13 @@ def main() -> int:
     config = load_config(args.base)
     money = config["money"]
     noun, nouns = money["noun"], money["noun"] + "s"
+    # Loaded here, before any code under test runs. This first load also refuses folders inside the PR.
+    try:
+        load_pack_rules(args.base, config, args.head)
+        patterns = rule_files.load_patterns(args.base, config, args.head)
+    except rule_files.RuleFilesError as e:
+        rows = read_refunds(args.base / config["replay_data"], money)
+        return fail_closed(args.out, config, len(rows), str(e))
     # Rules, replay data and the gateway log come from the base branch, so a PR can't weaken
     # the checks on itself. Only the code under test (the API and in-repo callers) comes from the PR.
     # Pack rules go first: each payment is reported under the first rule it breaks, and a broad
@@ -103,6 +116,8 @@ def main() -> int:
     rules = load_pack_rules(args.base, config) + load_yaml(args.base / config["rules"])["rules"]
     refunds = read_refunds(args.base / config["replay_data"], money)
     log = {e["caller"]: e for e in read_gateway_log(args.base / config["gateway_log"])}
+    if len({r["id"] for r in rules}) != len(rules):
+        return fail_closed(args.out, config, len(refunds), "two rules have the same id")
 
     # Run the old and the new code, each in its own process (see countersign/sandbox.py). This
     # process never loads the code it is judging, so that code can't rewrite the rules or the
@@ -147,7 +162,7 @@ def main() -> int:
                 break
 
     # Why did the money change? Match the shape of each change against the money-bug library.
-    diagnosis = diagnose(wrong)
+    diagnosis = diagnose(wrong, patterns)
 
     examples = [{
         "order": mask_order(w["row"]["id"]),
@@ -186,9 +201,7 @@ def main() -> int:
         "over_refund_paise": over_refund,
         "not_sent_paise": not_sent,
         "by_caller": by_caller,
-        "rules": [{"id": r["id"], "check": r["check"], "message": r["message"], "broken": broken_count[r["id"]],
-                   "pack": r.get("pack"), "not_checked_no_column": no_column[r["id"]]}
-                  for r in rules],
+        "rules": [public_rule(r, broken_count[r["id"]], no_column[r["id"]]) for r in rules],
         "examples": examples,
         "diagnosis": diagnosis,
         "passed": not wrong,
