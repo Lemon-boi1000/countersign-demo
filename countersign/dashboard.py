@@ -228,6 +228,8 @@ def build(callers: dict, money: dict, audit: dict, number: str, title: str) -> s
               f"Rule broken: {esc(first['rule'])}."
               + (f" In total, {inr_short(money['over_refund_paise'])} too much would go out."
                  if money.get("over_refund_paise", 0) > 0 else "")
+              + (f" In total, {inr_short(money['under_refund_paise'])} too little would go out."
+                 if money.get("under_refund_paise", 0) > 0 else "")
               + (f" In total, {inr_short(money['not_sent_paise'])} would be turned away."
                  if money.get("not_sent_paise", 0) > 0 else ""),
               f'<div class="example">Paid {inr(first["paid_paise"])} → {sent}</div>')
