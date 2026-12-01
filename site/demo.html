@@ -775,12 +775,12 @@ table.changes .ct { min-width: 180px; }
    Only the Overview is a dashboard of cards. Every other page reads like a document or a tool:
    plain sections on the page background, split by space and the odd thin line, one radius,
    no shadows (except the drawer and the toast), and at most one boxed thing per page. */
-body:not([data-page="overview"]) { --r: 6px; }
-body:not([data-page="overview"]) #view .sheet { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
-body:not([data-page="overview"]) #view *:not(.av) { box-shadow: none !important; }
-body:not([data-page="overview"]) #view .btn, body:not([data-page="overview"]) #view .pill, body:not([data-page="overview"]) #view .chip,
-body:not([data-page="overview"]) #view .ref, body:not([data-page="overview"]) #view code, body:not([data-page="overview"]) .tray .btn { border-radius: var(--r); }
-body:not([data-page="overview"]) #view .btn:hover:not(:disabled) { transform: none; }
+body { --r: 6px; }
+body #view .sheet { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+body #view *:not(.av) { box-shadow: none !important; }
+body #view .btn, body #view .pill, body #view .chip,
+body #view .ref, body #view code, body .tray .btn { border-radius: var(--r); }
+body #view .btn:hover:not(:disabled) { transform: none; }
 .doc-h2 { font-size: 19px; font-weight: 600; letter-spacing: -.015em; margin: 36px 0 8px; max-width: 70ch; display: flex; align-items: baseline; gap: 10px; }
 .doc-num { font: 600 13px var(--font-mono); color: var(--pen); }
 .doc-p { max-width: 70ch; margin: 0 0 10px; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
@@ -1096,7 +1096,7 @@ a.me:hover b { color: var(--pen); }
 .al-bulk { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .al-clear { border: 0; background: none; color: var(--pen); padding: 0; text-decoration: underline; cursor: pointer; font: inherit; }
 .al-tablebox { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; overflow-x: auto; }
-body:not([data-page="overview"]) #view .al-tablebox { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
+body #view .al-tablebox { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
 .al-table { border-collapse: collapse; width: 100%; min-width: 860px; font-size: 14px; }
 .al-table th { position: sticky; top: 0; background: var(--sheet-2); text-align: left; font-weight: 500; font-size: 12.5px; color: var(--muted); text-transform: none; letter-spacing: 0;
   border-bottom: 1px solid var(--rule); padding: 0; white-space: nowrap; height: auto; }
@@ -1204,6 +1204,144 @@ body.al-locked { overflow: hidden; }
   .al-summary { gap: 14px 22px; }
   .al-table { min-width: 980px; }
   .al-chg { min-width: 230px; }
+}
+
+/* ================= A filed record, not a dashboard =================
+   One world for the whole demo: ruled paper, printed-form labels, signatures where people signed.
+   The logo's spark is the only colour that means "a person needs to act". Motion is kept to the
+   moments that mean something: the signature being written and the logo being inked. */
+:root { --doc-rule: var(--ink); --spark-soft: #fdeee6; }
+:root[data-theme="dark"] { --spark-soft: #2e1d14; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --spark-soft: #2e1d14; } }
+
+/* The Overview */
+.ov { max-width: 1080px; }
+.ov-head { padding-bottom: 22px; border-bottom: 1px solid var(--rule); }
+.ov-head h1 { font-size: 30px; line-height: 1.2; letter-spacing: -.025em; font-weight: 600; margin: 4px 0 8px; max-width: 34ch; }
+.ov-head p { margin: 0; font-size: 16px; color: var(--ink-2); max-width: 62ch; }
+.ov-sec { margin-top: 40px; min-width: 0; }
+.ov-sec > h2 { font-size: 15px; font-weight: 600; letter-spacing: -.005em; margin: 0 0 4px; padding-bottom: 8px; border-bottom: 1px solid var(--doc-rule); }
+.ov-t { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ov-t th { font-size: 12px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); padding: 10px 14px 8px 0; border-bottom: 1px solid var(--rule); text-align: left; background: none; }
+.ov-t td { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--rule); vertical-align: middle; background: none; }
+.ov-t tbody tr:hover td { background: none; }
+.ov-t .num { text-align: right; font-variant-numeric: tabular-nums; }
+.ov-t th:last-child, .ov-t td:last-child { padding-right: 0; }
+.ov-changes .cn { width: 48px; color: var(--muted); text-align: left; }
+.ov-changes .ct { display: block; color: var(--ink); font-weight: 600; }
+.ov-changes .cs { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.st-muted { color: var(--muted); } .st-ok { color: var(--clear); } .st-stop { color: var(--stop); font-weight: 600; } .st-pen { color: var(--pen); font-weight: 600; }
+.ov-finding { margin: 12px 0 4px; font-size: 15px; color: var(--ink-2); max-width: 70ch; }
+.ov-finding b { color: var(--stop); font-weight: 600; }
+.ov-finding.muted-note { color: var(--muted); font-size: 14px; }
+.ov-note { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+.ov-cols { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0 48px; }
+/* the docket: what needs a person */
+.ov-docket .dk-list { list-style: none; margin: 0; padding: 0; }
+.dk-row { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+.dk-row .spark-mark { align-self: start; margin-top: 2px; }
+.dk-what b { display: block; font-size: 16px; font-weight: 600; }
+.dk-what span { display: block; font-size: 13.5px; color: var(--ink-2); margin-top: 3px; }
+.dk-none { margin: 14px 0 0; color: var(--ink-2); font-size: 15px; }
+.dk-last { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 20px 40px; align-items: end; padding: 16px 0 18px; border-bottom: 1px solid var(--rule); }
+.dk-fields { display: grid; gap: 8px; font-size: 14px; color: var(--ink-2); }
+.dk-fields > div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.fl { font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.dk-fields .linkish { text-align: left; font-weight: 600; }
+.dk-last .signature { font-size: 40px; }
+/* activity as a ledger: time first, signature where someone signed */
+.ledger-feed { list-style: none; margin: 0; padding: 0; }
+.ledger-feed li { display: grid; grid-template-columns: 52px 24px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 13.5px; }
+.ledger-feed time { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; padding-top: 3px; }
+.ledger-feed .av { width: 24px; height: 24px; font-size: 10px; }
+.ledger-feed .t { line-height: 1.5; color: var(--ink-2); }
+.ledger-feed .t b { color: var(--ink); }
+.signature.sm { display: block; font-size: 26px; padding: 0; margin-top: 2px; line-height: 1.1; }
+.al-signer .signature.sm { display: inline-block; font-size: 24px; margin: -4px 0 -6px; }
+.v-sig { margin-top: 10px; max-width: 280px; }
+.v-sig .signature { display: block; font-size: 38px; padding: 0; }
+.v-sig .sigline { display: block; margin-top: -2px; }
+
+/* The spark means "needs a person" */
+.waiting { color: var(--ink); background: var(--spark-soft); border-color: color-mix(in srgb, var(--spark) 45%, transparent); }
+.waiting .pulse { background: var(--spark); animation-name: pulse-spark; }
+@keyframes pulse-spark { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--spark) 50%, transparent); } 100% { box-shadow: 0 0 0 9px transparent; } }
+.who .av.wait::after { background: var(--spark); animation: none; }
+
+/* Calm motion: no lifts, no springs, no staggered entrances, one pulse */
+.rail > * { animation: none; }
+.nav-pill { transition: transform .24s cubic-bezier(.2, .7, .2, 1), width .24s cubic-bezier(.2, .7, .2, 1), height .2s; }
+.step .ico { transition: background-color .3s, border-color .3s; }
+.step.pass .ico, .step.fail .ico, .step.warn .ico { transform: none; }
+.btn:hover:not(:disabled), .kpi:hover, .how:hover, .attention:hover, .sumcard:hover { transform: none; box-shadow: none; }
+.btn.primary:hover:not(:disabled) { box-shadow: none; }
+#view > * { animation: none; }
+.cstat:not(.wait) .cv { animation: none; }
+.pill.run::before, .cdot.run, .live::before { animation: none; }
+
+/* Plain surfaces: no frosted glass anywhere */
+.scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(14, 16, 20, .4); }
+.appbar { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--paper); }
+
+/* The audit record: an opaque, ruled document */
+:root { --al-veil: rgba(18, 21, 28, .5); }
+:root[data-theme="dark"] { --al-veil: rgba(0, 0, 0, .62); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --al-veil: rgba(0, 0, 0, .62); } }
+.al-veil { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.al-pop { width: min(1080px, 100%); background: var(--sheet); -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 6px; box-shadow: 0 20px 50px rgba(0, 0, 0, .25); }
+.al-pop-h { border-bottom: 1px solid var(--doc-rule); }
+.al-pop-side { background: var(--sheet-2); }
+.al-pop h3 { font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+.al-checks, .al-attest, .al-extable { border-radius: 4px; }
+.al-attest { border-color: var(--rule-2); }
+.al-dl dd.al-hash { overflow: hidden; } .al-dl dd.al-hash .al-copy { padding-left: 6px; }
+
+@media (max-width: 880px) {
+  .ov-cols { grid-template-columns: minmax(0, 1fr); }
+  .ov-head h1 { font-size: 25px; }
+  .dk-last { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .dk-row { grid-template-columns: 12px minmax(0, 1fr); }
+  .dk-row .btn { grid-column: 2; justify-self: start; }
+  .ov-t th, .ov-t td { padding-right: 10px; }
+  .ov-changes th:nth-child(1), .ov-changes td:nth-child(1) { display: none; }
+  .al-veil { padding: 0; }
+  .al-pop { width: 100%; height: 100%; max-height: none; border-radius: 0; border: 0; }
+}
+
+/* ================= Round 2: phones, and headings that speak for themselves ================= */
+.check-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.drawer-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.drawer-h h2 { margin: 0; }
+.doc-lead .receipt { margin-top: 0; }
+@media (max-width: 880px) {
+  /* The change page: the buttons that move the story come before the conversation. */
+  body[data-page="change"] .layout { display: flex; flex-direction: column; }
+  body[data-page="change"] .tray { display: contents; }
+  body[data-page="change"] .tray > section:first-child { order: -1; margin-bottom: 4px; }
+  body[data-page="change"] .stack { order: 0; }
+  body[data-page="change"] .tray > section:not(:first-child) { order: 1; }
+}
+@media (max-width: 560px) {
+  /* The audit log: each change is a small block, so nothing hides off the side. */
+  .al-tablebox { overflow: visible; border: 0; background: none; }
+  body #view .al-tablebox { border: 0; background: none; }
+  .al-table, .al-table tbody { display: block; min-width: 0; }
+  .al-table thead { display: none; }
+  .al-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .al-table td { display: block; padding: 0; border: 0; height: auto; }
+  .al-table td.al-cb { display: none; }
+  .al-table td.al-chg { grid-area: 1 / 1; max-width: none; min-width: 0; }
+  .al-table td:nth-child(5) { grid-area: 1 / 2; text-align: right; }
+  .al-table td.al-when { grid-area: 2 / 1; font-size: 12.5px; }
+  .al-table td.al-when small { display: inline; margin-left: 6px; }
+  .al-table td.al-money { grid-area: 2 / 2; text-align: right; }
+  .al-table td.al-out { grid-area: 3 / 1; white-space: normal; }
+  .al-table td.al-signer { grid-area: 3 / 2; text-align: right; }
+  .al-table td:nth-child(4) { display: none; }
+  .al-table td.al-empty { grid-column: 1 / -1; }
+  .al-meta .al-bulk { display: none; }
 }
 </style>
 </head>
@@ -1440,7 +1578,7 @@ body.al-locked { overflow: hidden; }
   function openDrawer(eyebrow, title, body, wide) {
     drawerEl.classList.toggle("wide", !!wide);
     if (!document.body.classList.contains("drawer-open")) drawerFrom = document.activeElement;
-    document.getElementById("drawerTitle").innerHTML = '<div class="eyebrow">' + eyebrow + '</div><h2>' + title + '</h2>';
+    document.getElementById("drawerTitle").innerHTML = '<h2>' + title + '</h2><p class="drawer-sub">' + eyebrow + '</p>';
     var b = document.getElementById("drawerBody");
     b.innerHTML = body; b.scrollTop = 0;
     drawerEl.setAttribute("aria-hidden", "false");
@@ -1556,7 +1694,7 @@ body.al-locked { overflow: hidden; }
     if (p === "idle") return '<span class="pill">Waiting for checks</span>';
     if (p === "running") return '<span class="pill run">Checking</span>';
     if (p === "stopped") return '<span class="pill stop">Stopped</span>';
-    if (p === "approved") return '<span class="pill signed">Countersigned</span>';
+    if (p === "approved") return '<span class="pill signed">Signed off</span>';
     if (p === "merged") return '<span class="pill merged">Merged</span>';
     return '<span class="pill clear">All clear</span>';
   }
@@ -1574,16 +1712,14 @@ body.al-locked { overflow: hidden; }
     var bad = CHANGES[0].bad, ex = bad.money.wrong[0], second = CHANGES[1];
     view.innerHTML =
       '<div class="hero-wrap"><div class="hero">' +
-        '<div class="eyebrow">Maker–checker, for code that moves money</div>' +
         '<h1>A second signature before a code change that moves money goes live.</h1>' +
         '<p class="lede">Countersign runs on every pull request. It replays last week\'s payments through the old code and the new code. If the money comes out different, it stops the change, shows the exact payment, and waits for a named person to sign.</p>' +
       '</div></div>' +
       '<section class="doc-lead">' +
-        '<div class="eyebrow">One change. Every unit test passed.</div>' +
-        '<div class="receipt slip-box" style="margin-top:10px"><div><div class="lbl">Customer paid</div><div class="amt">' + inr(ex[3]) + '</div></div><div class="arrow">→</div>' +
+        '<div class="receipt slip-box"><div><div class="lbl">Customer paid</div><div class="amt">' + inr(ex[3]) + '</div></div><div class="arrow">→</div>' +
           '<div><div class="lbl">The change would refund</div><div class="amt over">' + inr(ex[5]) + '</div></div>' +
           '<div class="note">' + n(bad.money.wrong.length) + ' of ' + n(bad.money.replayed) + ' refunds wrong<br>' + crore(bad.money.over_refund_paise) + ' too much in one week of sample data</div></div>' +
-        '<p class="explain">A developer made <code>amount</code> mean rupees instead of paise and updated the mobile app. Two other apps still send paise. The tests agree with the bug, because the same developer wrote them. Last week\'s traffic doesn\'t.</p>' +
+        '<p class="explain">One change, and every unit test passed. A developer made <code>amount</code> mean rupees instead of paise and updated the mobile app. Two other apps still send paise. The tests agree with the bug, because the same developer wrote them. Last week\'s traffic doesn\'t.</p>' +
         '<p class="hero-go"><button class="btn primary" type="button" data-play="#/change?play=fix">Watch Countersign catch it' + ICON.arrow + '</button>' +
           (second ? '<button class="btn" type="button" data-play="#/' + second.change.route + '?play=approve">Watch a change get signed' + ICON.arrow + '</button>' : "") +
           '<a class="btn" href="https://youtu.be/G3fcU_5YhG4" target="_blank" rel="noopener">Watch the 3-minute video' + ICON.arrow + '</a>' +
@@ -1623,93 +1759,104 @@ body.al-locked { overflow: hidden; }
       w.innerHTML = '<span class="pulse"></span>' + stopped.length + (stopped.length === 1 ? " change waits" : " changes wait") + " for your signature";
     }
   }
-  function greeting() {
-    var h = new Date().getHours();
-    return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  // The spark from the logo: the one mark for "a person needs to act".
+  function spark(size) {
+    return '<svg class="spark-mark" width="' + size + '" height="' + Math.round(size * 1.6) + '" viewBox="626 545 47 76" aria-hidden="true"><path fill="var(--spark)" d="' + MARK[2] + '"/></svg>';
   }
+  function sentenceCase(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   function renderOverview() {
-    var bad = CHANGES[0].bad;
+    var bad = CHANGES[0].bad, words = ["No", "One", "Two", "Three"];
     var phases = STATES.map(function (st) { return st.phase; });
     var count = function (p) { return phases.filter(function (x) { return x === p; }).length; };
-    var words = ["No", "One", "Two", "Three"];
-    var sub = count("stopped") ? words[count("stopped")] + (count("stopped") === 1 ? " change" : " changes") + " to the refund API " + (count("stopped") === 1 ? "is" : "are") + " waiting for your signature."
-      : count("running") ? "Countersign is checking Rohan's change to the refund API."
-      : count("idle") === phases.length ? "Rohan has " + words[phases.length].toLowerCase() + " changes to the refund API. Countersign hasn't checked them yet."
-      : count("idle") ? "Nothing needs you right now. " + words[count("idle")] + (count("idle") === 1 ? " change hasn't" : " changes haven't") + " been checked yet."
-      : "Nothing needs you right now. Every decision is in the audit log.";
-    var IC = {
-      replay: '<path d="M3.5 9a5.5 5.5 0 1 0 1.6-3.9M3.5 3.6v2.9h2.9"/>',
-      apps: '<rect x="2.5" y="2.5" width="5.2" height="5.2" rx="1.2"/><rect x="10.3" y="2.5" width="5.2" height="5.2" rx="1.2"/><rect x="2.5" y="10.3" width="5.2" height="5.2" rx="1.2"/><rect x="10.3" y="10.3" width="5.2" height="5.2" rx="1.2"/>',
-      wrong: '<circle cx="9" cy="9" r="6.5"/><path d="M6.6 6.6l4.8 4.8M11.4 6.6l-4.8 4.8"/>',
-      money: '<path d="M5 4.5h8M5 7.5h8M8.2 4.5c2.6 0 3.3 3 0 3H5.5L11 13.5"/>'
+    var waiting = STATES.map(function (st, i) { return st.phase === "stopped" ? i : -1; }).filter(function (i) { return i >= 0; });
+    var api = '<span class="ref">' + esc(D.api) + '</span>';
+    var head = waiting.length ? words[waiting.length] + (waiting.length === 1 ? " change waits" : " changes wait") + " for your signature."
+      : count("running") ? "Countersign is checking a change."
+      : count("idle") ? words[count("idle")] + (count("idle") === 1 ? " change needs" : " changes need") + " checking."
+      : "Nothing needs your signature.";
+    var sub = waiting.length ? "Countersign stopped " + (waiting.length === 1 ? "it" : "them") +  " because refunds would come out different. " + (waiting.length === 1 ? "It needs" : "Each one needs") + " a fix from " + DEV.first + ", or your signature."
+      : count("running") ? "It is replaying last week's refunds through the old code and the new code."
+      : count("idle") ? DEV.name + " opened " + (count("idle") === 1 ? "a change" : "changes") + " to " + api + ". Each one is checked before it can be merged."
+      : "Every decision is in the audit log.";
+
+    // What needs a person. When nothing does, the last thing she signed, with her signature.
+    var docket;
+    if (waiting.length) {
+      docket = waiting.map(function (i) {
+        var C = CHANGES[i], m = C.bad.money, turned = m.rejected && m.rejected === m.wrong.length;
+        var amount = m.over_refund_paise > 0 ? big(m.over_refund_paise) + " too much" : big(m.not_sent_paise) + " turned away";
+        return '<li class="dk-row">' + spark(12) +
+          '<div class="dk-what"><b>#' + C.change.number + ' ' + esc(sentenceCase(C.change.title.replace(/^Refund API: /, ""))) + '</b>' +
+            '<span>' + n(m.wrong.length) + (turned ? " refunds turned away" : " refunds wrong") + ' · ' + amount + ' · ' + C.bad.callers.affected + (C.bad.callers.affected === 1 ? " app" : " apps") + ' affected</span></div>' +
+          '<a class="btn primary sm" href="#/' + C.change.route + '">Review and sign</a></li>';
+      }).join("");
+      docket = '<ul class="dk-list">' + docket + '</ul>';
+    } else {
+      var last = auditRecords().filter(function (r) { return r.signer; })[0];
+      docket = '<p class="dk-none">Nothing is waiting for you.' + (last ? " The last change you signed:" : "") + '</p>' + (last ?
+        '<div class="dk-last"><div class="dk-fields">' +
+          '<div><span class="fl">Change</span><button class="linkish" type="button" data-last-signed>#' + last.number + ' ' + esc(last.title) + '</button></div>' +
+          '<div><span class="fl">Signed</span><span>' + alDay(last.signedAt || last.at) + ', commit <span class="ref">' + esc(last.commit) + '</span>' + (last.sample ? ' <span class="sample">sample</span>' : "") + '</span></div>' +
+          (last.reason ? '<div><span class="fl">Reason</span><span>“' + esc(last.reason) + '”</span></div>' : "") +
+        '</div><div class="sig-block"><div class="signature" aria-label="Signature of ' + LEAD.name + '">' + LEAD.name + '</div><div class="sigline">' + LEAD.name + ', payments lead</div></div></div>' : "");
+    }
+
+    // Every change, in words instead of coloured dots.
+    var stateText = function (st) {
+      var p = st.phase;
+      if (p === "idle") return '<span class="st-muted">Not checked yet</span>';
+      if (p === "running") return '<span class="st-pen">Checking…</span>';
+      if (p === "stopped") return '<span class="st-stop">Stopped</span>';
+      if (p === "approved") return '<span class="st-pen">Signed off</span>';
+      if (p === "merged") return '<span class="st-muted">Merged</span>';
+      return '<span class="st-ok">Passed</span>';
     };
-    var kpi = function (icon, tone, label, value, foot) {
-      return '<div class="kpi sheet"><div class="kpi-top"><span class="kpi-ic ' + tone + '"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + IC[icon] + '</svg></span>' +
-        '<span class="kpi-l">' + label + '</span></div><div class="kpi-v ' + tone + '">' + esc(value) + '</div><div class="kpi-f">' + foot + '</div></div>';
-    };
-    // Every change, with its four checks as dots.
-    var dot = function (state) { return '<span class="cdot ' + (state === "pass" ? "ok" : state === "fail" ? "no" : state === "warn" ? "warn" : state === "running" ? "run" : "") + '"></span>'; };
     var rows = CHANGES.map(function (c, i) {
       var st = STATES[i], p = st.phase;
-      return '<tr><td class="cn">#' + c.change.number + '</td>' +
-        '<td><a class="ct" href="#/' + c.change.route + '">' + esc(c.change.title.replace(/^Refund API: /, "")) + '</a><span class="cs">' + plink(DEV.name) + ' · ' + esc(D.api) + ' · opened ' + clock(st.opened) + '</span></td>' +
-        '<td><span class="cdots" title="Tests, who will break, is the money right, who signs off">' + ["tests", "callers", "money", "signoff"].map(function (k) { return dot(st.steps[k]); }).join("") + '</span></td>' +
-        '<td>' + statusPill(st) + '</td>' +
-        '<td class="num"><a class="btn sm ' + (p === "stopped" ? "primary" : "") + '" href="#/' + c.change.route + '">' + (p === "stopped" ? "Review" : p === "idle" ? "Run checks" : "Open") + '</a></td></tr>';
+      return '<tr><td class="num cn">#' + c.change.number + '</td>' +
+        '<td><a class="ct" href="#/' + c.change.route + '">' + esc(sentenceCase(c.change.title.replace(/^Refund API: /, ""))) + '</a>' +
+          '<span class="cs">' + plink(DEV.name) + ' · opened ' + clock(st.opened) + '</span></td>' +
+        '<td>' + stateText(st) + '</td>' +
+        '<td class="num"><a class="btn sm" href="#/' + c.change.route + '">' + (p === "idle" ? "Run Countersign" : p === "stopped" ? "Review" : "Open") + '</a></td></tr>';
     }).join("");
-    var stoppedIx = STATES.map(function (st, i) { return st.phase === "stopped" ? i : -1; }).filter(function (i) { return i >= 0; });
-    var inbox = stoppedIx.length
-      ? stoppedIx.map(function (i) {
-          var c = CHANGES[i], v = c.bad;
-          return '<div class="inbox-item"><div><b>#' + c.change.number + ' ' + esc(c.change.title.replace(/^Refund API: /, "")) + '</b>' +
-            '<span>' + n(v.money.wrong.length) + ' refunds ' + (v.money.rejected === v.money.wrong.length ? "turned away" : "wrong") + ' · ' + v.callers.affected + (v.callers.affected === 1 ? " app" : " apps") + ' affected</span></div>' +
-            '<a class="btn primary sm" href="#/' + c.change.route + '">Review and sign</a></div>';
-        }).join("")
-      : '<div class="inbox-empty"><span class="ok-ring">' + ICON.pass + '</span><b>Nothing needs your signature</b><span>' +
-          (phases.indexOf("idle") >= 0 ? "Run Countersign on a change to see what it finds." : "Every decision is in the audit log.") + '</span></div>';
 
-    // Charts, from the real check results.
+    // The apps that call the API, and what change #482 did to each, once it has been checked.
+    var first = STATES[0], found = first.phase === "stopped" || first.audits.some(function (a) { return a.verdict === "stopped"; });
     var byApp = {};
     bad.money.wrong.forEach(function (w) { byApp[w[2]] = (byApp[w[2]] || 0) + 1; });
-    var appRows = Object.keys(byApp).map(function (k) { return [k, byApp[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
-    var maxWrong = Math.max.apply(null, appRows.map(function (r) { return r[1]; }));
-    var wrongBars = appRows.map(function (r) {
-      return '<div class="hbar"><span class="bl">' + esc(r[0]) + '</span><span class="bt"><span class="bf stop" style="width:' + (r[1] / maxWrong * 100).toFixed(1) + '%"></span></span><span class="bv">' + n(r[1]) + '</span></div>';
+    var apps = bad.callers.callers.slice().sort(function (a, b) { return b.calls_per_day - a.calls_per_day; });
+    var appRows = apps.map(function (c) {
+      return '<tr><td>' + esc(c.name) + '</td><td class="num">' + short(c.calls_per_day) + '</td>' +
+        (found ? '<td class="num">' + (byApp[c.name] ? '<span class="st-stop">' + n(byApp[c.name]) + '</span>' : '<span class="st-muted">–</span>') + '</td>' : "") + '</tr>';
     }).join("");
-    var callers = bad.callers.callers.slice().sort(function (a, b) { return b.calls_per_day - a.calls_per_day; });
-    var maxCalls = callers[0].calls_per_day;
-    var callBars = callers.map(function (c) {
-      return '<div class="hbar"><span class="bl">' + esc(c.name) + (c.affected ? ' <span class="chip stop">breaks</span>' : "") + '</span><span class="bt"><span class="bf' + (c.affected ? " stop" : "") + '" style="width:' + (c.calls_per_day / maxCalls * 100).toFixed(1) + '%"></span></span><span class="bv">' + short(c.calls_per_day) + '</span></div>';
-    }).join("");
+    var finding = found
+      ? '<p class="ov-finding">Change #' + CHANGES[0].change.number + ' would have sent <b>' + crore(bad.money.over_refund_paise) + ' too much</b> across ' + n(bad.money.wrong.length) + ' of ' + n(bad.money.replayed) + ' refunds from last week.</p>'
+      : '<p class="ov-finding muted-note">Countersign replays last week\'s ' + n(bad.money.replayed) + ' refunds through every change. What it finds in #' + CHANGES[0].change.number + ' shows here once you run it.</p>';
 
     var latest = STATES.filter(function (st) { return st.phase === "stopped"; })[0] || STATES[0];
-    var today = new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
     view.innerHTML =
-      '<div class="page-head dash-head"><div><h1>' + greeting() + ', ' + LEAD.first + '</h1><p>' + sub + '</p></div><span class="date-chip">' + today + '</span></div>' +
-      '<div class="kpis">' +
-        kpi("replay", "", "Refunds replayed per change", n(bad.money.replayed), "last week, masked sample data") +
-        kpi("apps", "", "Apps calling " + esc(D.api), n(bad.callers.total), "found in the gateway logs") +
-        kpi("wrong", "stop", "Wrong refunds caught", n(bad.money.wrong.length), "in change #" + CHANGES[0].change.number) +
-        kpi("money", "stop", "Kept from going out wrongly", crore(bad.money.over_refund_paise), "sample data, one week") +
-      '</div>' +
-      '<div class="dash-grid wide">' +
-        '<section class="sheet"><div class="sheet-h"><h2>Changes</h2><span class="aside">' + CHANGES.length + ' open on ' + esc(D.api) + '</span></div>' +
-          '<div class="tablewrap"><table class="changes"><thead><tr><th>#</th><th>Change</th><th>Checks</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></section>' +
-        '<section class="sheet inbox"><div class="sheet-h"><h2>Waiting for you</h2><span class="aside">' + LEAD.role + '</span></div><div class="inbox-b">' + inbox + '</div></section>' +
-      '</div>' +
-      '<div class="dash-grid">' +
-        '<section class="sheet"><div class="sheet-h"><h2>Wrong refunds by app</h2><span class="aside">change #' + CHANGES[0].change.number + '</span></div>' +
-          '<div class="bars">' + wrongBars + '</div><p class="chart-note">' + n(bad.money.wrong.length) + ' of ' + n(bad.money.replayed) + ' refunds from last week, replayed through the change. Sample data.</p></section>' +
-        '<section class="sheet"><div class="sheet-h"><h2>Traffic to ' + esc(D.api) + '</h2><span class="aside">calls a day</span></div>' +
-          '<div class="bars">' + callBars + '</div><p class="chart-note">From the gateway logs. Marked apps break in change #' + CHANGES[0].change.number + '.</p></section>' +
-      '</div>' +
-      '<div class="cols"><section class="sheet"><div class="sheet-h"><h2>Protected APIs</h2><span class="aside">1 connected in this demo</span></div>' +
-        '<div class="tablewrap"><table><thead><tr><th>API</th><th>What it does</th><th class="num">Apps</th><th>Latest change</th></tr></thead><tbody>' +
-        '<tr><td><span class="ref">' + esc(D.api) + '</span></td><td>Refunds to customers</td><td class="num">8</td><td>' + statusPill(latest) + '</td></tr>' +
-        '<tr><td><span class="apiname"><span class="ref">payments-api</span><span class="sample">sample</span></span></td><td>Taking payments</td><td class="num muted">–</td><td><span class="muted" style="font-size:13px">Not connected</span></td></tr>' +
-        '<tr><td><span class="apiname"><span class="ref">payouts-api</span><span class="sample">sample</span></span></td><td>Paying merchants</td><td class="num muted">–</td><td><span class="muted" style="font-size:13px">Not connected</span></td></tr>' +
+      '<div class="ov">' +
+      '<header class="ov-head"><h1>' + head + '</h1><p>' + sub + '</p></header>' +
+      '<section class="ov-sec ov-docket"><h2>Waiting for your signature</h2>' + docket + '</section>' +
+      '<section class="ov-sec"><h2>Changes to ' + esc(D.api) + '</h2>' +
+        '<div class="tablewrap"><table class="ov-t ov-changes"><thead><tr><th class="num">#</th><th>Change</th><th>Countersign</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></section>' +
+      '<section class="ov-sec"><h2>Apps that call ' + esc(D.api) + '</h2>' + finding +
+        '<div class="tablewrap"><table class="ov-t"><thead><tr><th>App</th><th class="num">Calls a day</th>' + (found ? '<th class="num">Wrong refunds in #' + CHANGES[0].change.number + '</th>' : "") + '</tr></thead><tbody>' + appRows + '</tbody></table></div>' +
+        '<p class="ov-note">From the gateway logs. Sample data.</p></section>' +
+      '<div class="ov-cols">' +
+        '<section class="ov-sec"><h2>Protected APIs</h2><div class="tablewrap"><table class="ov-t"><thead><tr><th>API</th><th>What it does</th><th>Latest change</th></tr></thead><tbody>' +
+          '<tr><td><span class="ref">' + esc(D.api) + '</span></td><td>Refunds to customers</td><td>' + stateText(latest) + '</td></tr>' +
+          '<tr><td><span class="ref">payments-api</span></td><td>Taking payments</td><td><span class="st-muted">Not connected</span></td></tr>' +
+          '<tr><td><span class="ref">payouts-api</span></td><td>Paying merchants</td><td><span class="st-muted">Not connected</span></td></tr>' +
         '</tbody></table></div></section>' +
-      '<section class="sheet"><div class="sheet-h"><h2>Activity</h2></div><ul class="feed">' + feedHtml(7) + '</ul></section></div>';
+        '<section class="ov-sec"><h2>Activity</h2><ol class="ledger-feed">' + feedHtml(7) + '</ol></section>' +
+      '</div></div>';
+    var link = view.querySelector("[data-last-signed]");
+    if (link) link.onclick = function () {
+      var recs = auditRecords(), i = -1;
+      recs.forEach(function (r, k) { if (i < 0 && r.signer) i = k; });
+      if (i >= 0) alOpen(recs, i, link);
+    };
     updateNav();
   }
   function figure(v, l, h, alert) {
@@ -1722,7 +1869,9 @@ body.al-locked { overflow: hidden; }
     return all.slice(0, max || 50).map(function (a) {
       var who = a.who ? av(a.who) : BOT.replace(" lg", "");
       var name = a.who ? a.who.first : "Countersign";
-      return '<li>' + who + '<span class="t"><b>' + name + '</b> ' + esc(a.text) + '<time>' + clock(a.t) + '</time></span></li>';
+      var signed = a.who === LEAD && /approved/.test(a.text);
+      return '<li><time>' + clock(a.t) + '</time>' + who + '<span class="t"><b>' + name + '</b> ' + esc(a.text) +
+        (signed ? '<span class="signature sm" aria-label="Signature of ' + LEAD.name + '">' + LEAD.name + '</span>' : "") + '</span></li>';
     }).join("");
   }
 
@@ -1880,7 +2029,9 @@ body.al-locked { overflow: hidden; }
     else if (S.phase === "stopped") { b.classList.add("stop"); b.innerHTML = result("stop", TXT().head, TXT().stopped(v)); }
     else if (S.phase === "merged") { b.classList.add("merged"); b.innerHTML = result("merged", "Merged into main",
         S.mergedFrom === "approved" ? "Merged with " + LEAD.first + "'s countersignature on commit " + esc(v.commit) + ". The approval and every check result are in the audit log."
-          : "Every check passed, so refunds now go out through " + DEV.first + "'s fixed code (commit " + esc(v.commit) + "). The record is in the audit log."); S.justMerged = false; }
+          : "Every check passed, so refunds now go out through " + DEV.first + "'s fixed code (commit " + esc(v.commit) + "). The record is in the audit log.");
+      if (S.mergedFrom === "approved") b.querySelector(".vtext").insertAdjacentHTML("beforeend", '<div class="v-sig"><span class="signature" aria-label="Signature of ' + LEAD.name + '">' + LEAD.name + '</span><span class="sigline">' + LEAD.name + ', payments lead · commit ' + esc(v.commit) + '</span></div>');
+      S.justMerged = false; }
     else if (S.phase === "approved") { b.classList.add("signed"); b.innerHTML = result("signed", "Signed by " + LEAD.name, "She accepted the risk on this exact commit" + (S.reason ? ", and her reason is written down" : "") + ". It\'s in the audit log."); }
     else { b.classList.add("clear"); b.innerHTML = result("clear", "All clear", "Every app keeps working, and every one of last week\'s " + n(v.money.replayed) + " refunds comes out right."); }
     S.justStamped = false;
@@ -1984,7 +2135,7 @@ body.al-locked { overflow: hidden; }
   function checkShell(el, k, num, answerHtml, body) {
     var s = S.steps[k];
     el.className = "check" + (s === "pending" ? " pending" : "");
-    el.innerHTML = '<div class="check-h"><div><div class="eyebrow">Check ' + num + ' · ' + STEP_INFO[k][1] + '</div><h3>' + STEP_INFO[k][0] + '</h3></div>' + (answerHtml || "") + '</div>' + body;
+    el.innerHTML = '<div class="check-h"><div><h3>' + STEP_INFO[k][0] + '</h3><p class="check-sub">Check ' + num + ' · ' + STEP_INFO[k][1] + '</p></div>' + (answerHtml || "") + '</div>' + body;
   }
 
   // Check 1: the caller map
@@ -2090,7 +2241,7 @@ body.al-locked { overflow: hidden; }
     var el = document.getElementById("chkSignoff"), s = S.steps.signoff, v = V();
     if (!el) return;
     var answer = s === "fail" ? '<div class="answer stop">Needs ' + LEAD.first + '</div>'
-      : s === "pass" ? '<div class="answer ' + (signedOff() ? "signed" : "clear") + '">' + (signedOff() ? "Countersigned" : "Not needed") + '</div>' : "";
+      : s === "pass" ? '<div class="answer ' + (signedOff() ? "signed" : "clear") + '">' + (signedOff() ? "Signed off" : "Not needed") + '</div>' : "";
     var body;
     if (s === "pending") body = '<p class="explain">If anything is risky, the change waits until a named person, the payments lead, approves this exact version. It\'s a bank\'s maker–checker rule, for code.</p>';
     else if (s === "running") body = '<p class="explain">Working out who needs to sign…</p>';
@@ -2207,7 +2358,7 @@ body.al-locked { overflow: hidden; }
   }
 
   // ---------- Audit log ----------
-  var VERDICT = { "stopped": ["Stopped", "stop"], "all clear": ["All clear", "clear"], "approved": ["Countersigned", "signed"], "merged": ["Merged", "merged"] };
+  var VERDICT = { "stopped": ["Stopped", "stop"], "all clear": ["All clear", "clear"], "approved": ["Signed off", "signed"], "merged": ["Merged", "merged"] };
   function verdictLabel(a) { return VERDICT[a.verdict] || [a.verdict, ""]; }
   function versionOf(a) { var c = changeOf(a.pull_request); return c.fix && a.commit === c.fix.commit ? c.fix : c.bad; }
   // Every change's records together, newest first.
@@ -2339,7 +2490,7 @@ body.al-locked { overflow: hidden; }
       '<td><span class="al-status s-' + r.decision + '">' + AL_LABEL[r.decision] + '</span></td>' +
       '<td class="al-out">' + esc(r.outcome) + '</td>' +
       '<td class="num al-money">' + (r.money ? '<b>' + rupees(r.money) + '</b><small>' + esc(r.moneyHow) + '</small>' : "") + '</td>' +
-      '<td>' + esc(r.signer) + '</td></tr>';
+      '<td class="al-signer">' + (r.signer ? '<span class="signature sm" title="Signed by ' + esc(r.signer) + '">' + esc(r.signer) + '</span>' : "") + '</td></tr>';
   }
   var AL_COLS = [["at", "Date"], ["number", "Change"], ["author", "Author"], ["decision", "Countersign"], ["outcome", "What happened"], ["money", "Money affected", "num"], ["signer", "Signed by"]];
   function renderAudit() {
@@ -2753,7 +2904,7 @@ body.al-locked { overflow: hidden; }
         '</div>' : "") +
       '<h2 class="doc-h2">Roadmap</h2>' +
       '<ol class="timeline">' +
-        '<li class="now"><b>Now</b><span>All three checks run on pull requests, on two sample APIs: refunds and payouts.</span></li>' +
+        '<li class="now"><b>Now</b><span>All three checks run on pull requests. They have been tried on two sample APIs: refunds in this demo, and payouts in the repo\'s examples.</span></li>' +
         '<li><b>Next</b><span>One real payments team runs it on a masked copy of their own data.</span></li>' +
         '<li><b>Then</b><span>Services in any language, more than one endpoint, and currencies other than rupees.</span></li>' +
         '<li><b>Later</b><span>APIs that don\'t move money.</span></li>' +
