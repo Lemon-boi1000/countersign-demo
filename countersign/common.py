@@ -140,7 +140,9 @@ def write_json(path: Path, data: dict) -> None:
 
 
 def inr(paise: int) -> str:
-    """90000 -> "₹900.00"; 12500000 -> "₹1,25,000.00" (Indian digit grouping)."""
+    """90000 -> "₹900.00"; 12500000 -> "₹1,25,000.00" (Indian digit grouping); -4900 -> "-₹49.00"."""
+    if int(paise) < 0:
+        return "-" + inr(-int(paise))
     rupees, rest = divmod(int(paise), 100)
     digits = str(rupees)
     if len(digits) > 3:
@@ -157,6 +159,8 @@ def inr(paise: int) -> str:
 
 def inr_short(paise: int) -> str:
     """For totals: 9411649830000 -> "₹94.1 crore"; 12500000 -> "₹1.3 lakh"; small amounts as inr()."""
+    if int(paise) < 0:
+        return "-" + inr_short(-int(paise))
     rupees = int(paise) / 100
     if rupees >= 1e7:
         return f"₹{rupees / 1e7:.1f} crore"
