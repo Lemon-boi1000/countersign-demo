@@ -159,6 +159,8 @@ def inr(paise: int) -> str:
 
 def inr_short(paise: int) -> str:
     """For totals: 9411649830000 -> "₹94.1 crore"; 12500000 -> "₹1.3 lakh"; small amounts as inr()."""
+    if int(paise) < 0:
+        return "-" + inr_short(-int(paise))
     rupees = int(paise) / 100
     if rupees >= 1e7:
         return f"₹{rupees / 1e7:.1f} crore"

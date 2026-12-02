@@ -124,11 +124,12 @@ def comment(verdict: str, callers: dict, money: dict, approval: dict | None,
         lines.append("")
     if money.get("by_caller"):
         lines += [f"**Money affected, by app** (one week{' of ' + label if label else ''})", "",
-                  f"| App | Wrong {nouns} | Too much sent | Too little sent | Turned away |",
-                  "|---|---:|---:|---:|---:|"]
+                  f"| App | Wrong {nouns} | Too much sent | Too little sent | Charged to customers | Turned away |",
+                  "|---|---:|---:|---:|---:|---:|"]
         for name, app in money["by_caller"].items():
             lines.append(f"| {name} | {app['wrong']:,} | {inr_short(app['over_refund_paise'])} "
                          f"| {inr_short(app.get('under_refund_paise', 0))} "
+                         f"| {inr_short(app.get('charged_paise', 0))} "
                          f"| {inr_short(app.get('not_sent_paise', 0))} |")
         lines.append("")
     lines += [f"**Who calls {api}** ({callers['total']} callers, from gateway logs)", "",

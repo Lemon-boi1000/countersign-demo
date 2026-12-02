@@ -54,7 +54,7 @@ def replay(base: Path, head: Path, config: dict) -> dict:
     old_build = {c: request_builder(e, base, config, ledger) for c, e in log.items()}
     new_build = {c: request_builder(e, head, config, ledger) for c, e in log.items()}
 
-    wrong, over, under, not_sent, rejected = [], 0, 0, 0, 0
+    wrong, over, under, charged, not_sent, rejected = [], 0, 0, 0, 0, 0
     broken_count = [0] * len(rules)
     for i, row in enumerate(refunds):
         before = send(old_handler, old_build[row["caller"]](row), out_field)
@@ -75,6 +75,7 @@ def replay(base: Path, head: Path, config: dict) -> dict:
                     # Same totals as Check 2: increases and decreases kept apart, never netted.
                     over += max(after - (before or 0), 0)
                     under += max((before or 0) - max(after, 0), 0) if before is not None else 0
+                    charged += max(-after, 0)
                     break
         if broken:
             # [row number, masked order, caller, paid, old code sent, new code sends (None = turned away),
@@ -84,7 +85,7 @@ def replay(base: Path, head: Path, config: dict) -> dict:
                           row["reference"], before, after,
                           request[money["request_amount"]], request.get(money["request_unit"]), rule_ix])
     return {"replayed": len(refunds), "wrong": wrong, "over_refund_paise": over, "under_refund_paise": under,
-            "not_sent_paise": not_sent,
+            "charged_paise": charged, "not_sent_paise": not_sent,
             "rejected": rejected,
             "rules": [{"check": r["check"], "message": r["message"], "broken": broken_count[n]}
                       for n, r in enumerate(rules)]}

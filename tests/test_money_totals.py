@@ -24,10 +24,20 @@ def test_negative_refunds_say_customers_would_be_charged(head, tmp_path):
     text = comment("stopped", callers, money, None, "payments lead", "lead", "cs-test")
     assert f"charged {inr_short(ASKED)}** instead of refunded" in text
 
+    # The per-app table the payments lead reads before signing has a "Charged to customers" column,
+    # and each app's row shows what its customers would be charged.
+    assert "| Too much sent | Too little sent | Charged to customers | Turned away |" in text
+    for name, app in money["by_caller"].items():
+        row = next(line for line in text.splitlines() if line.startswith(f"| {name} |"))
+        cells = [c.strip() for c in row.strip("|").split("|")]
+        assert cells[4] == inr_short(app["charged_paise"]) and app["charged_paise"] > 0
+
 
 def test_negative_amounts_are_formatted_with_the_sign_first():
     assert inr(-4900) == "-₹49.00"
     assert inr(-1) == "-₹0.01"  # divmod alone would give "₹-1.99"
+    assert inr_short(-1300000000) == "-₹1.3 crore"  # not every digit
+    assert inr_short(-13000000) == "-₹1.3 lakh"
 
 
 def test_the_audit_export_shows_every_kind_of_money_change(tmp_path):
@@ -57,3 +67,10 @@ def test_the_site_counts_smaller_refunds_separately(head):
            '"refund_paise": amount * 2 if amount > 1000000 else amount // 2,')
     result = site.replay(ROOT, head, load_config(ROOT))
     assert (result["over_refund_paise"], result["under_refund_paise"]) == (3516209950, 493817975)
+
+
+def test_the_site_counts_charged_refunds_like_check_two(head):
+    """Every refund made negative: the site's totals match Check 2's (too little and charged, nothing too much)."""
+    change(head / "service/refund_api.py", '"refund_paise": amount,', '"refund_paise": -amount,')
+    result = site.replay(ROOT, head, load_config(ROOT))
+    assert (result["over_refund_paise"], result["under_refund_paise"], result["charged_paise"]) == (0, ASKED, ASKED)
