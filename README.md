@@ -46,6 +46,7 @@ Rules can come from a pack. The first pack covers Indian payments, each rule wit
 - Countersign's code, rules, packs and replay data come from the **base branch**, never from the pull request being checked.
 - The pull request's code runs in **its own process** ([`sandbox.py`](countersign/sandbox.py)) with a clean environment, no tokens and a time limit. It only prints amounts back as data. [`tests/test_isolation.py`](tests/test_isolation.py) tries to rewrite the rules check and fake the old results, and fails.
 - It **fails closed:** missing, malformed or late results, or Countersign's own files changing mid-run, stop the change.
+- **Countersign's own files have an owner.** [`.github/CODEOWNERS`](.github/CODEOWNERS) makes the payments lead the code owner of the workflows, Countersign's code, its config and the rule packs, so GitHub asks them to review any pull request that changes the checker. Turn on "Require review from Code Owners" in your branch rules to make their approval required.
 
 Not covered yet: the separate process runs as the same user on the same machine. Running each branch in a locked-down container is the next step.
 

@@ -1,6 +1,17 @@
-# The payments lead owns the money-moving code, so GitHub asks them to review changes here.
+# Countersign's own files, and the money-moving code it protects, need the payments lead's approval.
+# GitHub asks the owner below to review any pull request that touches these paths. With
+# "Require review from Code Owners" on in the main branch ruleset, the PR can't merge until they approve.
 # Replace the name below with the payments lead's GitHub username (same as countersign.yaml).
-/service/      @Bhanubpj067
-/countersign/  @Bhanubpj067
-/countersign.yaml  @Bhanubpj067
-/action.yml  @Bhanubpj067
+
+# Countersign's workflows, and this file itself
+/.github/                  @Bhanubpj067
+
+# Countersign's code, its config, and the rules and compliance packs it checks
+/countersign/              @Bhanubpj067
+/countersign.yaml          @Bhanubpj067
+/countersign/rules.yaml    @Bhanubpj067
+/countersign/packs/        @Bhanubpj067
+/action.yml                @Bhanubpj067
+
+# The money-moving code Countersign protects
+/service/                  @Bhanubpj067
