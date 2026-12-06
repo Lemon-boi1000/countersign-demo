@@ -95,6 +95,9 @@ def comment(verdict: str, callers: dict, money: dict, approval: dict | None,
             lines.append(f"**In total:** {inr_short(money['over_refund_paise'])} too much would go out")
         if money.get("under_refund_paise", 0) > 0:
             lines.append(f"**In total:** {inr_short(money['under_refund_paise'])} too little would go out")
+        if money.get("charged_paise", 0) > 0:
+            lines.append(f"**In total:** customers would be **charged {inr_short(money['charged_paise'])}** "
+                         f"instead of refunded")
         causes = (money.get("diagnosis") or {}).get("causes") or []
         if causes:
             top = causes[0]
@@ -122,11 +125,12 @@ def comment(verdict: str, callers: dict, money: dict, approval: dict | None,
         lines.append("")
     if money.get("by_caller"):
         lines += [f"**Money affected, by app** (one week{' of ' + label if label else ''})", "",
-                  f"| App | Wrong {nouns} | Too much sent | Too little sent | Turned away |",
-                  "|---|---:|---:|---:|---:|"]
+                  f"| App | Wrong {nouns} | Too much sent | Too little sent | Charged to customers | Turned away |",
+                  "|---|---:|---:|---:|---:|---:|"]
         for name, app in money["by_caller"].items():
             lines.append(f"| {name} | {app['wrong']:,} | {inr_short(app['over_refund_paise'])} "
                          f"| {inr_short(app.get('under_refund_paise', 0))} "
+                         f"| {inr_short(app.get('charged_paise', 0))} "
                          f"| {inr_short(app.get('not_sent_paise', 0))} |")
         lines.append("")
     lines += [f"**Who calls {api}** ({callers['total']} callers, from gateway logs)", "",
@@ -210,6 +214,7 @@ def main() -> int:
                                    "wrong": money["wrong"],
                                    "over_refund_paise": money.get("over_refund_paise", 0),
                                    "under_refund_paise": money.get("under_refund_paise", 0),
+                                   "charged_paise": money.get("charged_paise", 0),
                                    "not_sent_paise": money.get("not_sent_paise", 0),
                                    "over_refund_by_caller": money.get("by_caller", {}),
                                    "rules": money["rules"],

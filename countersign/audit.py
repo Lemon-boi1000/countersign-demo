@@ -138,8 +138,9 @@ def export(ledger: Path) -> str:
              f"Chain head: `{check['head']}`", "",
              "Compare the chain head with the copy kept in write-once storage. If they differ, the "
              "ledger has been rewritten.", "",
-             "| Date (UTC) | Pull request | Commit | Verdict | Wrong / replayed | Too much sent | Signed off by | Reason |",
-             "|---|---|---|---|---:|---:|---|---|"]
+             "| Date (UTC) | Pull request | Commit | Verdict | Wrong / replayed | Too much sent | Too little sent "
+             "| Charged to customers | Turned away | Signed off by | Reason |",
+             "|---|---|---|---|---:|---:|---:|---:|---:|---|---|"]
     for r in records:
         money = r.get("checks_run", {}).get("is_the_money_right", {})
         sign = r.get("sign_off", {})
@@ -147,7 +148,9 @@ def export(ledger: Path) -> str:
             f"| {r.get('created_at', '')[:16].replace('T', ' ')} | {r.get('pull_request')} | "
             f"`{str(r.get('commit'))[:7]}` | {r.get('verdict')} | "
             f"{money.get('wrong', 0):,} / {money.get('replayed', 0):,} | "
-            f"{inr_short(money.get('over_refund_paise', 0))} | {sign.get('approved_by') or '—'} | "
+            f"{inr_short(money.get('over_refund_paise', 0))} | {inr_short(money.get('under_refund_paise', 0))} | "
+            f"{inr_short(money.get('charged_paise', 0))} | {inr_short(money.get('not_sent_paise', 0))} | "
+            f"{sign.get('approved_by') or '—'} | "
             f"{sign.get('reason') or '—'} |")
     lines += ["", "## Evidence used by the latest decision", ""]
     if records and records[-1].get("evidence"):

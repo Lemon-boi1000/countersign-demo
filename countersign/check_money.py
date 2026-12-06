@@ -42,7 +42,7 @@ def fail_closed(out: Path, config: dict, replayed: int, problem: str) -> int:
     write_json(out, {
         "check": "is-the-money-right", "noun": config["money"]["noun"], "data_label": config.get("data_label"),
         "replayed": replayed, "wrong": 0, "rejected": 0, "crashed": 0, "over_refund_paise": 0,
-        "under_refund_paise": 0, "not_sent_paise": 0, "by_caller": {}, "rules": [], "examples": [], "diagnosis": None,
+        "under_refund_paise": 0, "charged_paise": 0, "not_sent_paise": 0, "by_caller": {}, "rules": [], "examples": [], "diagnosis": None,
         "error": problem, "passed": False,
     })
     print(paint("Check 2 · Is the money right?", "bold"))
@@ -95,7 +95,8 @@ def rule_applies(rule: dict, row: dict) -> bool | None:
 def app_money(app: dict) -> str:
     """One app's line in the summary: "₹19.4 lakh too much, ₹2.4 lakh too little", or what else happened."""
     parts = [f"{inr_short(app[k])} {what}" for k, what in
-             (("over_refund_paise", "too much"), ("under_refund_paise", "too little")) if app[k] > 0]
+             (("over_refund_paise", "too much"), ("under_refund_paise", "too little"),
+              ("charged_paise", "charged to customers")) if app.get(k, 0) > 0]
     if app["not_sent_paise"] > 0:
         parts.append(f"{inr_short(app['not_sent_paise'])} turned away")
     return ", ".join(parts) or "no change in amount"
@@ -187,21 +188,29 @@ def main() -> int:
     #   too much     sent more than the old code; a refund the old code turned away counts in full
     #   too little   sent less than the old code (but something still went out)
     #   turned away  went out before, now refused
-    over_refund = under_refund = not_sent = 0
+    # plus a fourth for a negative refund, which takes money from the customer instead of giving it:
+    #   charged      what customers would be charged; the refund they should have had counts as too little
+    over_refund = under_refund = not_sent = charged = 0
     by_caller = {}
     for w in wrong:
         before, after = w["before"], w["after"]
-        diff = after - (before or 0) if after is not None else 0
-        extra, short = max(diff, 0), max(-diff, 0)
+        old_out = before or 0
+        new_out = max(after, 0) if after is not None else 0
+        extra = max(new_out - old_out, 0) if after is not None else 0
+        short = max(old_out - new_out, 0) if after is not None else 0
+        took = max(-after, 0) if after is not None else 0
         held = before if after is None and before is not None else 0
         over_refund += extra
         under_refund += short
+        charged += took
         not_sent += held
         app = by_caller.setdefault(log[w["row"]["caller"]]["name"],
-                                   {"wrong": 0, "over_refund_paise": 0, "under_refund_paise": 0, "not_sent_paise": 0})
+                                   {"wrong": 0, "over_refund_paise": 0, "under_refund_paise": 0,
+                                    "charged_paise": 0, "not_sent_paise": 0})
         app["wrong"] += 1
         app["over_refund_paise"] += extra
         app["under_refund_paise"] += short
+        app["charged_paise"] += took
         app["not_sent_paise"] += held
 
     result = {
@@ -215,6 +224,7 @@ def main() -> int:
         "crashed": crashed,
         "over_refund_paise": over_refund,
         "under_refund_paise": under_refund,
+        "charged_paise": charged,
         "not_sent_paise": not_sent,
         "by_caller": by_caller,
         "rules": [public_rule(r, broken_count[r["id"]], no_column[r["id"]]) for r in rules],
@@ -245,7 +255,10 @@ def main() -> int:
             print(paint(f"  ✗ Together they would send {inr_short(over_refund)} too much", "red", "bold"))
         if under_refund > 0:
             print(paint(f"  ✗ Together they would send {inr_short(under_refund)} too little", "red", "bold"))
-        if over_refund > 0 or under_refund > 0:
+        if charged > 0:
+            print(paint(f"  ✗ Together they would charge customers {inr_short(charged)} instead of refunding them",
+                        "red", "bold"))
+        if over_refund > 0 or under_refund > 0 or charged > 0:
             for name, app in by_caller.items():
                 print(paint(f"    {name:<22} {app['wrong']:>5,} {nouns}   {app_money(app)}", "red"))
         if not_sent > 0:
