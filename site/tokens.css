@@ -17,6 +17,9 @@
   --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-sign: "Mrs Saint Delafield", "Snell Roundhand", "Brush Script MT", cursive;
+  /* type scale, named by use. Ten steps; every size on the home pages comes from here. */
+  --fs-caption: 12px; --fs-label: 13px; --fs-ui: 14px; --fs-body: 16px; --fs-lead: 18px; --fs-title: 20px;
+  --fs-h3: 24px; --fs-h2-sm: 32px; --fs-display-sm: 40px; --fs-h2: 44px; --fs-display-md: 56px; --fs-display: 64px;
   /* motion: quick feedback, slower reveals */
   --ease: cubic-bezier(.16, 1, .3, 1);
   --dur-press: 120ms; --dur-hover: 200ms; --dur-reveal: 600ms;
