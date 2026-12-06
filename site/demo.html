@@ -1105,7 +1105,9 @@ a.me:hover b { color: var(--pen); }
 .al-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
 .al-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px 4px 12px; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--pen-soft); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer;
   transition: border-color 150ms ease, background-color 150ms ease; }
-.al-chip svg { color: var(--muted); }
+.al-chip { max-width: 100%; }
+.al-chip .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.al-chip svg { flex: none; color: var(--muted); }
 .al-chip:hover { border-color: var(--pen); }
 .al-chip:hover svg { color: var(--ink); }
 .al-chip:active { transform: scale(.97); transition-duration: var(--dur-press, 120ms); }
@@ -1377,7 +1379,8 @@ body.al-locked { overflow: hidden; }
   .al-table td.al-when small { display: inline; margin-left: 6px; }
   .al-table td.al-money { grid-area: 2 / 2; text-align: right; }
   .al-table td.al-out { grid-area: 3 / 1; white-space: normal; }
-  .al-table td.al-signer { grid-area: 3 / 2; text-align: right; }
+  .al-table td.al-signer { grid-area: 3 / 2; text-align: right; max-width: 46vw; overflow: hidden; }
+  .al-table td.al-signer > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .al-table td:nth-child(4) { display: none; }
   .al-table td.al-empty { grid-column: 1 / -1; }
   .al-meta .al-bulk { display: none; }
@@ -2684,7 +2687,7 @@ body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .
     if (AL.moneyOnly) chips.push(["money", "Money changed only"]);
     box.hidden = !chips.length;
     box.innerHTML = chips.map(function (c) {
-      return '<button class="al-chip" type="button" data-drop="' + c[0] + '" aria-label="Remove filter: ' + esc(c[1]) + '">' + esc(c[1]) + '<svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>';
+      return '<button class="al-chip" type="button" data-drop="' + c[0] + '" aria-label="Remove filter: ' + esc(c[1]) + '" title="' + esc(c[1]) + '"><span class="t">' + esc(c[1]) + '</span><svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>';
     }).join("") + (chips.length > 1 ? '<button class="al-clear" type="button" data-reset>Clear all</button>' : "");
     box.querySelectorAll("[data-drop]").forEach(function (b, i) {
       b.onclick = function () {
