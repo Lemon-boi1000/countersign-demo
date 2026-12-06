@@ -162,7 +162,7 @@ body.drawer-open .drawer-b > *:nth-child(5) { animation-delay: .24s; } body.draw
   72% { stroke: currentColor; stroke-width: 9; stroke-dasharray: 1; stroke-dashoffset: 0; fill-opacity: 0; }
   100% { stroke: currentColor; stroke-width: 0; stroke-dasharray: 1; stroke-dashoffset: 0; fill-opacity: 1; }
 }
-@keyframes spk { from { transform: scale(0) rotate(-60deg); opacity: 0; } }
+@keyframes spk { from { transform: scale(.25) rotate(-60deg); opacity: 0; } }
 
 /* Pages arrive quietly. */
 #view > * { animation: arrive .22s ease both; }
@@ -2826,7 +2826,8 @@ body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .
     POP.list = list; POP.i = i;
     var pop = document.getElementById("alPop");
     var draw = function () { pop.innerHTML = alPopHtml(list[i]); var c = pop.querySelector("[data-close]"); if (c) c.focus(); };
-    if (veil.hidden) {
+    clearTimeout(POP.hide);   // reopened while the last one was still closing: keep this one
+    if (veil.hidden || !veil.classList.contains("open")) {
       pop.style.transform = ""; veil.style.backgroundColor = "";
       POP.from = from || document.activeElement;
       veil.hidden = false; requestAnimationFrame(function () { veil.classList.add("open"); });
@@ -2837,7 +2838,7 @@ body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .
   }
   function alClose() {
     if (veil.hidden) return;
-    veil.classList.remove("open"); setTimeout(function () { veil.hidden = true; }, 200);
+    veil.classList.remove("open"); clearTimeout(POP.hide); POP.hide = setTimeout(function () { veil.hidden = true; }, 200);
     document.body.classList.remove("al-locked");
     var back = POP.from; POP.i = -1; POP.from = null;
     // Send focus back to the row it came from (the table may have been drawn again).
@@ -2849,17 +2850,20 @@ body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .
   // down far enough or was flicked, otherwise it slides back. The dimming follows the sheet.
   (function () {
     var pop = document.getElementById("alPop"), phone = window.matchMedia("(max-width: 560px)");
-    var drag = false, pid = null, y0 = 0, dy = 0, lastY = 0, lastT = 0, t0 = 0, v = 0, dim = null;
+    var drag = false, pid = null, base = 0, y0 = 0, dy = 0, lastY = 0, lastT = 0, t0 = 0, v = 0, dim = null;
     pop.addEventListener("pointerdown", function (e) {
       if (drag || !phone.matches || !e.target.closest(".al-grab, .al-pop-h") || e.target.closest("button, a, input, select")) return;
       drag = true; y0 = lastY = e.clientY; lastT = t0 = e.timeStamp; dy = 0; v = 0;
       var m = getComputedStyle(veil).backgroundColor.match(/[\d.]+/g); dim = m && m.length >= 3 ? m : null;
-      pid = e.pointerId; pop.classList.add("dragging");
+      // If the sheet is still sliding, catch it where it is on screen instead of jumping.
+      base = new DOMMatrix(getComputedStyle(pop).transform).m42 || 0;
+      pid = e.pointerId; dy = base; pop.style.transform = "translateY(" + base + "px)"; pop.classList.add("dragging");
       try { pop.setPointerCapture(e.pointerId); } catch (err) {}
     });
     pop.addEventListener("pointermove", function (e) {
       if (!drag || e.pointerId !== pid) return;   // a second finger doesn't move the sheet
-      var d = e.clientY - y0; dy = d < 0 ? d * 0.2 : d;   // a little give upwards, none past the top
+      var d = base + e.clientY - y0, h = pop.offsetHeight;
+      dy = d < 0 ? -(-d * h * 0.55) / (h + 0.55 * -d) : d;   // past the top it resists more the further you pull
       v = (e.clientY - lastY) / Math.max(1, e.timeStamp - lastT); lastY = e.clientY; lastT = e.timeStamp;
       pop.style.transform = "translateY(" + dy + "px)";
       if (dim) { var a = (dim[3] == null ? 1 : +dim[3]) * Math.max(0, 1 - dy / pop.offsetHeight);
@@ -2867,8 +2871,9 @@ body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .
     });
     function end(e) {
       if (!drag || (e && e.pointerId !== pid)) return; drag = false; pop.classList.remove("dragging");
-      var avg = dy / Math.max(1, lastT - t0);   // a quick flick closes it even when it went down only a little
-      if (dy > pop.offsetHeight * 0.3 || (dy > 16 && (avg > 0.11 && v > 0.1))) {
+      // Where would the sheet come to rest if it kept moving at the finger's speed? Close if that's past 40%.
+      var rest = dy + Math.max(0, v) * 499;
+      if (rest > pop.offsetHeight * 0.4) {
         pop.style.transform = "translateY(100%)";
         setTimeout(function () { alClose(); }, 240);
       } else { pop.style.transform = ""; veil.style.backgroundColor = ""; }

@@ -60,8 +60,9 @@ header .wrap > .btn + .btn { margin-left: -16px; }
 /* ================= Hero ================= */
 .hero { position: relative; overflow: hidden; padding: 72px 0 112px; isolation: isolate; }
 /* a slow wash of the brand colours behind the record, under a faint dot grid */
-.wash { position: absolute; inset: -20% -10% 0 38%; z-index: -2; pointer-events: none; filter: blur(60px); opacity: .55; }
-.wash i { position: absolute; border-radius: 50%; will-change: transform; }
+/* each blob carries its own blur, so it is drawn once and then only moved (a blur on the parent is redrawn every frame) */
+.wash { position: absolute; inset: -20% -10% 0 38%; z-index: -2; pointer-events: none; opacity: .55; }
+.wash i { position: absolute; border-radius: 50%; filter: blur(60px); will-change: transform; }
 .wash i:nth-child(1) { width: 46%; height: 60%; left: 10%; top: 12%; background: var(--wash-blue); animation: drift1 18s ease-in-out infinite alternate; }
 .wash i:nth-child(2) { width: 34%; height: 46%; left: 48%; top: 6%; background: var(--wash-orange); animation: drift2 22s ease-in-out infinite alternate; }
 .wash i:nth-child(3) { width: 40%; height: 50%; left: 32%; top: 44%; background: var(--wash-mist); animation: drift3 20s ease-in-out infinite alternate; }
@@ -102,10 +103,10 @@ header .wrap > .btn + .btn { margin-left: -16px; }
 /* the hero enters once on load; then the amount is struck and replaced, once */
 .m-enter [data-enter] > * { opacity: 0; transform: translateY(16px); }
 .m-enter.m-enter-done [data-enter] > * { opacity: 1; transform: none; transition: opacity .8s var(--ease), transform .8s var(--ease); }
-.m-enter.m-enter-done [data-enter] > :nth-child(2) { transition-delay: .08s; }
+.m-enter.m-enter-done [data-enter] > :nth-child(2) { transition-delay: .09s; }
 .m-enter.m-enter-done [data-enter] > :nth-child(3) { transition-delay: .16s; }
-.m-enter.m-enter-done [data-enter] > :nth-child(4) { transition-delay: .22s; }
-.m-enter.m-enter-done [data-enter] > :nth-child(5) { transition-delay: .28s; }
+.m-enter.m-enter-done [data-enter] > :nth-child(4) { transition-delay: .21s; }
+.m-enter.m-enter-done [data-enter] > :nth-child(5) { transition-delay: .25s; }
 .record.play .was::after { transform: scaleX(0); }
 .record.play .now, .record.play .why, .record.play .result dd { opacity: 0; }
 .record.play.done .was::after { transform: scaleX(1); transition: transform .45s var(--ease) .1s; }
@@ -156,10 +157,11 @@ header .wrap > .btn + .btn { margin-left: -16px; }
   background-image: radial-gradient(circle, rgba(233, 238, 245, .16) 1px, transparent 1.4px); background-size: 24px 24px;
   -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 85%); mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 85%); }
 /* the dots brighten under the pointer */
-.systems::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .5s;
+/* the pointer light lives on its own empty layer, so moving it doesn't restyle the diagram */
+.sys-lit { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .5s;
   background-image: radial-gradient(circle, rgba(242, 114, 54, .9) 1.1px, transparent 1.6px); background-size: 24px 24px;
   -webkit-mask-image: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), #000, transparent 70%); mask-image: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), #000, transparent 70%); }
-.systems.lit::after { opacity: .7; }
+.systems.lit .sys-lit { opacity: .7; }
 .systems h2 { color: var(--navy-ink); }
 .systems h2 .soft { color: var(--navy-muted); }
 .systems .lead { color: var(--navy-muted); }
@@ -233,7 +235,7 @@ header .wrap > .btn + .btn { margin-left: -16px; }
 .intro .logo-mark { height: min(44vh, 340px); width: auto; color: #e9ebef; overflow: visible; }
 .intro .logo-word { height: min(8vh, 66px); width: auto; color: #e9ebef; opacity: 0; transform: translateY(18px); }
 .intro .hk { stroke: currentColor; stroke-width: 6; stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: 0; }
-.intro .spk { transform-box: fill-box; transform-origin: center; transform: scale(0); }
+.intro .spk { transform-box: fill-box; transform-origin: center; transform: scale(.25); opacity: 0; }
 .intro.play .hk1 { animation: ink 1.7s .2s cubic-bezier(.55, 0, .3, 1) forwards; }
 .intro.play .hk2 { animation: ink 1.7s .7s cubic-bezier(.55, 0, .3, 1) forwards; }
 .intro.play .spk { animation: spark .6s 2.35s cubic-bezier(.3, 1.7, .5, 1) forwards; }
@@ -241,7 +243,7 @@ header .wrap > .btn + .btn { margin-left: -16px; }
 .intro.leave { animation: leave 1s cubic-bezier(.7, 0, .2, 1) forwards; }
 .intro.leave .logo-mark, .intro.leave .logo-word { animation: grow 1s cubic-bezier(.7, 0, .2, 1) forwards; }
 @keyframes ink { 70% { stroke-dashoffset: 0; fill-opacity: 0; stroke-width: 6; } 100% { stroke-dashoffset: 0; fill-opacity: 1; stroke-width: 0; } }
-@keyframes spark { 60% { transform: scale(1.5); } to { transform: scale(1); } }
+@keyframes spark { 60% { transform: scale(1.5); opacity: 1; } to { transform: scale(1); opacity: 1; } }
 @keyframes rise { to { opacity: 1; transform: none; } }
 @keyframes leave { 40% { opacity: 1; } to { opacity: 0; visibility: hidden; } }
 @keyframes grow { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(1.25); } }
@@ -324,7 +326,7 @@ html.page-in .contact-page > :nth-child(n+3) { animation-delay: .16s; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .m-enter [data-enter] > * { opacity: 1; transform: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
-  .systems::after { display: none; }
+  .sys-lit { display: none; }
 }
 .m-enter.m-enter-done .hero [data-enter]:last-child > * { transition-delay: .25s; }
 .systems h2 { max-width: 28ch; }
@@ -366,12 +368,13 @@ html.page-in .contact-page > :nth-child(n+3) { animation-delay: .16s; }
    Visible without JavaScript; html.m-enter is only set when motion is allowed. */
 .m-enter [data-reveal] > * { opacity: 0; transform: translateY(14px); }
 .m-enter [data-reveal].in > * { opacity: 1; transform: none; transition: opacity var(--dur-reveal) var(--ease), transform var(--dur-reveal) var(--ease); }
-.m-enter [data-reveal].in > :nth-child(2) { transition-delay: 60ms; }
-.m-enter [data-reveal].in > :nth-child(3) { transition-delay: 120ms; }
+/* gaps shrink (70, 60, 50, 40, 30, 20 ms) so the rows arrive as one wave, not a queue */
+.m-enter [data-reveal].in > :nth-child(2) { transition-delay: 70ms; }
+.m-enter [data-reveal].in > :nth-child(3) { transition-delay: 130ms; }
 .m-enter [data-reveal].in > :nth-child(4) { transition-delay: 180ms; }
-.m-enter [data-reveal].in > :nth-child(5) { transition-delay: 240ms; }
-.m-enter [data-reveal].in > :nth-child(6) { transition-delay: 300ms; }
-.m-enter [data-reveal].in > :nth-child(n+7) { transition-delay: 360ms; }
+.m-enter [data-reveal].in > :nth-child(5) { transition-delay: 220ms; }
+.m-enter [data-reveal].in > :nth-child(6) { transition-delay: 250ms; }
+.m-enter [data-reveal].in > :nth-child(n+7) { transition-delay: 270ms; }
 /* the hero wash only drifts while it is on screen */
 .wash.paused i { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .m-enter [data-reveal] > * { opacity: 1; transform: none; } }

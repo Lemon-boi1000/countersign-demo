@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="fonts.css?v=fb99e34be6">
 <link rel="stylesheet" href="assets/diagrams/diagram.css">
 <link rel="stylesheet" href="tokens.css?v=5e844549ea">
-<link rel="stylesheet" href="home.css?v=73aeebc066">
+<link rel="stylesheet" href="home.css?v=5958fb8cc6">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -96,6 +96,7 @@
   </section>
 
   <section class="systems" id="systems" aria-labelledby="sysTitle">
+    <div class="sys-lit" aria-hidden="true"></div>
     <div class="wrap">
       <h2 id="sysTitle">It fits the way you already ship. <span class="soft">One GitHub Action, answering where your team already looks.</span></h2>
       <div class="panel"><div class="dg" data-ground="dark" data-diagram><script type="application/json">
@@ -327,12 +328,11 @@
   // A soft light follows the pointer in the dot grid of the dark band.
   if (!still && window.matchMedia("(hover: hover)").matches) {
     var sys = $("systems");
-    [sys].forEach(function (el) {
-      el.addEventListener("pointermove", function (e) {
-        var r = el.getBoundingClientRect();
-        el.style.setProperty("--mx", (e.clientX - r.left) + "px");
-        el.style.setProperty("--my", (e.clientY - r.top) + "px");
-      });
+    var lit = sys.querySelector(".sys-lit"), px = 0, py = 0, queued = false;
+    sys.addEventListener("pointermove", function (e) {
+      var r = sys.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top;
+      if (queued) return; queued = true;   // at most one update per frame
+      requestAnimationFrame(function () { queued = false; lit.style.setProperty("--mx", px + "px"); lit.style.setProperty("--my", py + "px"); });
     });
     sys.addEventListener("pointerenter", function () { sys.classList.add("lit"); });
     sys.addEventListener("pointerleave", function () { sys.classList.remove("lit"); });
