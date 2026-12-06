@@ -1087,6 +1087,15 @@ a.me:hover b { color: var(--pen); }
 .al-seg button { border: 0; background: none; padding: 7px 12px; border-right: 1px solid var(--rule); cursor: pointer; font: inherit; color: var(--ink); }
 .al-seg button:last-child { border-right: 0; }
 .al-seg button[aria-pressed="true"] { background: var(--ink); color: var(--al-on-ink); }
+.al-n { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-left: 2px; }
+.al-seg button[aria-pressed="true"] .al-n { color: inherit; }
+.al-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+.al-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px 4px 12px; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--pen-soft); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease; }
+.al-chip svg { color: var(--muted); }
+.al-chip:hover { border-color: var(--pen); }
+.al-chip:hover svg { color: var(--ink); }
+.al-chip:active { transform: scale(.97); transition-duration: var(--dur-press, 120ms); }
 .al-check { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-2); cursor: pointer; }
 .al .btn, .al-pop .btn { padding: 7px 12px; font-size: 13.5px; font-weight: 500; border-radius: 8px; }
 .al .btn:hover:not(:disabled), .al-pop .btn:hover:not(:disabled) { transform: none; box-shadow: none; }
@@ -2553,14 +2562,15 @@ body.al-locked { overflow: hidden; }
       '<div class="al-toolbar">' +
         '<div class="al-search"><input id="alQ" type="search" placeholder="Search by change number, title, author or commit" aria-label="Search the audit log" value="' + esc(AL.q) + '"></div>' +
         '<div class="al-seg" role="group" aria-label="Countersign result" id="alSeg">' + [["all", "All"], ["pass", "Passed"], ["stop", "Stopped"], ["sign", "Signed off"]].map(function (s) {
-          return '<button type="button" data-f="' + s[0] + '" aria-pressed="' + (AL.f === s[0]) + '">' + s[1] + '</button>'; }).join("") + '</div>' +
+          return '<button type="button" data-f="' + s[0] + '" aria-pressed="' + (AL.f === s[0]) + '">' + s[1] + ' <span class="al-n" data-n="' + s[0] + '"></span></button>'; }).join("") + '</div>' +
         '<select class="al-ctl" id="alAuthor" aria-label="Author"><option value="">All authors</option>' + authors.map(function (a) {
           return '<option' + (a === AL.author ? " selected" : "") + '>' + esc(a) + '</option>'; }).join("") + '</select>' +
         '<select class="al-ctl" id="alRange" aria-label="Date range">' + [["all", "All dates"], ["7", "Last 7 days"], ["14", "Last 14 days"], ["30", "Last 30 days"]].map(function (o) {
           return '<option value="' + o[0] + '"' + (String(AL.range) === o[0] ? " selected" : "") + '>' + o[1] + '</option>'; }).join("") + '</select>' +
         '<label class="al-check"><input type="checkbox" id="alMoney"' + (AL.moneyOnly ? " checked" : "") + '> Money changed only</label>' +
       '</div>' +
-      '<div class="al-meta"><span id="alCount"></span><div class="al-bulk"><button class="btn" type="button" id="alCsv"></button><button class="btn" type="button" id="alJson"></button></div></div>' +
+      '<div class="al-chips" id="alChips" role="group" aria-label="Filters in use" hidden></div>' +
+      '<div class="al-meta"><span id="alCount" role="status"></span><div class="al-bulk"><button class="btn" type="button" id="alCsv"></button><button class="btn" type="button" id="alJson"></button></div></div>' +
       '<div class="al-tablebox"><table class="al-table"><thead><tr><th class="al-cb"><input type="checkbox" id="alAll" aria-label="Select all shown"></th>' +
         AL_COLS.map(function (c) { return '<th data-k="' + c[0] + '"' + (c[2] ? ' class="num"' : "") + '><button type="button">' + c[1] + ' <span class="al-arrow" aria-hidden="true"></span></button></th>'; }).join("") +
       '</tr></thead><tbody id="alRows"></tbody></table></div>' +
@@ -2604,9 +2614,14 @@ body.al-locked { overflow: hidden; }
     var list = alFiltered(); AL.shown = list;
     var rows = document.getElementById("alRows"); if (!rows) return;
     rows.innerHTML = list.length ? list.map(function (r, i) { return alRow(r, i, true); }).join("")
-      : '<tr><td colspan="8" class="al-empty">No changes match these filters. <button class="al-clear" type="button" data-reset>Clear filters</button></td></tr>';
-    document.getElementById("alCount").innerHTML = 'Showing ' + list.length + ' of ' + AL.recs.length + (alFiltersOn() ? ' · <button class="al-clear" type="button" data-reset>Clear filters</button>' : "");
-    view.querySelectorAll("[data-reset]").forEach(function (b) { b.onclick = alReset; });
+      : '<tr><td colspan="8" class="al-empty"><b>No changes match these filters.</b><br>Remove a filter above, or <button class="al-clear" type="button" data-reset>clear them all</button>.</td></tr>';
+    document.getElementById("alCount").textContent = 'Showing ' + list.length + ' of ' + AL.recs.length;
+    alPaintChips();
+    view.querySelectorAll("[data-reset]").forEach(function (b) { b.onclick = function () { alReset(); var q = document.getElementById("alQ"); if (q) q.focus(); }; });
+    // How many each result button would show with the other filters kept.
+    var keep = AL.f;
+    view.querySelectorAll("#alSeg .al-n").forEach(function (el) { AL.f = el.getAttribute("data-n"); el.textContent = alFiltered().length; });
+    AL.f = keep;
     var nSel = AL.recs.filter(function (r) { return AL.sel[r.id]; }).length;
     document.getElementById("alCsv").textContent = nSel ? "Download " + nSel + " selected (CSV)" : "Download all shown (CSV)";
     document.getElementById("alJson").textContent = nSel ? "Download " + nSel + " selected (JSON)" : "Download all shown (JSON)";
@@ -2616,6 +2631,35 @@ body.al-locked { overflow: hidden; }
       var on = th.getAttribute("data-k") === AL.key;
       th.setAttribute("aria-sort", on ? (AL.dir > 0 ? "ascending" : "descending") : "none");
       th.querySelector(".al-arrow").textContent = on ? (AL.dir > 0 ? "▲" : "▼") : "▲▼";
+    });
+  }
+  // The filters in use, each one a chip that removes itself, then Clear all.
+  var AL_RES = { pass: "Passed", stop: "Stopped", sign: "Signed off" }, AL_RANGE = { "7": "Last 7 days", "14": "Last 14 days", "30": "Last 30 days" };
+  function alPaintChips() {
+    var box = document.getElementById("alChips"); if (!box) return;
+    var chips = [];
+    if (AL.q) chips.push(["q", 'Search: \u201c' + AL.q + '\u201d']);
+    if (AL.f !== "all") chips.push(["f", AL_RES[AL.f]]);
+    if (AL.author) chips.push(["author", "Author: " + AL.author]);
+    if (AL.range !== "all") chips.push(["range", AL_RANGE[AL.range]]);
+    if (AL.moneyOnly) chips.push(["money", "Money changed only"]);
+    box.hidden = !chips.length;
+    box.innerHTML = chips.map(function (c) {
+      return '<button class="al-chip" type="button" data-drop="' + c[0] + '" aria-label="Remove filter: ' + esc(c[1]) + '">' + esc(c[1]) + '<svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>';
+    }).join("") + (chips.length > 1 ? '<button class="al-clear" type="button" data-reset>Clear all</button>' : "");
+    box.querySelectorAll("[data-drop]").forEach(function (b, i) {
+      b.onclick = function () {
+        var k = b.getAttribute("data-drop");
+        if (k === "q") { AL.q = ""; document.getElementById("alQ").value = ""; }
+        if (k === "f") { AL.f = "all"; view.querySelectorAll("#alSeg button").forEach(function (x) { x.setAttribute("aria-pressed", String(x.getAttribute("data-f") === "all")); }); }
+        if (k === "author") { AL.author = ""; document.getElementById("alAuthor").value = ""; }
+        if (k === "range") { AL.range = "all"; document.getElementById("alRange").value = "all"; }
+        if (k === "money") { AL.moneyOnly = false; document.getElementById("alMoney").checked = false; }
+        alPaint();
+        // Keep the keyboard in the same place: the chip that took this one's spot, else the search box.
+        var left = document.querySelectorAll("#alChips [data-drop]");
+        (left[Math.min(i, left.length - 1)] || document.getElementById("alQ")).focus();
+      };
     });
   }
   function alReset() {
