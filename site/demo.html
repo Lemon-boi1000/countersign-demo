@@ -1277,6 +1277,27 @@ body.al-locked { overflow: hidden; }
 .cstat:not(.wait) .cv { animation: none; }
 .pill.run::before, .cdot.run, .live::before { animation: none; }
 
+/* Start page: one first step, the rest as quiet links */
+.hero-go { align-items: center; }
+.go-time { color: var(--muted); font-size: 13px; }
+.go-more { margin: 12px 0 0; color: var(--ink-2); font-size: 14px; }
+.go-more a, .linkish { color: var(--pen); }
+.linkish { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.linkish:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Walkthrough progress: three steps, the current one marked, the next action named */
+.prog { padding: 2px 0 10px; margin-bottom: 4px; border-bottom: 1px solid var(--rule); }
+.prog-h { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.prog ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.prog li { font-size: 12.5px; color: var(--muted); }
+.prog li span { display: block; height: 4px; border-radius: 2px; background: var(--rule-2); margin-bottom: 6px; transition: background-color 200ms ease; }
+.prog li.done span { background: var(--pen); }
+.prog li.now span { background: var(--pen); opacity: .45; }
+.prog li.now { color: var(--ink); font-weight: 600; }
+.prog li.done { color: var(--ink-2); }
+.prog-next { margin: 10px 0 0; font-size: 13px; color: var(--ink-2); }
+.prog-next b { color: var(--ink); }
+
 /* Plain surfaces: no frosted glass anywhere */
 .scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(14, 16, 20, .4); }
 .appbar { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--paper); }
@@ -1719,9 +1740,9 @@ body.al-locked { overflow: hidden; }
           '<div class="note">' + n(bad.money.wrong.length) + ' of ' + n(bad.money.replayed) + ' refunds wrong<br>' + crore(bad.money.over_refund_paise) + ' too much in one week of sample data</div></div>' +
         '<p class="explain">One change, and every unit test passed. A developer made <code>amount</code> mean rupees instead of paise and updated the mobile app. Two other apps still send paise. The tests agree with the bug, because the same developer wrote them. Last week\'s traffic doesn\'t.</p>' +
         '<p class="hero-go"><button class="btn primary" type="button" data-play="#/change?play=fix">Watch Countersign catch it' + ICON.arrow + '</button>' +
-          (second ? '<button class="btn" type="button" data-play="#/' + second.change.route + '?play=approve">Watch a change get signed' + ICON.arrow + '</button>' : "") +
-          '<a class="btn" href="https://youtu.be/G3fcU_5YhG4" target="_blank" rel="noopener">Watch the 3-minute video' + ICON.arrow + '</a>' +
-          '<a class="btn" href="#/how">How it works</a></p>' +
+          '<span class="go-time">About a minute. Three steps: check, fix, merge.</span></p>' +
+        '<p class="go-more">Or ' + (second ? '<button class="linkish" type="button" data-play="#/' + second.change.route + '?play=approve">watch a change get signed</button>, ' : "") +
+          '<a href="https://youtu.be/G3fcU_5YhG4" target="_blank" rel="noopener">watch the 3-minute video</a>, or read <a href="#/how">how it works</a>.</p>' +
       '</section>' +
       '<h2 class="doc-h2">How Countersign checks a change</h2>' +
       '<ol class="doc-steps">' +
@@ -1958,6 +1979,7 @@ body.al-locked { overflow: hidden; }
         '</div>' +
       '</div><aside class="tray">' +
         '<section class="sheet"><div class="sheet-h"><h3>Presenter controls</h3></div><div class="sheet-b">' +
+          '<div class="prog" id="prog"></div>' +
           '<button class="btn primary" id="bRun" type="button">Run Countersign <kbd>R</kbd></button>' +
           '<button class="btn" id="bFix" type="button"' + (D.fix ? "" : " hidden") + '>Rohan pushes a fix <kbd>F</kbd></button>' +
           '<button class="btn" id="bApprove" type="button">Ananya approves <kbd>A</kbd></button>' +
@@ -1977,6 +1999,28 @@ body.al-locked { overflow: hidden; }
     document.getElementById("bMerge").onclick = function () { merge(); };
     renderDiff("bad"); if (D.fix) renderDiff("fix");
     paint();
+  }
+  // Where the walkthrough is: 1 check, 2 fix or sign, 3 merge. One step at a time, and the next action named.
+  function paintProgress() {
+    var el = document.getElementById("prog"); if (!el) return;
+    var p = S.phase, refix = S.version === "fix" && (p === "idle" || p === "running");
+    var at = refix ? 2 : p === "idle" || p === "running" ? 1 : p === "stopped" ? 2 : p === "merged" ? 4 : 3;
+    var names = ["Check", D.fix ? "Fix" : "Sign", "Merge"];
+    var next = refix && p === "running" ? "Countersign is checking the fix…"
+      : p === "idle" ? "Next: press <b>Run Countersign</b>."
+      : p === "running" ? "Countersign is checking…"
+      : p === "stopped" ? (D.fix ? "Next: press <b>" + DEV.first + " pushes a fix</b>." : "Next: press <b>" + LEAD.first + " approves</b>.")
+      : p === "merged" ? 'Done. The record is in the <a href="#/audit">audit log</a>.'
+      : "Next: press <b>Merge into main</b>.";
+    el.innerHTML = '<p class="prog-h">' + (at > 3 ? "All 3 steps done" : "Step " + at + " of 3") + '</p>' +
+      '<ol>' + names.map(function (nm, i) {
+        var k = i + 1 < at ? "done" : i + 1 === at ? "now" : "";
+        return '<li class="' + k + '"' + (k === "now" ? ' aria-current="step"' : "") + '><span aria-hidden="true"></span>' + nm + '</li>';
+      }).join("") + '</ol>' +
+      '<p class="prog-next" aria-live="polite">' + next + '</p>';
+    // Only the next action is the filled button.
+    var lead = p === "idle" ? "bRun" : p === "stopped" ? (D.fix ? "bFix" : "bApprove") : "";
+    ["bRun", "bFix", "bApprove"].forEach(function (id) { var x = document.getElementById(id); if (x) x.classList.toggle("primary", id === lead); });
   }
   function post(id, avatar, head, body) {
     return '<article class="post" id="' + id + '">' + avatar + '<div style="min-width:0"><div class="post-h">' + head + '</div><div class="sheet">' + body + '</div></div></article>';
@@ -2020,6 +2064,7 @@ body.al-locked { overflow: hidden; }
       return '<div class="step ' + (s === "pending" ? "" : s) + '"><div class="ico">' + icon + '</div><div class="txt"><b>' + STEP_INFO[k][0] + '</b><span>' + esc(sub) + '</span></div></div>';
     }).join("");
 
+    paintProgress();
     var b = document.getElementById("verdict");
     b.className = "sheet verdict";
     if (S.phase === "idle") { b.classList.add("wait"); b.innerHTML = result("wait", "Ready to check", DEV.first + '\'s change touches <span class="ref">' + esc(D.api) + '</span>, so Countersign has to check it before it can go live. Press <b>Run Countersign</b>.'); }
