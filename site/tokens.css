@@ -25,6 +25,12 @@
   --dur-press: 120ms; --press-scale: .96; --dur-hover: 200ms; --dur-reveal: 600ms;
 }
 
+/* Phones: no grey flash on tap (every control has its own pressed state), no font inflation in
+   landscape, no 300 ms double-tap wait on controls, and holding a button doesn't select its label. */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+a, button, summary, select, label, [role="button"], [role="tab"] { touch-action: manipulation; }
+button, [role="button"], [role="tab"] { -webkit-user-select: none; user-select: none; }
+
 /* Skip link: hidden until a keyboard user tabs to it, then it appears top-left. */
 .skip { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 14px; border-radius: 8px; background: var(--cs-ink); color: #fff;
   font: 600 14px/1 var(--font-ui); text-decoration: none; transition: top 150ms ease-out; }
