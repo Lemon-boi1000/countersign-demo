@@ -1,18 +1,12 @@
-/* Countersign: the home page, the contact page and the 404 page.
+/* Countersign: the home page, the contact page and the 404 page. Brand values live in tokens.css.
    One light page with one dark navy band. Brand: blue #226192 (the pen), red #B3261E (stopped),
    green #17734A (matched), orange #F27236 (the spark in the logo). */
 :root {
-  --bg: #ffffff; --bg-2: #f5f7fa; --card: #ffffff; --ink: #0c1a2b; --ink-2: #3d4b5c; --muted: #5b687d;
-  --rule: #e5e9ef; --rule-2: #d2d9e2;
+  --bg: #ffffff; --bg-2: #f5f7fa; --card: #ffffff; --ink: var(--cs-ink); --ink-2: var(--cs-ink-2); --muted: var(--cs-muted);
+  --rule: var(--cs-rule); --rule-2: var(--cs-rule-2);
   --navy: #0a1b2e; --navy-2: #10263f; --navy-ink: #e9eef5; --navy-muted: #9fb2c8; --navy-rule: rgba(233, 238, 245, .12);
-  --spark: #f27236; --pen: #226192; --pen-2: #1b527d; --pen-ink: #ffffff; --pen-text: #226192; --pen-soft: #e8f0f7;
-  --stop: #b3261e; --stop-soft: #fbeceb; --clear: #17734a; --tile: #12151c; --tile-ink: #ffffff;
-  /* the Countersign wash: the pen's blue and the spark's orange, used in a few places only */
-  --wash-blue: #9cc3e4; --wash-orange: #f9b48f; --wash-mist: #c9dcec;
-  --sig: linear-gradient(90deg, #226192 0%, #7db4e0 45%, #f9b48f 75%, #f27236 100%);
-  --font-ui: "IBM Plex Sans", system-ui, sans-serif; --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --font-sign: "Mrs Saint Delafield", "Snell Roundhand", cursive;
-  --ease: cubic-bezier(.16, 1, .3, 1);
+  --spark: var(--cs-spark); --pen: var(--cs-pen); --pen-2: var(--cs-pen-2); --pen-ink: #ffffff; --pen-text: var(--cs-pen); --pen-soft: var(--cs-pen-soft);
+  --stop: var(--cs-stop); --stop-soft: #fbeceb; --clear: var(--cs-clear); --tile: #12151c; --tile-ink: #ffffff;
   --shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 12px 32px -8px rgba(0, 0, 0, .14);
   --shadow-up: 0 2px 4px rgba(0, 0, 0, .05), 0 24px 48px -12px rgba(0, 0, 0, .22);
   color-scheme: light;
