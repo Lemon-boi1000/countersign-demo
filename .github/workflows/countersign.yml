@@ -62,10 +62,11 @@ jobs:
       - run: pip install -r base/requirements.txt
       - name: Install oasdiff (free, open-source API diff tool)
         run: |
-          curl -fsSL -o /tmp/oasdiff.tar.gz \
-            https://github.com/oasdiff/oasdiff/releases/download/v1.34.1/oasdiff_1.34.1_linux_amd64.tar.gz
-          tar -xzf /tmp/oasdiff.tar.gz -C /tmp oasdiff
-          sudo mv /tmp/oasdiff /usr/local/bin/oasdiff
+          # Optional: it never decides whether a change is stopped, so a failed download doesn't block one.
+          curl -fsSL --retry 3 --retry-all-errors --max-time 120 -o /tmp/oasdiff.tar.gz \
+            https://github.com/oasdiff/oasdiff/releases/download/v1.34.1/oasdiff_1.34.1_linux_amd64.tar.gz \
+            && tar -xzf /tmp/oasdiff.tar.gz -C /tmp oasdiff && sudo mv /tmp/oasdiff /usr/local/bin/oasdiff \
+            || echo "::warning::oasdiff not installed; the format check is skipped"
 
       - name: "Check 1: who will break?"
         working-directory: base
@@ -103,23 +104,29 @@ jobs:
         working-directory: base
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AUDIT_URL: ${{ steps.audit.outputs.artifact-url }}
+          AUDIT_ID: ${{ steps.audit.outputs.artifact-id }}
         run: >
           python -m countersign.github publish --comment ../out/comment.md --verdict ../out/verdict.txt
-          --audit-link "[download](${{ steps.audit.outputs.artifact-url }}) · artifact id ${{ steps.audit.outputs.artifact-id }}"
+          --audit-link "[download]($AUDIT_URL) · artifact id $AUDIT_ID"
 
       - name: Check that the PR's code didn't touch Countersign's files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           if [ -n "$(git -C base status --porcelain)" ] || \
-             [ "$(git -C base rev-parse HEAD)" != "${{ github.event.pull_request.base.sha }}" ]; then
+             [ "$(git -C base rev-parse HEAD)" != "$BASE_SHA" ]; then
             echo "::error::The base checkout changed while the PR's code ran. Stopping the change."
             git -C base status --short
             exit 1
           fi
 
       - name: Countersign result
+        env:
+          REPORT: ${{ steps.report.outcome }}
         run: |
           echo "Countersign: $(cat out/verdict.txt)"
-          if [ "${{ steps.report.outcome }}" != "success" ]; then
+          if [ "$REPORT" != "success" ]; then
             echo "::error::Stopped by Countersign. Fix the change or get approval from the payments lead."
             exit 1
           fi

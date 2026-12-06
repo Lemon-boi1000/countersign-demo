@@ -16,6 +16,7 @@ import operator
 import sys
 from pathlib import Path
 
+from countersign import rule_files
 from countersign.diagnose import diagnose, headline
 from countersign.sandbox import UntrustedOutput, fingerprint_files, replay, trusted_files
 from countersign.common import (
@@ -41,7 +42,7 @@ def fail_closed(out: Path, config: dict, replayed: int, problem: str) -> int:
     write_json(out, {
         "check": "is-the-money-right", "noun": config["money"]["noun"], "data_label": config.get("data_label"),
         "replayed": replayed, "wrong": 0, "rejected": 0, "crashed": 0, "over_refund_paise": 0,
-        "not_sent_paise": 0, "by_caller": {}, "rules": [], "examples": [], "diagnosis": None,
+        "under_refund_paise": 0, "charged_paise": 0, "not_sent_paise": 0, "by_caller": {}, "rules": [], "examples": [], "diagnosis": None,
         "error": problem, "passed": False,
     })
     print(paint("Check 2 · Is the money right?", "bold"))
@@ -53,27 +54,32 @@ def fail_closed(out: Path, config: dict, replayed: int, problem: str) -> int:
 def rule_holds(check: str, values: dict) -> bool:
     left, compare, right = check.split()
     value = lambda token: values[token] if token in values else float(token)
-    return COMPARE[compare](value(left), value(right))
+    a, b = value(left), value(right)
+    if (a is None or b is None) and compare not in ("==", "!="):
+        return False  # nothing to compare with (the old code refused it), so a person should look
+    return COMPARE[compare](a, b)
 
 
-PACKS = Path(__file__).resolve().parent / "packs"
+RULE_NAMES = set(rule_values({"reference": 0, "asked": 0}, 0, 0))  # what a rule may refer to
 
 
-def load_pack_rules(base: Path, config: dict) -> list[dict]:
-    """Active rules from the compliance packs named in countersign.yaml (e.g. packs: [india]).
+def load_pack_rules(base: Path, config: dict, head: Path | None = None) -> list[dict]:
+    """Active rules from the packs named in countersign.yaml (see countersign/rule_files.py).
 
-    Packs ship with Countersign itself (countersign/packs/), so a repo that uses the GitHub Action
-    gets them without copying files. Which packs are on is read from countersign.yaml on the base
-    branch, so a PR can't switch them off. Rules marked reference or pending are recorded in the
-    pack but not checked yet.
+    Starter packs ship with Countersign. Which packs and folders are on is read from countersign.yaml
+    on the base branch, so a PR can't switch them off.
     """
-    rules = []
-    for name in config.get("packs") or []:
-        pack = load_yaml(PACKS / f"{name}.yaml")
-        for rule in pack["rules"]:
-            if rule.get("status", "active") == "active" and rule.get("check"):
-                rules.append({**rule, "pack": pack["pack"]})
-    return rules
+    return rule_files.load_pack_rules(base, config, RULE_NAMES, head)
+
+
+def public_rule(rule: dict, broken: int, no_column: int) -> dict:
+    """A rule as the results show it. A private rule's check stays out: results can be public."""
+    shown = {"id": rule["id"], "check": rule["check"], "message": rule["message"], "broken": broken,
+             "pack": rule.get("pack"), "not_checked_no_column": no_column}
+    if rule.get("private"):
+        del shown["check"]
+        shown["private"] = True
+    return shown
 
 
 def rule_applies(rule: dict, row: dict) -> bool | None:
@@ -86,6 +92,16 @@ def rule_applies(rule: dict, row: dict) -> bool | None:
     return row[cond["field"]] == cond["is"]
 
 
+def app_money(app: dict) -> str:
+    """One app's line in the summary: "₹19.4 lakh too much, ₹2.4 lakh too little", or what else happened."""
+    parts = [f"{inr_short(app[k])} {what}" for k, what in
+             (("over_refund_paise", "too much"), ("under_refund_paise", "too little"),
+              ("charged_paise", "charged to customers")) if app.get(k, 0) > 0]
+    if app["not_sent_paise"] > 0:
+        parts.append(f"{inr_short(app['not_sent_paise'])} turned away")
+    return ", ".join(parts) or "no change in amount"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--base", required=True, type=Path, help="folder with the old code (base branch)")
@@ -96,11 +112,22 @@ def main() -> int:
     config = load_config(args.base)
     money = config["money"]
     noun, nouns = money["noun"], money["noun"] + "s"
+    # Loaded here, before any code under test runs. This first load also refuses folders inside the PR.
+    try:
+        load_pack_rules(args.base, config, args.head)
+        patterns = rule_files.load_patterns(args.base, config, args.head)
+    except rule_files.RuleFilesError as e:
+        rows = read_refunds(args.base / config["replay_data"], money)
+        return fail_closed(args.out, config, len(rows), str(e))
     # Rules, replay data and the gateway log come from the base branch, so a PR can't weaken
     # the checks on itself. Only the code under test (the API and in-repo callers) comes from the PR.
-    rules = load_yaml(args.base / config["rules"])["rules"] + load_pack_rules(args.base, config)
+    # Pack rules go first: each payment is reported under the first rule it breaks, and a broad
+    # rule like "refund unchanged" would otherwise hide a specific one like "no negative refunds".
+    rules = load_pack_rules(args.base, config) + load_yaml(args.base / config["rules"])["rules"]
     refunds = read_refunds(args.base / config["replay_data"], money)
     log = {e["caller"]: e for e in read_gateway_log(args.base / config["gateway_log"])}
+    if len({r["id"] for r in rules}) != len(rules):
+        return fail_closed(args.out, config, len(refunds), "two rules have the same id")
 
     # Run the old and the new code, each in its own process (see countersign/sandbox.py). This
     # process never loads the code it is judging, so that code can't rewrite the rules or the
@@ -145,7 +172,7 @@ def main() -> int:
                 break
 
     # Why did the money change? Match the shape of each change against the money-bug library.
-    diagnosis = diagnose(wrong)
+    diagnosis = diagnose(wrong, patterns)
 
     examples = [{
         "order": mask_order(w["row"]["id"]),
@@ -156,19 +183,34 @@ def main() -> int:
         "rule": w["rule"],
     } for w in wrong[:EXAMPLES_TO_SHOW]]
 
-    # How much money the wrong refunds move, in total and per app: extra money sent, and
-    # money that went out before but would now be turned away.
-    over_refund = not_sent = 0
+    # How much money the wrong refunds move, in total and per app. Three separate totals, never
+    # netted against each other (₹10 too much on one refund doesn't cancel ₹10 too little on another):
+    #   too much     sent more than the old code; a refund the old code turned away counts in full
+    #   too little   sent less than the old code (but something still went out)
+    #   turned away  went out before, now refused
+    # plus a fourth for a negative refund, which takes money from the customer instead of giving it:
+    #   charged      what customers would be charged; the refund they should have had counts as too little
+    over_refund = under_refund = not_sent = charged = 0
     by_caller = {}
     for w in wrong:
-        extra = w["after"] - w["before"] if w["after"] is not None and w["before"] is not None else 0
-        held = w["before"] if w["after"] is None else 0
+        before, after = w["before"], w["after"]
+        old_out = before or 0
+        new_out = max(after, 0) if after is not None else 0
+        extra = max(new_out - old_out, 0) if after is not None else 0
+        short = max(old_out - new_out, 0) if after is not None else 0
+        took = max(-after, 0) if after is not None else 0
+        held = before if after is None and before is not None else 0
         over_refund += extra
+        under_refund += short
+        charged += took
         not_sent += held
         app = by_caller.setdefault(log[w["row"]["caller"]]["name"],
-                                   {"wrong": 0, "over_refund_paise": 0, "not_sent_paise": 0})
+                                   {"wrong": 0, "over_refund_paise": 0, "under_refund_paise": 0,
+                                    "charged_paise": 0, "not_sent_paise": 0})
         app["wrong"] += 1
         app["over_refund_paise"] += extra
+        app["under_refund_paise"] += short
+        app["charged_paise"] += took
         app["not_sent_paise"] += held
 
     result = {
@@ -181,11 +223,11 @@ def main() -> int:
         "rejected": rejected,
         "crashed": crashed,
         "over_refund_paise": over_refund,
+        "under_refund_paise": under_refund,
+        "charged_paise": charged,
         "not_sent_paise": not_sent,
         "by_caller": by_caller,
-        "rules": [{"id": r["id"], "check": r["check"], "message": r["message"], "broken": broken_count[r["id"]],
-                   "pack": r.get("pack"), "not_checked_no_column": no_column[r["id"]]}
-                  for r in rules],
+        "rules": [public_rule(r, broken_count[r["id"]], no_column[r["id"]]) for r in rules],
         "examples": examples,
         "diagnosis": diagnosis,
         "passed": not wrong,
@@ -204,13 +246,21 @@ def main() -> int:
                 line = f"paid {inr(e['paid_paise']):>12}  →  turned away"
             elif e["after_paise"] > e["paid_paise"]:
                 line = f"paid {inr(e['paid_paise']):>12}  →  {noun} sent {inr(e['after_paise'])}"
+            elif e["before_paise"] is None:  # the old code turned it away; the new code sends money
+                line = f"old code turned it away  →  this change sends {inr(e['after_paise'])}"
             else:  # within what was paid, but not what the old code sent
                 line = f"old code sent {inr(e['before_paise']):>12}  →  this change sends {inr(e['after_paise'])}"
             print(paint(f"    {e['order']}  {e['caller']:<22} {line}", "red"))
         if over_refund > 0:
             print(paint(f"  ✗ Together they would send {inr_short(over_refund)} too much", "red", "bold"))
+        if under_refund > 0:
+            print(paint(f"  ✗ Together they would send {inr_short(under_refund)} too little", "red", "bold"))
+        if charged > 0:
+            print(paint(f"  ✗ Together they would charge customers {inr_short(charged)} instead of refunding them",
+                        "red", "bold"))
+        if over_refund > 0 or under_refund > 0 or charged > 0:
             for name, app in by_caller.items():
-                print(paint(f"    {name:<22} {app['wrong']:>5,} {nouns}   {inr_short(app['over_refund_paise'])} too much", "red"))
+                print(paint(f"    {name:<22} {app['wrong']:>5,} {nouns}   {app_money(app)}", "red"))
         if not_sent > 0:
             print(paint(f"  ✗ Together, {inr_short(not_sent)} that went out last week would be turned away", "red", "bold"))
         if headline(diagnosis):

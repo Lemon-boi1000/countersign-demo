@@ -1,0 +1,522 @@
+{
+ "_note": "SAMPLE DATA. Made up for the Countersign demo: earlier audit records on refund-api. Not real runs of the checks. countersign_values: pass = passed, stop = stopped, sign = stopped then signed off. Amounts are in paise. reference_date is the 'today' these times were written for; the website moves them so they stay recent.",
+ "reference_date": "2026-11-30",
+ "replayed": 4180,
+ "apps_total": 8,
+ "records": [
+  {
+   "number": 479,
+   "title": "Retry a bank timeout once",
+   "author": "Rohan Mehta",
+   "checked_at": "2026-11-28T13:53:00+05:30",
+   "countersign": "pass",
+   "what_happened": "Merged",
+   "money_paise": 0,
+   "money_effect": "",
+   "refunds_affected": 0,
+   "apps_affected": 0,
+   "reason": null,
+   "signed_by": null,
+   "commit": "196f0ff",
+   "branch": "retry-a-bank",
+   "apps": [],
+   "examples": []
+  },
+  {
+   "number": 478,
+   "title": "Log the bank's reference on every refund",
+   "author": "Imran Sheikh",
+   "checked_at": "2026-11-27T12:46:00+05:30",
+   "countersign": "pass",
+   "what_happened": "Merged",
+   "money_paise": 0,
+   "money_effect": "",
+   "refunds_affected": 0,
+   "apps_affected": 0,
+   "reason": null,
+   "signed_by": null,
+   "commit": "1a6f118",
+   "branch": "log-the-banks",
+   "apps": [],
+   "examples": []
+  },
+  {
+   "number": 477,
+   "title": "Round partial refunds to whole rupees",
+   "author": "Kavya Rao",
+   "checked_at": "2026-11-26T11:39:00+05:30",
+   "countersign": "stop",
+   "what_happened": "Not merged",
+   "money_paise": 14850,
+   "money_effect": "less refunded",
+   "refunds_affected": 297,
+   "apps_affected": 2,
+   "reason": null,
+   "signed_by": null,
+   "commit": "1b6f131",
+   "branch": "round-partial-refunds",
+   "apps": [
+    "Mobile app",
+    "Merchant dashboard"
+   ],
+   "examples": [
+    {
+     "order": "ord_…8412",
+     "app": "Mobile app",
+     "customer_paid_paise": 124950,
+     "old_code_sent_paise": 124950,
+     "this_change_sends_paise": 124900
+    },
+    {
+     "order": "ord_…3307",
+     "app": "Merchant dashboard",
+     "customer_paid_paise": 59975,
+     "old_code_sent_paise": 59975,
+     "this_change_sends_paise": 59900
+    },
+    {
+     "order": "ord_…9051",
+     "app": "Mobile app",
+     "customer_paid_paise": 29950,
+     "old_code_sent_paise": 29950,
+     "this_change_sends_paise": 29900
+    }
+   ]
+  },
+  {
+   "number": 476,
+   "title": "Look up orders by index, not by scan",
+   "author": "Rohan Mehta",
+   "checked_at": "2026-11-25T10:32:00+05:30",
+   "countersign": "pass",
+   "what_happened": "Merged",
+   "money_paise": 0,
+   "money_effect": "",
+   "refunds_affected": 0,
+   "apps_affected": 0,
+   "reason": null,
+   "signed_by": null,
+   "commit": "1c6f14a",
+   "branch": "look-up-orders",
+   "apps": [],
+   "examples": []
+  },
+  {
+   "number": 475,
+   "title": "Upgrade the JSON library",
+   "author": "Kavya Rao",
+   "checked_at": "2026-11-25T16:25:00+05:30",
+   "countersign": "pass",
+   "what_happened": "Merged",
+   "money_paise": 0,
+   "money_effect": "",
+   "refunds_affected": 0,
+   "apps_affected": 0,
+   "reason": null,
+   "signed_by": null,
+   "commit": "1d6f163",
+   "branch": "upgrade-the-json",
+   "apps": [],
+   "examples": []
+  },
+  {
+   "number": 474,
+   "title": "No refunds on orders older than 180 days",
+   "author": "Kavya Rao",
+   "checked_at": "2026-11-24T15:18:00+05:30",
+   "countersign": "sign",
+   "what_happened": "Signed off, then merged",
+   "money_paise": 21000000,
+   "money_effect": "turned away",
+   "refunds_affected": 31,
+   "apps_affected": 1,
+   "reason": "Intended. This is the refund policy that started on 1 November. Support has been told.",
+   "signed_by": "Ananya Iyer",
+   "commit": "1e6f17d",
+   "branch": "no-refunds-on",
+   "apps": [
+    "Support tool"
+   ],
+   "examples": [
+    {
+     "order": "ord_…1186",
+     "app": "Support tool",
+     "customer_paid_paise": 249900,
+     "old_code_sent_paise": 249900,
+     "this_change_sends_paise": null
+    },
+    {
+     "order": "ord_…5520",
+     "app": "Support tool",
+     "customer_paid_paise": 89900,
+     "old_code_sent_paise": 89900,
+     "this_change_sends_paise": null
+    },
+    {
+     "order": "ord_…0741",
+     "app": "Support tool",
+     "customer_paid_paise": 1499900,
+     "old_code_sent_paise": 1499900,
+     "this_change_sends_paise": null
+    }
+   ]
+  },
+  {
+   "number": 473,
+   "title": "Reject a repeated refund request with the same key",
+   "author": "Imran Sheikh",
+   "checked_at": "2026-11-23T14:11:00+05:30",
+   "countersign": "pass",
+   "what_happened": "Merged",
+   "money_paise": 0,
+   "money_effect": "",
+   "refunds_affected": 0,
+   "apps_affected": 0,
+   "reason": null,
+   "signed_by": null,
+   "commit": "1f6f196",
+   "branch": "reject-a-repeated",
+   "apps": [],
+   "examples": []
+  },
+  {
+   "number": 472,
+   "title": "Rename order_id to order_ref",
+   "author": "Rohan Mehta",
+   "checked_at": "2026-11-22T13:04:00+05:30",
+   "countersign": "stop",
+   "what_happened": "Fixed, then merged",
+   "money_paise": 1700000000,
+   "money_effect": "turned away",
+   "refunds_affected": 4180,
+   "apps_affected": 3,
+   "reason": null,
+   "signed_by": null,
+   "commit": "206f1af",
+   "branch": "rename-orderid-to",
+   "apps": [
+    "Mobile app",
+    "Merchant dashboard",
+    "Partner shopping app"
+   ],
+   "examples": [
+    {
+     "order": "ord_…2210",
+     "app": "Mobile app",
+     "customer_paid_paise": 90000,
+     "old_code_sent_paise": 90000,
+     "this_change_sends_paise": null
+    },
+    {
+     "order": "ord_…6634",
+     "app": "Merchant dashboard",
+     "customer_paid_paise": 45000,
+     "old_code_sent_paise": 45000,
+     "this_change_sends_paise": null
+    },
+    {
+     "order": "ord_…7781",
+     "app": "Partner shopping app",
+     "customer_paid_paise": 129900,
+     "old_code_sent_paise": 129900,
+     "this_change_sends_paise": null
+    }
+   ]
+  },
+  {
+   "number": 471,
+   "title": "Add a reason code to each refund",
+   "author": "Rohan Mehta",
+   "checked_at": "2026-11-21T12:57:00+05:30",
+   "countersign": "pass",
+   "what_happened": "Merged",
+   "money_paise": 0,
+   "money_effect": "",
+   "refunds_affected": 0,
+   "apps_affected": 0,
+   "reason": null,
+   "signed_by": null,
+   "commit": "216f1c8",
+   "branch": "add-a-reason",
+   "apps": [],
+   "examples": []
+  },
+  {
+   "number": 470,
+   "title": "Clearer error messages for rejected refunds",
+   "author": "Kavya Rao",
+   "checked_at": "2026-11-20T11:50:00+05:30",
+   "countersign": "pass",
+   "what_happened": "Merged",
+   "money_paise": 0,
+   "money_effect": "",
+   "refunds_affected": 0,
+   "apps_affected": 0,
+   "reason": null,
+   "signed_by": null,
+   "commit": "226f1e1",
+   "branch": "clearer-error-messages",
+   "apps": [],
+   "examples": []
+  },
+  {
+   "number": 468,
+   "title": "Record how long the bank takes to answer",
+   "author": "Imran Sheikh",
+   "checked_at": "2026-11-18T16:36:00+05:30",
+   "countersign": "pass",
+   "what_happened": "Merged",
+   "money_paise": 0,
+   "money_effect": "",
+   "refunds_affected": 0,
+   "apps_affected": 0,
+   "reason": null,
+   "signed_by": null,
+   "commit": "146cc97",
+   "branch": "record-how-long",
+   "apps": [],
+   "examples": []
+  },
+  {
+   "number": 466,
+   "title": "Cap refunds at ₹5,00,000 per order per day",
+   "author": "Imran Sheikh",
+   "checked_at": "2026-11-17T14:22:00+05:30",
+   "countersign": "sign",
+   "what_happened": "Signed off, then merged",
+   "money_paise": 114000000,
+   "money_effect": "turned away",
+   "refunds_affected": 3,
+   "apps_affected": 1,
+   "reason": "Finance asked for a daily cap. Larger refunds now go to manual review.",
+   "signed_by": "Ananya Iyer",
+   "commit": "1a6cd2e",
+   "branch": "cap-refunds-at",
+   "apps": [
+    "Merchant dashboard"
+   ],
+   "examples": [
+    {
+     "order": "ord_…4402",
+     "app": "Merchant dashboard",
+     "customer_paid_paise": 62000000,
+     "old_code_sent_paise": 62000000,
+     "this_change_sends_paise": null
+    },
+    {
+     "order": "ord_…9913",
+     "app": "Finance batch job",
+     "customer_paid_paise": 31000000,
+     "old_code_sent_paise": 31000000,
+     "this_change_sends_paise": null
+    },
+    {
+     "order": "ord_…1028",
+     "app": "Merchant dashboard",
+     "customer_paid_paise": 21000000,
+     "old_code_sent_paise": 21000000,
+     "this_change_sends_paise": null
+    }
+   ]
+  },
+  {
+   "number": 465,
+   "title": "Remove the unused note field",
+   "author": "Rohan Mehta",
+   "checked_at": "2026-11-16T13:15:00+05:30",
+   "countersign": "pass",
+   "what_happened": "Merged",
+   "money_paise": 0,
+   "money_effect": "",
+   "refunds_affected": 0,
+   "apps_affected": 0,
+   "reason": null,
+   "signed_by": null,
+   "commit": "196cd15",
+   "branch": "remove-the-unused",
+   "apps": [],
+   "examples": []
+  },
+  {
+   "number": 463,
+   "title": "Move bank timeouts into configuration",
+   "author": "Kavya Rao",
+   "checked_at": "2026-11-14T11:01:00+05:30",
+   "countersign": "pass",
+   "what_happened": "Merged",
+   "money_paise": 0,
+   "money_effect": "",
+   "refunds_affected": 0,
+   "apps_affected": 0,
+   "reason": null,
+   "signed_by": null,
+   "commit": "1f6cdac",
+   "branch": "move-bank-timeouts",
+   "apps": [],
+   "examples": []
+  },
+  {
+   "number": 461,
+   "title": "Add the queued status for refunds",
+   "author": "Rohan Mehta",
+   "checked_at": "2026-11-12T16:47:00+05:30",
+   "countersign": "pass",
+   "what_happened": "Merged",
+   "money_paise": 0,
+   "money_effect": "",
+   "refunds_affected": 0,
+   "apps_affected": 0,
+   "reason": null,
+   "signed_by": null,
+   "commit": "1d6cd7a",
+   "branch": "add-the-queued",
+   "apps": [],
+   "examples": []
+  },
+  {
+   "number": 459,
+   "title": "Refund the convenience fee on full refunds",
+   "author": "Kavya Rao",
+   "checked_at": "2026-11-11T14:33:00+05:30",
+   "countersign": "sign",
+   "what_happened": "Signed off, then merged",
+   "money_paise": 19000000,
+   "money_effect": "more refunded",
+   "refunds_affected": 1260,
+   "apps_affected": 8,
+   "reason": "Intended. Customers get the convenience fee back on full refunds from today.",
+   "signed_by": "Ananya Iyer",
+   "commit": "9574505",
+   "branch": "refund-the-convenience",
+   "apps": [
+    "Mobile app",
+    "Website checkout",
+    "Partner shopping app",
+    "Merchant dashboard",
+    "Support tool",
+    "Partner API",
+    "Ops console",
+    "Finance batch job"
+   ],
+   "examples": [
+    {
+     "order": "ord_…3345",
+     "app": "Mobile app",
+     "customer_paid_paise": 104900,
+     "old_code_sent_paise": 100000,
+     "this_change_sends_paise": 104900
+    },
+    {
+     "order": "ord_…8870",
+     "app": "Website checkout",
+     "customer_paid_paise": 54900,
+     "old_code_sent_paise": 50000,
+     "this_change_sends_paise": 54900
+    },
+    {
+     "order": "ord_…2296",
+     "app": "Partner shopping app",
+     "customer_paid_paise": 204900,
+     "old_code_sent_paise": 200000,
+     "this_change_sends_paise": 204900
+    }
+   ]
+  },
+  {
+   "number": 457,
+   "title": "Limit refund requests per merchant per minute",
+   "author": "Imran Sheikh",
+   "checked_at": "2026-11-09T12:19:00+05:30",
+   "countersign": "pass",
+   "what_happened": "Merged",
+   "money_paise": 0,
+   "money_effect": "",
+   "refunds_affected": 0,
+   "apps_affected": 0,
+   "reason": null,
+   "signed_by": null,
+   "commit": "8b74409",
+   "branch": "limit-refund-requests",
+   "apps": [],
+   "examples": []
+  },
+  {
+   "number": 455,
+   "title": "Tidy the refund tests",
+   "author": "Kavya Rao",
+   "checked_at": "2026-11-07T10:05:00+05:30",
+   "countersign": "pass",
+   "what_happened": "Merged",
+   "money_paise": 0,
+   "money_effect": "",
+   "refunds_affected": 0,
+   "apps_affected": 0,
+   "reason": null,
+   "signed_by": null,
+   "commit": "89743d7",
+   "branch": "tidy-the-refund",
+   "apps": [],
+   "examples": []
+  },
+  {
+   "number": 453,
+   "title": "Read the refund amount from the new orders table",
+   "author": "Imran Sheikh",
+   "checked_at": "2026-11-04T15:51:00+05:30",
+   "countersign": "stop",
+   "what_happened": "Fixed, then merged",
+   "money_paise": 36000000,
+   "money_effect": "too much",
+   "refunds_affected": 96,
+   "apps_affected": 1,
+   "reason": null,
+   "signed_by": null,
+   "commit": "8f7446e",
+   "branch": "read-the-refund",
+   "apps": [
+    "Finance batch job"
+   ],
+   "examples": [
+    {
+     "order": "ord_…6619",
+     "app": "Finance batch job",
+     "customer_paid_paise": 420000,
+     "old_code_sent_paise": 420000,
+     "this_change_sends_paise": 795000
+    },
+    {
+     "order": "ord_…0083",
+     "app": "Finance batch job",
+     "customer_paid_paise": 180000,
+     "old_code_sent_paise": 180000,
+     "this_change_sends_paise": 555000
+    },
+    {
+     "order": "ord_…5574",
+     "app": "Finance batch job",
+     "customer_paid_paise": 96000,
+     "old_code_sent_paise": 96000,
+     "this_change_sends_paise": 471000
+    }
+   ]
+  },
+  {
+   "number": 452,
+   "title": "Return the refund id in the response",
+   "author": "Rohan Mehta",
+   "checked_at": "2026-11-02T14:44:00+05:30",
+   "countersign": "pass",
+   "what_happened": "Merged",
+   "money_paise": 0,
+   "money_effect": "",
+   "refunds_affected": 0,
+   "apps_affected": 0,
+   "reason": null,
+   "signed_by": null,
+   "commit": "9074487",
+   "branch": "return-the-refund",
+   "apps": [],
+   "examples": []
+  }
+ ]
+}

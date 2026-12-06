@@ -1,4 +1,4 @@
-"""A one-page HTML dashboard built from Countersign's results (matches the report's mock-up).
+"""A one-page HTML dashboard built from Countersign's results.
 
 Reads the same files the PR comment is built from (callers.json, money.json, audit.json)
 and writes a single self-contained HTML page. No internet needed to open it.
@@ -228,6 +228,10 @@ def build(callers: dict, money: dict, audit: dict, number: str, title: str) -> s
               f"Rule broken: {esc(first['rule'])}."
               + (f" In total, {inr_short(money['over_refund_paise'])} too much would go out."
                  if money.get("over_refund_paise", 0) > 0 else "")
+              + (f" In total, {inr_short(money['under_refund_paise'])} too little would go out."
+                 if money.get("under_refund_paise", 0) > 0 else "")
+              + (f" Customers would be charged {inr_short(money['charged_paise'])} instead of refunded."
+                 if money.get("charged_paise", 0) > 0 else "")
               + (f" In total, {inr_short(money['not_sent_paise'])} would be turned away."
                  if money.get("not_sent_paise", 0) > 0 else ""),
               f'<div class="example">Paid {inr(first["paid_paise"])} → {sent}</div>')
@@ -247,7 +251,7 @@ def build(callers: dict, money: dict, audit: dict, number: str, title: str) -> s
     if money["examples"]:
         rows = "".join(
             f"<tr><td><code>{esc(e['order'])}</code></td><td>{esc(e['caller'])}</td>"
-            f"<td class='num'>{inr(e['paid_paise'])}</td><td class='num'>{inr(e['before_paise'])}</td>"
+            f"<td class='num'>{inr(e['paid_paise'])}</td><td class='num'>{inr(e['before_paise']) if e['before_paise'] is not None else 'turned away'}</td>"
             f"<td class='num bad'>{inr(e['after_paise']) if e['after_paise'] is not None else 'turned away'}</td></tr>"
             for e in money["examples"])
         examples = (

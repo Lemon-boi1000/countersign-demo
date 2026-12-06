@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from countersign.audit import evidence
+from countersign.rule_files import RuleFilesError
 from countersign.common import inr, inr_short, load_config, paint, short_count, write_json
 
 MARKER = "<!-- countersign -->"
@@ -83,6 +84,8 @@ def comment(verdict: str, callers: dict, money: dict, approval: dict | None,
             example = f"paid {inr(first['paid_paise'])}, now turned away (the old code sent {inr(first['before_paise'])})"
         elif first["after_paise"] > first["paid_paise"]:
             example = f"paid {inr(first['paid_paise'])}, {noun} sent {inr(first['after_paise'])}"
+        elif first["before_paise"] is None:
+            example = f"the old code turned it away, this change sends {inr(first['after_paise'])}"
         else:
             example = f"the old code sent {inr(first['before_paise'])}, this change sends {inr(first['after_paise'])}"
         lines += [f"**Rule broken:** {first['rule']}", f"**Example:** {example}"]
@@ -90,6 +93,11 @@ def comment(verdict: str, callers: dict, money: dict, approval: dict | None,
             lines.append(f"**In total:** {inr_short(money['not_sent_paise'])} that went out last week would be turned away")
         if money.get("over_refund_paise", 0) > 0:
             lines.append(f"**In total:** {inr_short(money['over_refund_paise'])} too much would go out")
+        if money.get("under_refund_paise", 0) > 0:
+            lines.append(f"**In total:** {inr_short(money['under_refund_paise'])} too little would go out")
+        if money.get("charged_paise", 0) > 0:
+            lines.append(f"**In total:** customers would be **charged {inr_short(money['charged_paise'])}** "
+                         f"instead of refunded")
         causes = (money.get("diagnosis") or {}).get("causes") or []
         if causes:
             top = causes[0]
@@ -112,13 +120,17 @@ def comment(verdict: str, callers: dict, money: dict, approval: dict | None,
                   "| Order | Caller | Paid | Old code sent | This change sends |", "|---|---|---:|---:|---:|"]
         for e in money["examples"]:
             after = inr(e["after_paise"]) if e["after_paise"] is not None else "turned away"
-            lines.append(f"| `{e['order']}` | {e['caller']} | {inr(e['paid_paise'])} | {inr(e['before_paise'])} | **{after}** |")
+            before = inr(e["before_paise"]) if e["before_paise"] is not None else "turned away"
+            lines.append(f"| `{e['order']}` | {e['caller']} | {inr(e['paid_paise'])} | {before} | **{after}** |")
         lines.append("")
     if money.get("by_caller"):
         lines += [f"**Money affected, by app** (one week{' of ' + label if label else ''})", "",
-                  f"| App | Wrong {nouns} | Too much sent | Turned away |", "|---|---:|---:|---:|"]
+                  f"| App | Wrong {nouns} | Too much sent | Too little sent | Charged to customers | Turned away |",
+                  "|---|---:|---:|---:|---:|---:|"]
         for name, app in money["by_caller"].items():
             lines.append(f"| {name} | {app['wrong']:,} | {inr_short(app['over_refund_paise'])} "
+                         f"| {inr_short(app.get('under_refund_paise', 0))} "
+                         f"| {inr_short(app.get('charged_paise', 0))} "
                          f"| {inr_short(app.get('not_sent_paise', 0))} |")
         lines.append("")
     lines += [f"**Who calls {api}** ({callers['total']} callers, from gateway logs)", "",
@@ -138,9 +150,11 @@ def comment(verdict: str, callers: dict, money: dict, approval: dict | None,
     fc = callers["format_check"]
     if fc.get("tool"):
         found = fc.get("breaking")
-        lines.append(f"Format check ({fc['tool']}): "
-                     + ("no breaking changes found" if found == 0 else f"{found} breaking change(s)"))
-        lines.append("")
+        result = ("couldn't run" if found is None else "no breaking changes found" if found == 0
+                  else f"{found} breaking change(s)")
+        lines += [f"Format check ({fc['tool']}): {result}", ""]
+    elif fc.get("note"):
+        lines += ["Format check: skipped, because oasdiff wasn't installed", ""]
     skipped = [r for r in money.get("rules", []) if r.get("not_checked_no_column")]
     if skipped:
         lines += ["**Rules not checked on every payment** (the replay data lacks a column they need)", ""]
@@ -173,6 +187,13 @@ def main() -> int:
     if args.approval and args.approval.exists():
         approval = json.loads(args.approval.read_text()) or None
 
+    # If the rules can't be loaded now, what this decision used can't be shown: stop it.
+    try:
+        used = evidence(Path("."), config)
+    except RuleFilesError as e:
+        used = {}
+        money = {**money, "passed": False, "error": money.get("error") or str(e)}
+
     verdict = decide(callers, money, approval)
     now = datetime.now(timezone.utc).replace(microsecond=0)
     audit_id = f"cs-{args.pr}-{args.commit[:7]}-{now:%Y%m%dT%H%M%SZ}"
@@ -192,6 +213,8 @@ def main() -> int:
             "is_the_money_right": {"passed": money["passed"], "replayed": money["replayed"],
                                    "wrong": money["wrong"],
                                    "over_refund_paise": money.get("over_refund_paise", 0),
+                                   "under_refund_paise": money.get("under_refund_paise", 0),
+                                   "charged_paise": money.get("charged_paise", 0),
                                    "not_sent_paise": money.get("not_sent_paise", 0),
                                    "over_refund_by_caller": money.get("by_caller", {}),
                                    "rules": money["rules"],
@@ -210,7 +233,7 @@ def main() -> int:
         },
         "verdict": verdict,
         # Fingerprints of the rules, packs, library and data this decision used (see countersign.audit).
-        "evidence": evidence(Path("."), config),
+        "evidence": used,
     }
     if money.get("data_label"):
         audit["note"] = f"Countersign demo on one sample API with made-up {money['data_label']}."
