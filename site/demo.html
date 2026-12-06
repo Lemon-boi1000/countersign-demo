@@ -452,7 +452,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .shake { animation: shake .42s; }
 @keyframes shake { 15%, 55% { transform: translateX(-7px); } 35%, 75% { transform: translateX(7px); } }
 
-.verdict.merged { background: var(--sheet); border-color: var(--pen); box-shadow: inset 4px 0 0 var(--pen); }
+.verdict.merged { background: var(--sheet); border-color: var(--pen); }
 .graph { flex: none; width: 236px; max-width: 100%; height: auto; overflow: visible; }
 .graph .main { stroke: var(--rule-2); stroke-width: 4; stroke-linecap: round; fill: none; }
 .graph .main.after { stroke: var(--pen); }
@@ -823,10 +823,10 @@ body[data-page="change"] .step .txt span { display: none; }
 body[data-page="change"] .step .txt b { font-size: 14px; }
 /* the one strong boxed element: the verdict */
 body[data-page="change"] #view .verdict { border-radius: var(--r); margin: 18px 0; }
-body[data-page="change"] #view .verdict.stop { background: var(--stop-soft); border: 1px solid var(--stop-rule); border-left: 4px solid var(--stop); }
-body[data-page="change"] #view .verdict.clear { background: var(--clear-soft); border: 1px solid var(--clear-rule); border-left: 4px solid var(--clear); }
-body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .verdict.merged { background: var(--pen-soft); border: 1px solid var(--rule); border-left: 4px solid var(--pen); }
-body[data-page="change"] #view .verdict:not(.stop):not(.clear):not(.signed):not(.merged) { border: 1px solid var(--rule); border-left: 4px solid var(--rule-2); }
+body[data-page="change"] #view .verdict.stop { background: var(--stop-soft); border: 1px solid var(--stop-rule); }
+body[data-page="change"] #view .verdict.clear { background: var(--clear-soft); border: 1px solid var(--clear-rule); }
+body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .verdict.merged { background: var(--pen-soft); border: 1px solid var(--rule); }
+body[data-page="change"] #view .verdict:not(.stop):not(.clear):not(.signed):not(.merged) { border: 1px solid var(--rule); }
 /* the timeline: posts on a thin line, no box around them; only the code diffs are boxed */
 body[data-page="change"] .post .sheet { padding: 0; }
 body[data-page="change"] .say { padding: 4px 0 10px; }
@@ -866,9 +866,9 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
 .vtext { min-width: 0; }
 .verdict, body[data-page="change"] #view .verdict { display: flex; flex-direction: row; align-items: flex-start; gap: 14px; padding: 18px 20px;
   background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--rule-2); border-radius: var(--r); }
-body[data-page="change"] #view .verdict.stop { background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--stop); }
-body[data-page="change"] #view .verdict.clear { background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--clear); }
-body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .verdict.merged { background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--pen); }
+body[data-page="change"] #view .verdict.stop { background: var(--sheet); border: 1px solid var(--rule); }
+body[data-page="change"] #view .verdict.clear { background: var(--sheet); border: 1px solid var(--rule); }
+body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .verdict.merged { background: var(--sheet); border: 1px solid var(--rule); }
 .verdict h2 { font-size: 17px; line-height: 1.3; margin: 3px 0 0; }
 .verdict p { margin-top: 3px; font-size: 14.5px; }
 .verdict .spinner { width: 28px; height: 28px; }
@@ -1396,6 +1396,15 @@ body.al-locked { overflow: hidden; }
   .al-grab, .al-pop-h { touch-action: none; cursor: grab; }
 }
 @media (max-width: 560px) and (prefers-reduced-motion: reduce) { .al-pop { transition: none; } }
+
+/* Result boxes: a full border and a soft tint in the result's colour. The round mark on the left
+   already says stopped, clear or signed, so no coloured bar down one side. */
+.verdict, body[data-page="change"] #view .verdict, body[data-page="change"] #view .verdict.stop, body[data-page="change"] #view .verdict.clear,
+body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .verdict.merged { border: 1px solid var(--rule); box-shadow: none; }
+body[data-page="change"] #view .verdict.stop, .verdict.stop { background: var(--stop-soft); border-color: var(--stop-rule); }
+body[data-page="change"] #view .verdict.clear, .verdict.clear { background: var(--clear-soft); border-color: var(--clear-rule); }
+body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .verdict.merged, .verdict.signed, .verdict.merged { background: var(--pen-soft); border-color: var(--rule-2); }
+.ws-av { font-size: 11px; }
 
 /* Small, quick feedback on press */
 .al-seg button, .al-clear { transition: background-color 150ms ease, color 150ms ease, transform 120ms ease-out; }
