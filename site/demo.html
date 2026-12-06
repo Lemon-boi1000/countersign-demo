@@ -1079,7 +1079,13 @@ a.me:hover b { color: var(--pen); }
 .al-summary .l { font-size: 12.5px; color: var(--muted); }
 .al-summary .stopn { color: var(--stop); } .al-summary .signn { color: var(--pen); }
 .al-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-.al-search { flex: 1 1 260px; min-width: 0; }
+.al-search { flex: 1 1 260px; min-width: 0; position: relative; }
+.al-search input { padding-right: 36px !important; }
+.al-key { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.al-key, .al-keys kbd { font: 500 11px/1 var(--font-mono); color: var(--muted); border: 1px solid var(--rule-2); border-bottom-width: 2px; border-radius: 4px; padding: 3px 5px; background: var(--sheet); }
+.al-search input:focus + .al-key { display: none; }
+.al-keys { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+@media (hover: none) { .al-key, .al-keys { display: none; } }
 .al-search input, .al-ctl { font: inherit; color: var(--ink); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--sheet); }
 .al-search input { width: 100%; padding: 8px 12px; }
 .al-ctl { padding: 7px 10px; }
@@ -1290,9 +1296,7 @@ body.al-locked { overflow: hidden; }
 .hero-go { align-items: center; }
 .go-time { color: var(--muted); font-size: 13px; }
 .go-more { margin: 12px 0 0; color: var(--ink-2); font-size: 14px; }
-.go-more a, .linkish { color: var(--pen); }
-.linkish { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
-.linkish:hover { text-decoration: underline; text-underline-offset: 3px; }
+.go-more a { color: var(--pen); }
 
 /* Walkthrough progress: three steps, the current one marked, the next action named */
 .prog { padding: 2px 0 10px; margin-bottom: 4px; border-bottom: 1px solid var(--rule); }
@@ -2560,7 +2564,7 @@ body.al-locked { overflow: hidden; }
           [count("sign"), "signed off by " + LEAD.first, "signn"], [rupees(caught), "money in stopped or signed changes", ""]].map(function (x) {
           return '<div><span class="n ' + x[2] + '">' + x[0] + '</span><span class="l">' + x[1] + '</span></div>'; }).join("") + '</div>' +
       '<div class="al-toolbar">' +
-        '<div class="al-search"><input id="alQ" type="search" placeholder="Search by change number, title, author or commit" aria-label="Search the audit log" value="' + esc(AL.q) + '"></div>' +
+        '<div class="al-search"><input id="alQ" type="search" placeholder="Search by change number, title, author or commit" aria-label="Search the audit log" aria-keyshortcuts="/" value="' + esc(AL.q) + '"><kbd class="al-key" aria-hidden="true">/</kbd></div>' +
         '<div class="al-seg" role="group" aria-label="Countersign result" id="alSeg">' + [["all", "All"], ["pass", "Passed"], ["stop", "Stopped"], ["sign", "Signed off"]].map(function (s) {
           return '<button type="button" data-f="' + s[0] + '" aria-pressed="' + (AL.f === s[0]) + '">' + s[1] + ' <span class="al-n" data-n="' + s[0] + '"></span></button>'; }).join("") + '</div>' +
         '<select class="al-ctl" id="alAuthor" aria-label="Author"><option value="">All authors</option>' + authors.map(function (a) {
@@ -2577,6 +2581,7 @@ body.al-locked { overflow: hidden; }
       '<p class="al-note">' + (live ? "The " + samples + " older records are samples made up for the demo. " + (live === 1 ? "The newest one comes" : "The newest " + live + " come") + " from running the checks in this demo."
         : "These " + samples + ' records are samples made up for the demo. <a href="#/change">Run change #' + CHANGES[0].change.number + '</a> to add a real one at the top.') +
         ' On GitHub, each record is also saved as a file on the workflow run and linked from the pull request.</p>' +
+      '<p class="al-keys">Keys: <kbd>/</kbd> search, <kbd>J</kbd> <kbd>K</kbd> move between rows, <kbd>Enter</kbd> open a record, <kbd>←</kbd> <kbd>→</kbd> previous and next record, <kbd>Esc</kbd> close.</p>' +
       '</div>';
     var $ = function (id) { return document.getElementById(id); };
     $("alQ").oninput = function (e) { AL.q = e.target.value; alPaint(); };
@@ -2833,7 +2838,7 @@ body.al-locked { overflow: hidden; }
   // A short table of records, the same rows as the audit log, opening the same pop-up.
   function recordTable(list) {
     return '<div class="al-tablebox"><table class="al-table"><thead><tr>' + AL_COLS.map(function (c) { return '<th' + (c[2] ? ' class="num"' : "") + '><span class="al-thl">' + c[1] + '</span></th>'; }).join("") +
-      '</tr></thead><tbody>' + (list.length ? list.map(function (r, i) { return alRow(r, i, false); }).join("") : '<tr><td colspan="7" class="al-empty">No changes checked yet.</td></tr>') + '</tbody></table></div>';
+      '</tr></thead><tbody>' + (list.length ? list.map(function (r, i) { return alRow(r, i, false); }).join("") : '<tr><td colspan="7" class="al-empty"><b>No changes checked yet.</b><br><a href="#/change">Run change #' + CHANGES[0].change.number + '</a> to add the first record.</td></tr>') + '</tbody></table></div>';
   }
   function wireRecordLinks(list) {
     view.querySelectorAll(".al-table tbody").forEach(function (tb) {
@@ -3110,6 +3115,16 @@ body.al-locked { overflow: hidden; }
       return;
     }
     if (document.body.classList.contains("drawer-open")) return;   // the story keys wait while the panel is open
+    if (document.body.getAttribute("data-page") === "audit") {
+      if (e.key === "/") { e.preventDefault(); document.getElementById("alQ").focus(); return; }
+      if (k === "j" || k === "k") {
+        var trs = Array.prototype.slice.call(document.querySelectorAll("#alRows tr[data-i]")); if (!trs.length) return;
+        var at = trs.indexOf(document.activeElement);
+        var to = at < 0 ? 0 : Math.max(0, Math.min(trs.length - 1, at + (k === "j" ? 1 : -1)));
+        e.preventDefault(); trs[to].focus(); trs[to].scrollIntoView({ block: "nearest" }); return;
+      }
+      return;   // the walkthrough keys (R, F, A, M) belong to the change page
+    }
     if (k === "r") runChecks();
     else if (k === "f") pushFix();
     else if (k === "a") approve();
