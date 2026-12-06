@@ -346,3 +346,24 @@ html.page-in .contact-page > :nth-child(n+3) { animation-delay: .16s; }
 .site-foot::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--sig); }
 @media (max-width: 1040px) { .wash.end, .wash.page { inset: 20% -20% -20% -10%; } }
 @media (max-width: 720px) { .contact-page { padding-top: 36px; } }
+
+/* security review: questions a security team asks, each answer linked to the code */
+.sec-sec { background: var(--bg-2); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.sec-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 64px; align-items: start; }
+.sec-grid > div:first-child { position: sticky; top: 120px; }
+.sec-qa dl { margin: 0; }
+.sec-qa dl > div { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+.sec-qa dl > div:last-child { border-bottom: 0; }
+.sec-qa dt { font-weight: 600; line-height: 1.45; }
+.sec-qa dd { margin: 0; color: var(--ink-2); }
+.sec-qa .proof { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; font: 13px/1.4 var(--font-mono); color: var(--pen-text); text-decoration: none; white-space: nowrap;
+  border-bottom: 1px solid transparent; transition: border-color .2s; }
+.sec-qa .proof::before { content: "→"; font-family: var(--font-ui); }
+.sec-qa .proof:hover { border-bottom-color: currentColor; }
+.sec-qa .gap dt { color: var(--ink); box-shadow: inset 3px 0 0 var(--spark); padding-left: 12px; margin-left: -12px; }
+.sec-qa .gap { background: linear-gradient(90deg, rgba(249, 180, 143, .14), transparent 70%); margin: 0 -28px; padding: 18px 28px 22px; border-radius: 0 0 10px 10px; }
+@media (max-width: 1040px) { .sec-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; } .sec-grid > div:first-child { position: static; } }
+@media (max-width: 720px) {
+  .sec-qa dl > div { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .sec-qa .gap { margin: 0 -16px; padding: 18px 16px 20px; }
+}
