@@ -2,27 +2,33 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Countersign</title>
-<meta name="description" content="Countersign demo: a second signature before any code change that moves money goes live.">
+<meta name="theme-color" content="#f6f7f9">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Countersign demo: a sample refund API, checked</title>
+<meta name="description" content="Try Countersign on a sample refund API: watch it stop a change that refunds 100 times too much, then see the fix, the signature and the audit log.">
+<link rel="canonical" href="https://bhanujangid067.github.io/countersign-demo/demo.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Countersign demo: a sample refund API, checked">
+<meta property="og:description" content="Watch Countersign stop a risky change, then see the fix, the signature and the audit log. Sample data.">
+<meta property="og:url" content="https://bhanujangid067.github.io/countersign-demo/demo.html">
+<meta property="og:image" content="https://bhanujangid067.github.io/countersign-demo/media/countersign-demo-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22254.9%20183.4%20747.1%20747.1%22%20width%3D%22747%22%20height%3D%22747%22%20role%3D%22img%22%20aria-label%3D%22Countersign%22%3E%3Ctitle%3ECountersign%3C/title%3E%3Crect%20x%3D%22254.9%22%20y%3D%22183.4%22%20width%3D%22747.1%22%20height%3D%22747.1%22%20rx%3D%22164.4%22%20fill%3D%22%23141414%22/%3E%3Cpath%20d%3D%22M622.00%20274.25c-0.50%200.75%20-0.50%200.50%20-0.50%2025.00%200.00%2020.00%20-0.25%2022.00%20-1.25%2025.25%200.00%200.75%20-0.25%201.75%20-0.25%202.00%200.00%200.25%20-0.25%201.00%20-0.25%201.25%20-0.25%200.25%20-0.75%201.25%20-1.00%202.25%20-0.50%201.75%20-2.00%205.00%20-2.25%205.50%20-0.25%200.25%20-0.25%200.75%20-0.50%201.00%20-0.25%200.25%20-0.50%200.75%20-0.75%201.25%20-0.25%200.25%20-1.00%201.50%20-1.50%202.25%20-2.25%203.50%20-3.00%204.50%20-5.00%206.50%20-1.75%202.00%20-7.25%206.75%20-7.75%206.75%200.00%20-0.00%20-0.50%200.25%20-0.75%200.50%20-0.50%200.50%20-2.00%201.50%20-6.00%203.50%20-4.00%202.00%20-7.25%203.25%20-12.25%204.25%20-1.75%200.25%20-5.50%200.25%20-22.50%200.50%20-21.00%200.25%20-23.00%200.25%20-28.25%201.25%20-1.00%200.25%20-2.50%200.50%20-3.50%200.75%20-5.00%201.00%20-14.00%203.75%20-18.00%205.75%20-0.75%200.25%20-2.00%201.00%20-3.00%201.25%20-1.25%200.50%20-2.25%201.00%20-2.50%201.25%20-0.25%200.25%20-0.75%200.50%20-1.25%200.50%20-1.25%200.75%20-8.25%205.00%20-10.50%206.50%20-10.00%207.00%20-18.50%2015.75%20-24.50%2025.25%20-1.00%201.25%20-2.00%202.75%20-2.25%203.25%20-1.50%202.25%20-6.50%2012.50%20-7.50%2015.25%20-0.25%200.75%20-0.75%202.00%20-1.00%202.75%20-0.75%202.50%20-2.25%207.25%20-2.75%2010.25%20-0.50%201.75%20-1.00%203.50%20-1.00%204.00%200.00%200.50%20-0.50%202.25%20-0.75%204.00%200.00%201.75%20-0.50%203.50%20-0.50%204.00%20-0.25%201.75%20-0.25%2071.25%200.25%2072.00%200.00%200.25%200.50%202.00%200.75%203.50%200.25%203.25%201.50%208.50%202.00%2010.25%200.25%200.75%200.75%201.75%201.00%202.50%200.00%201.00%200.50%201.75%200.50%201.75%200.00%200.25%200.25%201.00%200.50%201.50%201.00%203.00%201.75%205.00%204.25%2010.00%201.50%202.75%203.00%205.25%203.00%205.50%200.25%200.25%200.75%200.75%201.00%201.25%201.00%202.25%206.75%2010.00%208.75%2012.00%207.25%207.75%2013.50%2013.00%2019.00%2016.50%201.00%200.75%202.25%201.50%202.50%201.75%200.50%200.25%200.75%200.50%200.75%200.50%200.25%20-0.00%201.50%200.75%203.00%201.50%202.50%201.50%207.75%204.00%2010.50%205.25%203.00%201.25%206.25%202.25%2014.25%204.50%201.50%200.50%203.00%201.00%203.50%201.25%200.50%200.25%201.25%200.50%201.25%200.50%200.50%20-0.00%202.00%200.75%204.00%201.75%200.25%200.25%201.00%200.50%201.50%200.75%201.25%200.75%205.75%203.50%207.25%204.75%204.25%203.50%209.25%209.25%2011.75%2013.75%200.25%200.50%200.75%201.50%201.25%202.25%201.50%202.75%202.75%206.25%203.75%2011.00%200.50%202.50%200.50%203.25%200.75%2018.75%200.25%2016.50%200.25%2017.25%201.00%2017.75%200.25%200.25%2012.75%200.25%2027.75%200.25%2027.50%20-0.00%2027.50%20-0.00%2028.50%20-0.50%200.25%20-0.25%200.75%20-0.75%201.00%20-1.25%200.25%20-1.25%200.25%20-117.00%20-0.25%20-119.00%20-0.50%20-2.75%20-2.25%20-6.25%20-4.50%20-8.50%20-2.25%20-2.50%20-4.25%20-3.75%20-7.50%20-5.00%20-4.25%20-1.50%20-11.75%20-5.50%20-13.25%20-7.00%20-0.25%20-0.25%20-0.75%20-0.50%20-0.75%20-0.50%20-0.25%20-0.00%20-0.50%20-0.25%20-1.00%20-0.50%20-0.25%20-0.25%20-0.75%20-0.75%20-1.00%20-0.75%20-2.75%20-1.75%20-10.50%20-9.00%20-13.00%20-12.25%20-1.00%20-1.25%20-2.00%20-2.50%20-2.25%20-3.00%20-0.50%20-0.50%20-1.00%20-1.25%20-1.25%20-1.75%20-0.50%20-0.25%20-1.25%20-1.50%20-1.75%20-2.50%20-2.00%20-3.00%20-2.50%20-4.00%20-4.00%20-7.25%20-2.25%20-4.25%20-2.50%20-5.00%20-3.50%20-8.00%20-1.50%20-5.25%20-2.50%20-9.75%20-3.25%20-15.75%20-1.00%20-9.25%200.75%20-22.25%204.25%20-31.25%201.00%20-2.00%202.50%20-5.25%202.75%20-5.75%200.00%20-0.25%200.75%20-1.25%201.25%20-2.25%203.75%20-7.75%2012.25%20-18.00%2018.75%20-22.50%203.00%20-2.25%207.75%20-5.25%2010.00%20-6.50%203.00%20-1.50%209.25%20-4.25%2010.00%20-4.25%200.00%20-0.00%200.50%20-0.25%201.00%20-0.25%200.75%20-0.50%204.50%20-1.50%206.50%20-2.00%205.00%20-1.00%203.25%20-1.00%2045.25%20-1.25%2028.50%20-0.00%2039.75%20-0.25%2040.50%20-0.50%202.25%20-0.75%203.50%20-1.25%204.00%20-1.50%200.25%20-0.25%200.75%20-0.75%201.50%20-1.00%202.75%20-2.00%205.50%20-5.50%206.00%20-8.75%200.75%20-2.25%200.75%20-114.25%200.25%20-115.25l-0.50%20-0.75%20-44.75%20-0.00%20-44.75%20-0.00%20-0.25%200.50z%22%20fill%3D%22%23eae6de%22/%3E%3Cpath%20d%3D%22M653.00%20470.00c-1.75%200.50%20-1.50%20-1.75%20-1.50%2034.50%200.00%2018.25%200.00%2033.25%200.25%2033.75%201.00%207.25%203.00%2012.00%206.25%2016.50%203.50%204.75%205.25%206.25%2011.75%2010.50%201.50%201.00%205.25%202.75%209.75%204.50%202.25%200.75%208.25%204.00%209.00%204.50%200.25%200.25%200.50%200.50%200.75%200.50%200.00%20-0.00%200.25%200.25%200.50%200.50%200.25%200.25%200.75%200.50%201.00%200.75%200.50%20-0.00%201.00%200.25%201.50%200.75%200.25%200.25%201.25%201.00%202.00%201.50%202.25%201.50%209.00%208.75%2010.75%2011.50%205.25%207.25%208.50%2014.75%2010.00%2022.25%200.25%201.75%200.75%203.25%200.75%203.75%200.25%200.75%200.25%206.00%200.50%2012.00%200.00%2011.25%20-0.25%2015.00%20-1.25%2020.50%20-1.25%207.00%20-1.25%206.50%20-2.50%2011.00%20-2.25%208.50%20-5.75%2016.50%20-11.00%2025.00%20-4.00%206.75%20-7.75%2011.50%20-14.50%2018.25%20-5.50%205.25%20-11.50%209.75%20-16.75%2013.00%20-1.00%200.50%20-2.25%201.25%20-3.00%201.75%20-3.50%202.00%20-16.00%207.00%20-17.75%207.00%20-0.25%20-0.00%20-1.00%200.25%20-1.50%200.25%20-1.50%200.50%20-6.50%201.50%20-9.75%201.75%20-1.75%200.25%20-14.00%200.25%20-38.50%200.25l-35.75%200.25%20-2.00%200.50c-5.00%201.50%20-8.75%204.75%20-10.50%209.75l-0.50%202.00%200.00%2050.25c0.00%2045.00%200.00%2050.25%200.50%2050.50%200.50%200.50%2083.25%200.50%2083.75%20-0.00%200.50%20-0.25%200.50%20-2.25%200.50%20-19.50%200.25%20-17.75%200.25%20-19.50%200.50%20-21.00%200.75%20-2.25%202.25%20-7.00%202.50%20-7.50%200.50%20-0.75%201.50%20-3.50%201.50%20-3.75%200.00%20-0.00%200.25%20-0.25%200.25%20-0.50%200.25%20-0.25%200.75%20-1.00%201.25%20-2.00%202.75%20-5.00%208.50%20-11.25%2014.00%20-14.75%201.25%20-1.00%205.50%20-3.25%206.50%20-3.75%200.25%20-0.00%201.00%20-0.25%201.75%20-0.75%202.50%20-1.25%207.00%20-2.25%2010.25%20-2.75%201.00%20-0.25%2015.25%20-0.25%2031.50%20-0.25%2018.75%20-0.25%2029.75%20-0.25%2030.25%20-0.50%200.50%20-0.25%201.50%20-0.25%202.00%20-0.25%202.25%20-0.00%2012.50%20-2.25%2014.25%20-3.25%200.25%20-0.00%201.00%20-0.50%202.00%20-0.75%206.00%20-2.00%2016.25%20-7.50%2020.00%20-10.75%200.50%20-0.50%201.00%20-0.75%201.00%20-0.75%200.25%20-0.00%203.50%20-3.00%206.75%20-6.00%204.50%20-4.50%208.50%20-9.00%2011.25%20-13.75%200.75%20-1.25%204.50%20-7.75%204.50%20-8.00%200.00%20-0.00%200.50%20-1.00%201.00%20-2.00%200.75%20-1.75%201.00%20-2.50%202.00%20-5.25%200.50%20-1.25%202.25%20-6.50%202.25%20-7.50%200.25%20-0.25%200.50%20-2.50%201.00%20-4.75l0.75%20-4.25%200.25%20-13.75c0.50%20-33.50%200.25%20-70.25%20-0.50%20-74.75%20-0.50%20-2.75%20-1.25%20-6.75%20-1.50%20-7.00%20-0.25%20-0.25%20-0.25%20-0.75%20-0.25%20-1.00%200.00%20-0.50%20-1.75%20-6.25%20-2.25%20-7.00%200.00%20-0.50%20-0.25%20-1.00%20-0.25%20-1.00%200.00%20-0.50%20-4.00%20-8.50%20-5.25%20-10.75%20-0.75%20-1.00%20-1.50%20-2.25%20-1.75%20-2.75%20-2.50%20-4.00%20-11.75%20-14.00%20-16.50%20-17.50%20-2.00%20-1.25%20-6.00%20-4.00%20-6.25%20-4.00%200.00%20-0.00%20-0.75%20-0.25%20-1.50%20-0.75%20-1.00%20-0.75%20-4.25%20-2.25%20-8.25%20-4.25%20-2.50%20-1.00%20-6.75%20-2.50%20-12.00%20-4.00%20-2.25%20-0.75%20-4.50%20-1.50%20-5.00%20-1.75%20-0.25%20-0.00%20-0.75%20-0.25%20-1.00%20-0.25%20-0.25%20-0.00%20-0.50%20-0.25%20-1.00%20-0.25%20-0.25%20-0.25%20-0.75%20-0.50%20-1.00%20-0.50%20-1.75%20-0.75%20-7.50%20-4.25%20-10.25%20-6.75%20-3.25%20-2.75%20-8.25%20-8.25%20-9.50%20-10.50%20-0.25%20-0.25%20-0.75%20-1.00%20-1.00%20-1.50%20-2.75%20-4.25%20-3.50%20-5.75%20-3.75%20-7.00%20-0.25%20-0.25%20-0.50%20-1.75%20-1.00%20-2.75%20-2.25%20-7.00%20-2.50%20-8.75%20-2.50%20-28.50%20-0.25%20-14.00%20-0.25%20-16.00%20-0.50%20-16.75l-0.50%20-0.75%20-29.00%20-0.00c-17.00%20-0.00%20-29.25%200.25%20-29.75%200.25z%22%20fill%3D%22%23eae6de%22/%3E%3Cpath%20d%3D%22M635%20547Q645%20577%20671%20583Q645%20589%20635%20619Q635.5%20592%20628%20583Q635.5%20574%20635%20547Z%22%20fill%3D%22%23f27236%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts.css?v=fb99e34be6">
+<link rel="stylesheet" href="tokens.css?v=3dc5b22d08">
 <style>
 /* Layout: a plain product screen. White surfaces on a pale grey page, thin grey lines, small type.
    A side panel, one main column, a narrow tray for controls. The handwritten
    countersignature are the only loud things. */
 :root {
   --paper: #f6f7f9; --sheet: #ffffff; --sheet-2: #f8f9fb; --tint: #eef0f3;
-  --ink: #12151c; --ink-2: #3a414d; --muted: #6a7282; --rule: #e6e8ec; --rule-2: #d3d7de;
-  --pen: #226192; --pen-hover: #1b527d; --pen-soft: #e3ecf3; --on-pen: #ffffff; --spark: #f27236;
-  --stop: #b3261e; --stop-soft: #fcefed; --stop-rule: #f0c6c1;
-  --caution: #94580a; --caution-soft: #fbf3e2; --caution-rule: #ead3a2;
-  --clear: #17734a; --clear-soft: #ebf6f0; --clear-rule: #bfe0cd;
+  --ink: var(--cs-ink); --ink-2: var(--cs-ink-2); --muted: var(--cs-muted); --rule: var(--cs-rule); --rule-2: var(--cs-rule-2);
+  --pen: var(--cs-pen); --pen-hover: var(--cs-pen-2); --pen-soft: var(--cs-pen-soft); --on-pen: #ffffff; --spark: var(--cs-spark);
+  --stop: var(--cs-stop); --stop-soft: #fcefed; --stop-rule: #f0c6c1;
+  --caution: var(--cs-caution); --caution-soft: #fbf3e2; --caution-rule: #ead3a2;
+  --clear: var(--cs-clear); --clear-soft: #ebf6f0; --clear-rule: #bfe0cd;
   --add: #e8f5ec; --add-ink: #145c37; --del: #fbebe9; --del-ink: #8f1f17;
   --dev: #0e6e68; --lead: #a2470f;
-  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-sign: "Mrs Saint Delafield", "Snell Roundhand", "Brush Script MT", cursive;
   --r: 8px;
   color-scheme: light;
 }
@@ -69,8 +75,8 @@ h1, h2, h3 { text-wrap: balance; }
    On a phone it is a drawer that slides in over the page. */
 :root { --rail-w: 248px; }
 body.rail-min { --rail-w: 68px; }
-.app { display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); min-height: 100vh; transition: grid-template-columns .32s cubic-bezier(.2, .7, .2, 1); }
-.rail { padding: 22px 16px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 22px; border-right: 1px solid var(--rule); overflow: hidden auto; scrollbar-width: none; background: var(--sheet); }
+.app { display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; transition: grid-template-columns .32s cubic-bezier(.2, .7, .2, 1); }
+.rail { padding: 22px 16px; position: sticky; top: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: 22px; border-right: 1px solid var(--rule); overflow: hidden auto; scrollbar-width: none; background: var(--sheet); }
 .rail > * { min-width: 216px; }
 .ni { flex: none; }
 .nl, .logo-word, .org, .team h4, .who > div:last-child, .rail-foot .rail-link, .rail-foot > span { transition: opacity .18s ease; }
@@ -156,7 +162,7 @@ body.drawer-open .drawer-b > *:nth-child(5) { animation-delay: .24s; } body.draw
   72% { stroke: currentColor; stroke-width: 9; stroke-dasharray: 1; stroke-dashoffset: 0; fill-opacity: 0; }
   100% { stroke: currentColor; stroke-width: 0; stroke-dasharray: 1; stroke-dashoffset: 0; fill-opacity: 1; }
 }
-@keyframes spk { from { transform: scale(0) rotate(-60deg); opacity: 0; } }
+@keyframes spk { from { transform: scale(.25) rotate(-60deg); opacity: 0; } }
 
 /* Pages arrive quietly. */
 #view > * { animation: arrive .22s ease both; }
@@ -447,7 +453,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .shake { animation: shake .42s; }
 @keyframes shake { 15%, 55% { transform: translateX(-7px); } 35%, 75% { transform: translateX(7px); } }
 
-.verdict.merged { background: var(--sheet); border-color: var(--pen); box-shadow: inset 4px 0 0 var(--pen); }
+.verdict.merged { background: var(--sheet); border-color: var(--pen); }
 .graph { flex: none; width: 236px; max-width: 100%; height: auto; overflow: visible; }
 .graph .main { stroke: var(--rule-2); stroke-width: 4; stroke-linecap: round; fill: none; }
 .graph .main.after { stroke: var(--pen); }
@@ -653,7 +659,7 @@ th { font-size: 11px; letter-spacing: .08em; }
 /* buttons and chips */
 .btn { border-radius: 8px; transition: background-color .2s, border-color .2s, box-shadow .25s, transform .2s cubic-bezier(.16, 1, .3, 1); }
 .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--lift); }
-.btn:active:not(:disabled) { transform: scale(.98); box-shadow: none; transition-duration: .08s; }
+.btn:active:not(:disabled) { transform: scale(var(--press-scale)); box-shadow: none; transition-duration: var(--dur-press); }
 .btn.primary:hover:not(:disabled) { box-shadow: 0 8px 20px rgba(34, 97, 146, .25); }
 .pill, .chip { border-radius: 999px; }
 .pill { padding: 2px 10px; }
@@ -818,10 +824,10 @@ body[data-page="change"] .step .txt span { display: none; }
 body[data-page="change"] .step .txt b { font-size: 14px; }
 /* the one strong boxed element: the verdict */
 body[data-page="change"] #view .verdict { border-radius: var(--r); margin: 18px 0; }
-body[data-page="change"] #view .verdict.stop { background: var(--stop-soft); border: 1px solid var(--stop-rule); border-left: 4px solid var(--stop); }
-body[data-page="change"] #view .verdict.clear { background: var(--clear-soft); border: 1px solid var(--clear-rule); border-left: 4px solid var(--clear); }
-body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .verdict.merged { background: var(--pen-soft); border: 1px solid var(--rule); border-left: 4px solid var(--pen); }
-body[data-page="change"] #view .verdict:not(.stop):not(.clear):not(.signed):not(.merged) { border: 1px solid var(--rule); border-left: 4px solid var(--rule-2); }
+body[data-page="change"] #view .verdict.stop { background: var(--stop-soft); border: 1px solid var(--stop-rule); }
+body[data-page="change"] #view .verdict.clear { background: var(--clear-soft); border: 1px solid var(--clear-rule); }
+body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .verdict.merged { background: var(--pen-soft); border: 1px solid var(--rule); }
+body[data-page="change"] #view .verdict:not(.stop):not(.clear):not(.signed):not(.merged) { border: 1px solid var(--rule); }
 /* the timeline: posts on a thin line, no box around them; only the code diffs are boxed */
 body[data-page="change"] .post .sheet { padding: 0; }
 body[data-page="change"] .say { padding: 4px 0 10px; }
@@ -861,9 +867,9 @@ body[data-page="change"] .tray .merge-btn { border-radius: var(--r); }
 .vtext { min-width: 0; }
 .verdict, body[data-page="change"] #view .verdict { display: flex; flex-direction: row; align-items: flex-start; gap: 14px; padding: 18px 20px;
   background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--rule-2); border-radius: var(--r); }
-body[data-page="change"] #view .verdict.stop { background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--stop); }
-body[data-page="change"] #view .verdict.clear { background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--clear); }
-body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .verdict.merged { background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--pen); }
+body[data-page="change"] #view .verdict.stop { background: var(--sheet); border: 1px solid var(--rule); }
+body[data-page="change"] #view .verdict.clear { background: var(--sheet); border: 1px solid var(--rule); }
+body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .verdict.merged { background: var(--sheet); border: 1px solid var(--rule); }
 .verdict h2 { font-size: 17px; line-height: 1.3; margin: 3px 0 0; }
 .verdict p { margin-top: 3px; font-size: 14.5px; }
 .verdict .spinner { width: 28px; height: 28px; }
@@ -1081,14 +1087,33 @@ a.me:hover b { color: var(--pen); }
 .al-summary .l { font-size: 12.5px; color: var(--muted); }
 .al-summary .stopn { color: var(--stop); } .al-summary .signn { color: var(--pen); }
 .al-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-.al-search { flex: 1 1 260px; min-width: 0; }
+.al-search { flex: 1 1 260px; min-width: 0; position: relative; }
+.al-search input { padding-inline-end: 36px !important; }
+.al-key { position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.al-key, .al-keys kbd { font: 500 11px/1 var(--font-mono); color: var(--muted); border: 1px solid var(--rule-2); border-bottom-width: 2px; border-radius: 4px; padding: 3px 5px; background: var(--sheet); }
+.al-search input:focus + .al-key { display: none; }
+.al-keys { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+@media (hover: none) { .al-key, .al-keys { display: none; } }
 .al-search input, .al-ctl { font: inherit; color: var(--ink); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--sheet); }
 .al-search input { width: 100%; padding: 8px 12px; }
 .al-ctl { padding: 7px 10px; }
+/* Phones: iOS zooms into any field under 16px and stays zoomed, so touch screens get 16px. */
+@media (pointer: coarse) { .al-search input, .al-ctl { font-size: 16px; } }
 .al-seg { display: inline-flex; border: 1px solid var(--rule-2); border-radius: 8px; overflow: hidden; background: var(--sheet); }
 .al-seg button { border: 0; background: none; padding: 7px 12px; border-right: 1px solid var(--rule); cursor: pointer; font: inherit; color: var(--ink); }
 .al-seg button:last-child { border-right: 0; }
 .al-seg button[aria-pressed="true"] { background: var(--ink); color: var(--al-on-ink); }
+.al-n { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-left: 2px; }
+.al-seg button[aria-pressed="true"] .al-n { color: inherit; }
+.al-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+.al-chip { display: inline-flex; align-items: center; gap: 6px; padding-block: 4px; padding-inline: 12px 8px; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--pen-soft); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease; }
+.al-chip { max-width: 100%; }
+.al-chip .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.al-chip svg { flex: none; color: var(--muted); }
+.al-chip:hover { border-color: var(--pen); }
+.al-chip:hover svg { color: var(--ink); }
+.al-chip:active { transform: scale(var(--press-scale)); transition-duration: var(--dur-press, 120ms); }
 .al-check { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-2); cursor: pointer; }
 .al .btn, .al-pop .btn { padding: 7px 12px; font-size: 13.5px; font-weight: 500; border-radius: 8px; }
 .al .btn:hover:not(:disabled), .al-pop .btn:hover:not(:disabled) { transform: none; box-shadow: none; }
@@ -1279,6 +1304,25 @@ body.al-locked { overflow: hidden; }
 .cstat:not(.wait) .cv { animation: none; }
 .pill.run::before, .cdot.run, .live::before { animation: none; }
 
+/* Start page: one first step, the rest as quiet links */
+.hero-go { align-items: center; }
+.go-time { color: var(--muted); font-size: 13px; }
+.go-more { margin: 12px 0 0; color: var(--ink-2); font-size: 14px; }
+.go-more a { color: var(--pen); }
+
+/* Walkthrough progress: three steps, the current one marked, the next action named */
+.prog { padding: 2px 0 10px; margin-bottom: 4px; border-bottom: 1px solid var(--rule); }
+.prog-h { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.prog ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.prog li { font-size: 12.5px; color: var(--muted); }
+.prog li span { display: block; height: 4px; border-radius: 2px; background: var(--rule-2); margin-bottom: 6px; transition: background-color 200ms ease; }
+.prog li.done span { background: var(--pen); }
+.prog li.now span { background: var(--pen); opacity: .45; }
+.prog li.now { color: var(--ink); font-weight: 600; }
+.prog li.done { color: var(--ink-2); }
+.prog-next { margin: 10px 0 0; font-size: 13px; color: var(--ink-2); }
+.prog-next b { color: var(--ink); }
+
 /* Plain surfaces: no frosted glass anywhere */
 .scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(14, 16, 20, .4); }
 .appbar { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--paper); }
@@ -1338,14 +1382,46 @@ body.al-locked { overflow: hidden; }
   .al-table td.al-when small { display: inline; margin-left: 6px; }
   .al-table td.al-money { grid-area: 2 / 2; text-align: right; }
   .al-table td.al-out { grid-area: 3 / 1; white-space: normal; }
-  .al-table td.al-signer { grid-area: 3 / 2; text-align: right; }
+  .al-table td.al-signer { grid-area: 3 / 2; text-align: right; max-width: 46vw; overflow: hidden; }
+  .al-table td.al-signer > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .al-table td:nth-child(4) { display: none; }
   .al-table td.al-empty { grid-column: 1 / -1; }
   .al-meta .al-bulk { display: none; }
 }
+
+/* ================= Phone: the audit record as a bottom sheet ================= */
+.al-grab { display: none; }
+@media (max-width: 560px) {
+  .al-veil { padding: 0; place-items: end stretch; }
+  .al-pop { width: 100%; height: 92dvh; max-height: none; border: 0; border-radius: 14px 14px 0 0;
+    transform: translateY(100%); transition: transform 420ms cubic-bezier(.32, .72, 0, 1); }
+  .al-veil.open .al-pop { transform: none; }
+  .al-pop.dragging { transition: none; user-select: none; -webkit-user-select: none; }
+  .al-grab { display: block; position: relative; flex: none; width: 40px; height: 5px; border-radius: 3px; background: var(--rule-2); margin: 8px auto 2px; }
+  .al-grab::before { content: ""; position: absolute; inset: -14px -40px; }   /* a 44px-tall target */
+  .al-grab, .al-pop-h { touch-action: none; cursor: grab; }
+  .al-pop-b { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+@media (max-width: 560px) and (prefers-reduced-motion: reduce) { .al-pop { transition: none; } }
+
+/* Result boxes: a full border and a soft tint in the result's colour. The round mark on the left
+   already says stopped, clear or signed, so no coloured bar down one side. */
+.verdict, body[data-page="change"] #view .verdict, body[data-page="change"] #view .verdict.stop, body[data-page="change"] #view .verdict.clear,
+body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .verdict.merged { border: 1px solid var(--rule); box-shadow: none; }
+body[data-page="change"] #view .verdict.stop, .verdict.stop { background: var(--stop-soft); border-color: var(--stop-rule); }
+body[data-page="change"] #view .verdict.clear, .verdict.clear { background: var(--clear-soft); border-color: var(--clear-rule); }
+body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .verdict.merged, .verdict.signed, .verdict.merged { background: var(--pen-soft); border-color: var(--rule-2); }
+.ws-av { font-size: 11px; }
+
+.al-pop-b, .drawer { overscroll-behavior: contain; }
+
+/* Small, quick feedback on press */
+.al-seg button, .al-clear { transition: background-color 150ms ease, color 150ms ease, transform 120ms ease-out; }
+.al-seg button:active, .al-clear:active { transform: scale(var(--press-scale)); }
 </style>
 </head>
 <body>
+<a class="skip" href="#view">Skip to content</a>
 <div class="app">
   <header class="topbar">
     <button class="icon-btn" id="menuBtn" type="button" aria-label="Open the menu" aria-expanded="false" aria-controls="rail">
@@ -1390,7 +1466,7 @@ body.al-locked { overflow: hidden; }
       <a class="waiting" id="appbarWaiting" href="#/change" hidden></a>
       <a class="me" href="#/people/ananya" aria-label="Ananya Iyer, payments lead: profile"><div class="av lead">AI</div><div><b>Ananya Iyer</b><span>Payments lead</span></div></a>
     </div>
-    <main class="main" id="view"></main>
+    <main class="main" id="view" tabindex="-1"></main>
   </div>
 </div>
 <div class="scrim" id="scrim"></div>
@@ -1601,12 +1677,19 @@ body.al-locked { overflow: hidden; }
   try { themeIx = Math.max(0, themes.indexOf(localStorage.getItem("cs-theme") || "light")); } catch (e) {}
   function applyTheme() {
     var t = themes[themeIx];
+    // Switch colours in one frame: turn transitions off for the swap, then back on.
+    var still = document.createElement("style"); still.textContent = "*,*::before,*::after{transition:none!important}";
+    document.head.appendChild(still);
     if (t === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
     document.getElementById("themeBtn").innerHTML = '<svg class="ni" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2.4a5.6 5.6 0 0 1 0 11.2z" fill="currentColor"/></svg><span class="nl">Theme: ' + t + '</span>';
     try { localStorage.setItem("cs-theme", t); } catch (e) {}
+    // The phone's status bar takes its colour from theme-color: match the page behind it.
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--paper").trim();
+    void document.body.offsetHeight; requestAnimationFrame(function () { still.remove(); });
   }
   document.getElementById("themeBtn").addEventListener("click", function () { themeIx = (themeIx + 1) % 3; applyTheme(); });
   applyTheme();
+  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { if (themes[themeIx] === "auto") applyTheme(); }); } catch (e) {}
 
   // ---------- demo state ----------
   var ROLE = D.approver_role;                       // "payments lead"
@@ -1721,9 +1804,9 @@ body.al-locked { overflow: hidden; }
           '<div class="note">' + n(bad.money.wrong.length) + ' of ' + n(bad.money.replayed) + ' refunds wrong<br>' + crore(bad.money.over_refund_paise) + ' too much in one week of sample data</div></div>' +
         '<p class="explain">One change, and every unit test passed. A developer made <code>amount</code> mean rupees instead of paise and updated the mobile app. Two other apps still send paise. The tests agree with the bug, because the same developer wrote them. Last week\'s traffic doesn\'t.</p>' +
         '<p class="hero-go"><button class="btn primary" type="button" data-play="#/change?play=fix">Watch Countersign catch it' + ICON.arrow + '</button>' +
-          (second ? '<button class="btn" type="button" data-play="#/' + second.change.route + '?play=approve">Watch a change get signed' + ICON.arrow + '</button>' : "") +
-          '<a class="btn" href="https://youtu.be/G3fcU_5YhG4" target="_blank" rel="noopener">Watch the 3-minute video' + ICON.arrow + '</a>' +
-          '<a class="btn" href="#/how">How it works</a></p>' +
+          '<span class="go-time">About a minute. Three steps: check, fix, merge.</span></p>' +
+        '<p class="go-more">Or ' + (second ? '<button class="linkish" type="button" data-play="#/' + second.change.route + '?play=approve">watch a change get signed</button>, ' : "") +
+          '<a href="https://youtu.be/G3fcU_5YhG4" target="_blank" rel="noopener">watch the 3-minute video</a>, or read <a href="#/how">how it works</a>.</p>' +
       '</section>' +
       '<h2 class="doc-h2">How Countersign checks a change</h2>' +
       '<ol class="doc-steps">' +
@@ -1960,6 +2043,7 @@ body.al-locked { overflow: hidden; }
         '</div>' +
       '</div><aside class="tray">' +
         '<section class="sheet"><div class="sheet-h"><h3>Presenter controls</h3></div><div class="sheet-b">' +
+          '<div class="prog" id="prog"></div>' +
           '<button class="btn primary" id="bRun" type="button">Run Countersign <kbd>R</kbd></button>' +
           '<button class="btn" id="bFix" type="button"' + (D.fix ? "" : " hidden") + '>Rohan pushes a fix <kbd>F</kbd></button>' +
           '<button class="btn" id="bApprove" type="button">Ananya approves <kbd>A</kbd></button>' +
@@ -1979,6 +2063,28 @@ body.al-locked { overflow: hidden; }
     document.getElementById("bMerge").onclick = function () { merge(); };
     renderDiff("bad"); if (D.fix) renderDiff("fix");
     paint();
+  }
+  // Where the walkthrough is: 1 check, 2 fix or sign, 3 merge. One step at a time, and the next action named.
+  function paintProgress() {
+    var el = document.getElementById("prog"); if (!el) return;
+    var p = S.phase, refix = S.version === "fix" && (p === "idle" || p === "running");
+    var at = refix ? 2 : p === "idle" || p === "running" ? 1 : p === "stopped" ? 2 : p === "merged" ? 4 : 3;
+    var names = ["Check", D.fix ? "Fix" : "Sign", "Merge"];
+    var next = refix && p === "running" ? "Countersign is checking the fix…"
+      : p === "idle" ? "Next: press <b>Run Countersign</b>."
+      : p === "running" ? "Countersign is checking…"
+      : p === "stopped" ? (D.fix ? "Next: press <b>" + DEV.first + " pushes a fix</b>." : "Next: press <b>" + LEAD.first + " approves</b>.")
+      : p === "merged" ? 'Done. The record is in the <a href="#/audit">audit log</a>.'
+      : "Next: press <b>Merge into main</b>.";
+    el.innerHTML = '<p class="prog-h">' + (at > 3 ? "All 3 steps done" : "Step " + at + " of 3") + '</p>' +
+      '<ol>' + names.map(function (nm, i) {
+        var k = i + 1 < at ? "done" : i + 1 === at ? "now" : "";
+        return '<li class="' + k + '"' + (k === "now" ? ' aria-current="step"' : "") + '><span aria-hidden="true"></span>' + nm + '</li>';
+      }).join("") + '</ol>' +
+      '<p class="prog-next" aria-live="polite">' + next + '</p>';
+    // Only the next action is the filled button.
+    var lead = p === "idle" ? "bRun" : p === "stopped" ? (D.fix ? "bFix" : "bApprove") : "";
+    ["bRun", "bFix", "bApprove"].forEach(function (id) { var x = document.getElementById(id); if (x) x.classList.toggle("primary", id === lead); });
   }
   function post(id, avatar, head, body) {
     return '<article class="post" id="' + id + '">' + avatar + '<div style="min-width:0"><div class="post-h">' + head + '</div><div class="sheet">' + body + '</div></div></article>';
@@ -2022,6 +2128,7 @@ body.al-locked { overflow: hidden; }
       return '<div class="step ' + (s === "pending" ? "" : s) + '"><div class="ico">' + icon + '</div><div class="txt"><b>' + STEP_INFO[k][0] + '</b><span>' + esc(sub) + '</span></div></div>';
     }).join("");
 
+    paintProgress();
     var b = document.getElementById("verdict");
     b.className = "sheet verdict";
     if (S.phase === "idle") { b.classList.add("wait"); b.innerHTML = result("wait", "Ready to check", DEV.first + '\'s change touches <span class="ref">' + esc(D.api) + '</span>, so Countersign has to check it before it can go live. Press <b>Run Countersign</b>.'); }
@@ -2508,22 +2615,24 @@ body.al-locked { overflow: hidden; }
           [count("sign"), "signed off by " + LEAD.first, "signn"], [rupees(caught), "money in stopped or signed changes", ""]].map(function (x) {
           return '<div><span class="n ' + x[2] + '">' + x[0] + '</span><span class="l">' + x[1] + '</span></div>'; }).join("") + '</div>' +
       '<div class="al-toolbar">' +
-        '<div class="al-search"><input id="alQ" type="search" placeholder="Search by change number, title, author or commit" aria-label="Search the audit log" value="' + esc(AL.q) + '"></div>' +
+        '<div class="al-search"><input id="alQ" type="search" placeholder="Search by change number, title, author or commit…" aria-label="Search the audit log" aria-keyshortcuts="/" value="' + esc(AL.q) + '"><kbd class="al-key" aria-hidden="true">/</kbd></div>' +
         '<div class="al-seg" role="group" aria-label="Countersign result" id="alSeg">' + [["all", "All"], ["pass", "Passed"], ["stop", "Stopped"], ["sign", "Signed off"]].map(function (s) {
-          return '<button type="button" data-f="' + s[0] + '" aria-pressed="' + (AL.f === s[0]) + '">' + s[1] + '</button>'; }).join("") + '</div>' +
+          return '<button type="button" data-f="' + s[0] + '" aria-pressed="' + (AL.f === s[0]) + '">' + s[1] + ' <span class="al-n" data-n="' + s[0] + '"></span></button>'; }).join("") + '</div>' +
         '<select class="al-ctl" id="alAuthor" aria-label="Author"><option value="">All authors</option>' + authors.map(function (a) {
           return '<option' + (a === AL.author ? " selected" : "") + '>' + esc(a) + '</option>'; }).join("") + '</select>' +
         '<select class="al-ctl" id="alRange" aria-label="Date range">' + [["all", "All dates"], ["7", "Last 7 days"], ["14", "Last 14 days"], ["30", "Last 30 days"]].map(function (o) {
           return '<option value="' + o[0] + '"' + (String(AL.range) === o[0] ? " selected" : "") + '>' + o[1] + '</option>'; }).join("") + '</select>' +
         '<label class="al-check"><input type="checkbox" id="alMoney"' + (AL.moneyOnly ? " checked" : "") + '> Money changed only</label>' +
       '</div>' +
-      '<div class="al-meta"><span id="alCount"></span><div class="al-bulk"><button class="btn" type="button" id="alCsv"></button><button class="btn" type="button" id="alJson"></button></div></div>' +
+      '<div class="al-chips" id="alChips" role="group" aria-label="Filters in use" hidden></div>' +
+      '<div class="al-meta"><span id="alCount" role="status"></span><div class="al-bulk"><button class="btn" type="button" id="alCsv"></button><button class="btn" type="button" id="alJson"></button></div></div>' +
       '<div class="al-tablebox"><table class="al-table"><thead><tr><th class="al-cb"><input type="checkbox" id="alAll" aria-label="Select all shown"></th>' +
         AL_COLS.map(function (c) { return '<th data-k="' + c[0] + '"' + (c[2] ? ' class="num"' : "") + '><button type="button">' + c[1] + ' <span class="al-arrow" aria-hidden="true"></span></button></th>'; }).join("") +
       '</tr></thead><tbody id="alRows"></tbody></table></div>' +
       '<p class="al-note">' + (live ? "The " + samples + " older records are samples made up for the demo. " + (live === 1 ? "The newest one comes" : "The newest " + live + " come") + " from running the checks in this demo."
         : "These " + samples + ' records are samples made up for the demo. <a href="#/change">Run change #' + CHANGES[0].change.number + '</a> to add a real one at the top.') +
         ' On GitHub, each record is also saved as a file on the workflow run and linked from the pull request.</p>' +
+      '<p class="al-keys">Keys: <kbd>/</kbd> search, <kbd>J</kbd> <kbd>K</kbd> move between rows, <kbd>Enter</kbd> open a record, <kbd>←</kbd> <kbd>→</kbd> previous and next record, <kbd>Esc</kbd> close.</p>' +
       '</div>';
     var $ = function (id) { return document.getElementById(id); };
     $("alQ").oninput = function (e) { AL.q = e.target.value; alPaint(); };
@@ -2561,9 +2670,14 @@ body.al-locked { overflow: hidden; }
     var list = alFiltered(); AL.shown = list;
     var rows = document.getElementById("alRows"); if (!rows) return;
     rows.innerHTML = list.length ? list.map(function (r, i) { return alRow(r, i, true); }).join("")
-      : '<tr><td colspan="8" class="al-empty">No changes match these filters. <button class="al-clear" type="button" data-reset>Clear filters</button></td></tr>';
-    document.getElementById("alCount").innerHTML = 'Showing ' + list.length + ' of ' + AL.recs.length + (alFiltersOn() ? ' · <button class="al-clear" type="button" data-reset>Clear filters</button>' : "");
-    view.querySelectorAll("[data-reset]").forEach(function (b) { b.onclick = alReset; });
+      : '<tr><td colspan="8" class="al-empty"><b>' + (AL.q ? 'No changes match \u201c' + esc(AL.q) + '\u201d' + (alFiltersOn() && (AL.f !== "all" || AL.author || AL.range !== "all" || AL.moneyOnly) ? " with these filters." : ".") : "No changes match these filters.") + '</b><br>Remove a filter above, or <button class="al-clear" type="button" data-reset>clear them all</button>.</td></tr>';
+    document.getElementById("alCount").textContent = 'Showing ' + list.length + ' of ' + AL.recs.length;
+    alPaintChips();
+    view.querySelectorAll("[data-reset]").forEach(function (b) { b.onclick = function () { alReset(); var q = document.getElementById("alQ"); if (q) q.focus(); }; });
+    // How many each result button would show with the other filters kept.
+    var keep = AL.f;
+    view.querySelectorAll("#alSeg .al-n").forEach(function (el) { AL.f = el.getAttribute("data-n"); el.textContent = alFiltered().length; });
+    AL.f = keep;
     var nSel = AL.recs.filter(function (r) { return AL.sel[r.id]; }).length;
     document.getElementById("alCsv").textContent = nSel ? "Download " + nSel + " selected (CSV)" : "Download all shown (CSV)";
     document.getElementById("alJson").textContent = nSel ? "Download " + nSel + " selected (JSON)" : "Download all shown (JSON)";
@@ -2573,6 +2687,35 @@ body.al-locked { overflow: hidden; }
       var on = th.getAttribute("data-k") === AL.key;
       th.setAttribute("aria-sort", on ? (AL.dir > 0 ? "ascending" : "descending") : "none");
       th.querySelector(".al-arrow").textContent = on ? (AL.dir > 0 ? "▲" : "▼") : "▲▼";
+    });
+  }
+  // The filters in use, each one a chip that removes itself, then Clear all.
+  var AL_RES = { pass: "Passed", stop: "Stopped", sign: "Signed off" }, AL_RANGE = { "7": "Last 7 days", "14": "Last 14 days", "30": "Last 30 days" };
+  function alPaintChips() {
+    var box = document.getElementById("alChips"); if (!box) return;
+    var chips = [];
+    if (AL.q) chips.push(["q", 'Search: \u201c' + AL.q + '\u201d']);
+    if (AL.f !== "all") chips.push(["f", AL_RES[AL.f]]);
+    if (AL.author) chips.push(["author", "Author: " + AL.author]);
+    if (AL.range !== "all") chips.push(["range", AL_RANGE[AL.range]]);
+    if (AL.moneyOnly) chips.push(["money", "Money changed only"]);
+    box.hidden = !chips.length;
+    box.innerHTML = chips.map(function (c) {
+      return '<button class="al-chip" type="button" data-drop="' + c[0] + '" aria-label="Remove filter: ' + esc(c[1]) + '" title="' + esc(c[1]) + '"><span class="t">' + esc(c[1]) + '</span><svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>';
+    }).join("") + (chips.length > 1 ? '<button class="al-clear" type="button" data-reset>Clear all</button>' : "");
+    box.querySelectorAll("[data-drop]").forEach(function (b, i) {
+      b.onclick = function () {
+        var k = b.getAttribute("data-drop");
+        if (k === "q") { AL.q = ""; document.getElementById("alQ").value = ""; }
+        if (k === "f") { AL.f = "all"; view.querySelectorAll("#alSeg button").forEach(function (x) { x.setAttribute("aria-pressed", String(x.getAttribute("data-f") === "all")); }); }
+        if (k === "author") { AL.author = ""; document.getElementById("alAuthor").value = ""; }
+        if (k === "range") { AL.range = "all"; document.getElementById("alRange").value = "all"; }
+        if (k === "money") { AL.moneyOnly = false; document.getElementById("alMoney").checked = false; }
+        alPaint();
+        // Keep the keyboard in the same place: the chip that took this one's spot, else the search box.
+        var left = document.querySelectorAll("#alChips [data-drop]");
+        (left[Math.min(i, left.length - 1)] || document.getElementById("alQ")).focus();
+      };
     });
   }
   function alReset() {
@@ -2662,7 +2805,7 @@ body.al-locked { overflow: hidden; }
         : r.outcome === "Not merged" ? "Not signed yet. " + r.author.split(" ")[0] + " can fix the change, or " + LEAD.first + " can sign it if the new amounts are intended."
         : "Not needed in the end. The developer fixed the change instead.") + '</p></section>';
     var hash = function (label, v) { return '<dt>' + label + '</dt><dd class="al-hash">' + (v ? v.slice(0, 16) + '…<button class="al-copy" type="button" data-seal="' + v + '">Copy</button>' : "computing…") + '</dd>'; };
-    return '<div class="al-pop-h"><div class="k">Audit record · change #' + r.number + ' · ' + esc(D.api) + (r.sample ? " · sample" : "") + '</div>' +
+    return '<div class="al-grab" aria-hidden="true"></div><div class="al-pop-h"><div class="k">Audit record · change #' + r.number + ' · ' + esc(D.api) + (r.sample ? " · sample" : "") + '</div>' +
       '<div class="al-pop-nav"><span class="al-pos">' + (i + 1) + ' of ' + total + '</span><button class="btn" type="button" data-go="-1"' + (i <= 0 ? " disabled" : "") + '>Previous</button>' +
         '<button class="btn" type="button" data-go="1"' + (i >= total - 1 ? " disabled" : "") + '>Next</button><button class="btn" type="button" data-close>Close</button></div></div>' +
       '<div class="al-pop-b"><div class="al-pop-main">' +
@@ -2689,7 +2832,9 @@ body.al-locked { overflow: hidden; }
     POP.list = list; POP.i = i;
     var pop = document.getElementById("alPop");
     var draw = function () { pop.innerHTML = alPopHtml(list[i]); var c = pop.querySelector("[data-close]"); if (c) c.focus(); };
-    if (veil.hidden) {
+    clearTimeout(POP.hide);   // reopened while the last one was still closing: keep this one
+    if (veil.hidden || !veil.classList.contains("open")) {
+      pop.style.transform = ""; veil.style.backgroundColor = "";
       POP.from = from || document.activeElement;
       veil.hidden = false; requestAnimationFrame(function () { veil.classList.add("open"); });
       document.body.classList.add("al-locked");
@@ -2699,13 +2844,48 @@ body.al-locked { overflow: hidden; }
   }
   function alClose() {
     if (veil.hidden) return;
-    veil.classList.remove("open"); setTimeout(function () { veil.hidden = true; }, 200);
+    veil.classList.remove("open"); clearTimeout(POP.hide); POP.hide = setTimeout(function () { veil.hidden = true; }, 200);
     document.body.classList.remove("al-locked");
     var back = POP.from; POP.i = -1; POP.from = null;
     // Send focus back to the row it came from (the table may have been drawn again).
     if (back && document.body.contains(back)) back.focus();
   }
   function alPopOpen() { return !veil.hidden && POP.i >= 0; }
+  // On a phone the record is a bottom sheet: drag its handle or header down to close it.
+  // While the finger is down the sheet follows it exactly; on release it closes if it went
+  // down far enough or was flicked, otherwise it slides back. The dimming follows the sheet.
+  (function () {
+    var pop = document.getElementById("alPop"), phone = window.matchMedia("(max-width: 560px)");
+    var drag = false, pid = null, base = 0, y0 = 0, dy = 0, lastY = 0, lastT = 0, t0 = 0, v = 0, dim = null;
+    pop.addEventListener("pointerdown", function (e) {
+      if (drag || !phone.matches || !e.target.closest(".al-grab, .al-pop-h") || e.target.closest("button, a, input, select")) return;
+      drag = true; y0 = lastY = e.clientY; lastT = t0 = e.timeStamp; dy = 0; v = 0;
+      var m = getComputedStyle(veil).backgroundColor.match(/[\d.]+/g); dim = m && m.length >= 3 ? m : null;
+      // If the sheet is still sliding, catch it where it is on screen instead of jumping.
+      base = new DOMMatrix(getComputedStyle(pop).transform).m42 || 0;
+      pid = e.pointerId; dy = base; pop.style.transform = "translateY(" + base + "px)"; pop.classList.add("dragging");
+      try { pop.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    pop.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== pid) return;   // a second finger doesn't move the sheet
+      var d = base + e.clientY - y0, h = pop.offsetHeight;
+      dy = d < 0 ? -(-d * h * 0.55) / (h + 0.55 * -d) : d;   // past the top it resists more the further you pull
+      v = (e.clientY - lastY) / Math.max(1, e.timeStamp - lastT); lastY = e.clientY; lastT = e.timeStamp;
+      pop.style.transform = "translateY(" + dy + "px)";
+      if (dim) { var a = (dim[3] == null ? 1 : +dim[3]) * Math.max(0, 1 - dy / pop.offsetHeight);
+        veil.style.backgroundColor = "rgba(" + dim[0] + "," + dim[1] + "," + dim[2] + "," + a.toFixed(3) + ")"; }
+    });
+    function end(e) {
+      if (!drag || (e && e.pointerId !== pid)) return; drag = false; pop.classList.remove("dragging");
+      // Where would the sheet come to rest if it kept moving at the finger's speed? Close if that's past 40%.
+      var rest = dy + Math.max(0, v) * 499;
+      if (rest > pop.offsetHeight * 0.4) {
+        pop.style.transform = "translateY(100%)";
+        setTimeout(function () { alClose(); }, 240);
+      } else { pop.style.transform = ""; veil.style.backgroundColor = ""; }
+    }
+    pop.addEventListener("pointerup", end); pop.addEventListener("pointercancel", end);
+  })();
   veil.addEventListener("click", function (e) {
     if (e.target === veil || e.target.closest("[data-close]")) { alClose(); return; }
     if (e.target.closest("a")) { alClose(); return; }
@@ -2746,7 +2926,7 @@ body.al-locked { overflow: hidden; }
   // A short table of records, the same rows as the audit log, opening the same pop-up.
   function recordTable(list) {
     return '<div class="al-tablebox"><table class="al-table"><thead><tr>' + AL_COLS.map(function (c) { return '<th' + (c[2] ? ' class="num"' : "") + '><span class="al-thl">' + c[1] + '</span></th>'; }).join("") +
-      '</tr></thead><tbody>' + (list.length ? list.map(function (r, i) { return alRow(r, i, false); }).join("") : '<tr><td colspan="7" class="al-empty">No changes checked yet.</td></tr>') + '</tbody></table></div>';
+      '</tr></thead><tbody>' + (list.length ? list.map(function (r, i) { return alRow(r, i, false); }).join("") : '<tr><td colspan="7" class="al-empty"><b>No changes checked yet.</b><br><a href="#/change">Run change #' + CHANGES[0].change.number + '</a> to add the first record.</td></tr>') + '</tbody></table></div>';
   }
   function wireRecordLinks(list) {
     view.querySelectorAll(".al-table tbody").forEach(function (tb) {
@@ -3023,6 +3203,16 @@ body.al-locked { overflow: hidden; }
       return;
     }
     if (document.body.classList.contains("drawer-open")) return;   // the story keys wait while the panel is open
+    if (document.body.getAttribute("data-page") === "audit") {
+      if (e.key === "/") { e.preventDefault(); document.getElementById("alQ").focus(); return; }
+      if (k === "j" || k === "k") {
+        var trs = Array.prototype.slice.call(document.querySelectorAll("#alRows tr[data-i]")); if (!trs.length) return;
+        var at = trs.indexOf(document.activeElement);
+        var to = at < 0 ? 0 : Math.max(0, Math.min(trs.length - 1, at + (k === "j" ? 1 : -1)));
+        e.preventDefault(); trs[to].focus(); trs[to].scrollIntoView({ block: "nearest" }); return;
+      }
+      return;   // the walkthrough keys (R, F, A, M) belong to the change page
+    }
     if (k === "r") runChecks();
     else if (k === "f") pushFix();
     else if (k === "a") approve();

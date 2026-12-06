@@ -1,0 +1,37 @@
+/* Countersign brand tokens, shared by every page (home, contact, 404 and the demo).
+   Pages read these through their own role names (--ink, --pen, --stop...), so one edit here
+   changes the whole site. Brand pair: pen blue #226192 and spark orange #F27236 (from the logo).
+   Orange is for marks and lines only: as text on white it is 2.9:1, too faint to read. */
+:root {
+  /* ink and paper */
+  --cs-ink: #0c1a2b; --cs-ink-2: #3d4b5c; --cs-muted: #5b687d;   /* muted: 5.3:1 on #f5f7fa, 4.9:1 on #eef0f3 */
+  --cs-rule: #e5e9ef; --cs-rule-2: #d2d9e2;
+  /* the pen (links, focus, the one filled button) and the spark (the logo's mark) */
+  --cs-pen: #226192; --cs-pen-2: #1b527d; --cs-pen-soft: #e8f0f7; --cs-spark: #f27236;
+  /* what a result means: one colour, one meaning, everywhere */
+  --cs-stop: #b3261e; --cs-clear: #17734a; --cs-caution: #94580a;
+  /* the wash: blue and orange, used in a few places only */
+  --wash-blue: #9cc3e4; --wash-orange: #f9b48f; --wash-mist: #c9dcec;
+  --sig: linear-gradient(90deg, #226192 0%, #7db4e0 45%, #f9b48f 75%, #f27236 100%);
+  /* type */
+  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sign: "Mrs Saint Delafield", "Snell Roundhand", "Brush Script MT", cursive;
+  /* type scale, named by use. Ten steps; every size on the home pages comes from here. */
+  --fs-caption: 12px; --fs-label: 13px; --fs-ui: 14px; --fs-body: 16px; --fs-lead: 18px; --fs-title: 20px;
+  --fs-h3: 24px; --fs-h2-sm: 32px; --fs-display-sm: 40px; --fs-h2: 44px; --fs-display-md: 56px; --fs-display: 64px;
+  /* motion: quick feedback, slower reveals */
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --dur-press: 120ms; --press-scale: .96; --dur-hover: 200ms; --dur-reveal: 600ms;
+}
+
+/* Phones: no grey flash on tap (every control has its own pressed state), no font inflation in
+   landscape, no 300 ms double-tap wait on controls, and holding a button doesn't select its label. */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+a, button, summary, select, label, [role="button"], [role="tab"] { touch-action: manipulation; }
+button, [role="button"], [role="tab"] { -webkit-user-select: none; user-select: none; }
+
+/* Skip link: hidden until a keyboard user tabs to it, then it appears top-left. */
+.skip { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 14px; border-radius: 8px; background: var(--cs-ink); color: #fff;
+  font: 600 14px/1 var(--font-ui); text-decoration: none; transition: top 150ms ease-out; }
+.skip:focus { top: 12px; }
