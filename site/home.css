@@ -40,7 +40,7 @@ section { padding: 120px 0; }
   .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .25); }
   .btn:hover .arr { transform: translateX(3px); }
 }
-.btn:active { transform: translateY(0) scale(.97); box-shadow: none; transition-duration: var(--dur-press); }
+.btn:active { transform: translateY(0) scale(var(--press-scale)); box-shadow: none; transition-duration: var(--dur-press); }
 
 /* header: solid, so nothing shows through it while the page scrolls */
 header#top { position: sticky; top: 0; z-index: 40; background: var(--bg); padding: 16px 0; border-bottom: 1px solid transparent; transition: border-color .25s, box-shadow .25s; }
@@ -350,7 +350,7 @@ html.page-in .contact-page > :nth-child(n+3) { animation-delay: .16s; }
 .sec-qa dl > div:last-child { border-bottom: 0; }
 .sec-qa dt { font-weight: 600; line-height: 1.45; }
 .sec-qa dd { margin: 0; color: var(--ink-2); }
-.sec-qa .proof { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; font: var(--fs-label)/1.4 var(--font-mono); color: var(--pen-text); text-decoration: none; white-space: nowrap;
+.sec-qa .proof { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: 4px; font: var(--fs-label)/1.4 var(--font-mono); color: var(--pen-text); text-decoration: none; white-space: nowrap;
   border-bottom: 1px solid transparent; transition: border-color .2s; }
 .sec-qa .proof::before { content: "→"; font-family: var(--font-ui); }
 .sec-qa .proof:hover { border-bottom-color: currentColor; }
