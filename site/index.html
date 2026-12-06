@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="fonts.css?v=fb99e34be6">
 <link rel="stylesheet" href="assets/diagrams/diagram.css">
 <link rel="stylesheet" href="tokens.css?v=e8334c4116">
-<link rel="stylesheet" href="home.css?v=510871b563">
+<link rel="stylesheet" href="home.css?v=b9759c48ed">
 </head>
 <body>
 <script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("m-enter");setTimeout(function(){document.documentElement.classList.add("m-enter-done")},7000)}</script>
@@ -114,7 +114,7 @@
         <h2 id="howTitle">How it decides.</h2>
         <p class="lead">One more check on every pull request, inside your own CI. It works for any API, and today's build checks code that moves money.</p>
       </div>
-      <dl class="how">
+      <dl class="how" data-reveal>
         <div><span class="ic"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m17 2l4 4l-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4l4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g></svg></span><dt>Replays</dt><dd>Last week's real requests go through the old code and the new code, side by side.</dd></div>
         <div><span class="ic"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7m-7 3H8a2 2 0 0 1-2-2V9"/></g></svg></span><dt>Compares</dt><dd>Countersign shows every result that changes or breaks a rule, with the exact request and the likely cause.</dd></div>
         <div><span class="ic"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"/><path d="m18 13l-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18M2.3 2.3l7.286 7.286"/><circle cx="11" cy="11" r="2"/></g></svg></span><dt>Stops or asks</dt><dd>The developer fixes it, or the person who owns the service signs for this exact commit.</dd></div>
@@ -156,7 +156,7 @@
       </div>
       <article class="record sec-qa" aria-labelledby="qaTitle">
         <header class="rec-h"><span><b id="qaTitle">Security review</b> · Countersign</span><span class="mono">7 questions</span></header>
-        <dl>
+        <dl data-reveal>
           <div><dt>Does our data leave our systems?</dt><dd>No. Countersign runs as a GitHub Action in your CI and sends nothing to us. It talks only to GitHub, to post the comment. If payment data can't go to GitHub's machines, run it on your own runners. <a class="proof" href="https://github.com/bhanujangid067/countersign-demo/blob/main/action.yml">action.yml</a></dd></div>
           <div><dt>What data does it need?</dt><dd>A masked copy of last week's requests: an id, the app that sent it, what was asked for and the amount. You decide what goes in, and it stays in your repository. <a class="proof" href="https://github.com/bhanujangid067/countersign-demo#use-it-on-your-own-repo">Setup guide</a></dd></div>
           <div><dt>Can a pull request switch the check off?</dt><dd>No. The checker, rules and replay data come from the base branch, never from the change being checked. The payments lead owns Countersign's files, so GitHub asks them to review any change to them. <a class="proof" href="https://github.com/bhanujangid067/countersign-demo/blob/main/.github/CODEOWNERS">CODEOWNERS</a></dd></div>
@@ -323,10 +323,10 @@
     io.observe(sign);
   }
 
-  // A soft light follows the pointer: on the record, and in the dot grid of the dark band.
+  // A soft light follows the pointer in the dot grid of the dark band.
   if (!still && window.matchMedia("(hover: hover)").matches) {
     var sys = $("systems");
-    [record, sys].forEach(function (el) {
+    [sys].forEach(function (el) {
       el.addEventListener("pointermove", function (e) {
         var r = el.getBoundingClientRect();
         el.style.setProperty("--mx", (e.clientX - r.left) + "px");
@@ -336,6 +336,19 @@
     sys.addEventListener("pointerenter", function () { sys.classList.add("lit"); });
     sys.addEventListener("pointerleave", function () { sys.classList.remove("lit"); });
   }
+
+  // Lists that make an argument come in one row at a time, once, as they reach the screen.
+  // The hero wash pauses while it is off screen.
+  if (!still && "IntersectionObserver" in window) {
+    var rv = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); rv.unobserve(e.target); } });
+    }, { threshold: 0.15, rootMargin: "0px 0px -10% 0px" });
+    document.querySelectorAll("[data-reveal]").forEach(function (el) { rv.observe(el); });
+    var wash = document.querySelector(".hero .wash");
+    if (wash) new IntersectionObserver(function (es) {
+      es.forEach(function (e) { wash.classList.toggle("paused", !e.isIntersecting); });
+    }).observe(wash.parentNode);
+  } else document.querySelectorAll("[data-reveal]").forEach(function (el) { el.classList.add("in"); });
 })();
 </script>
 <script src="assets/diagrams/diagram-page.js"></script>
