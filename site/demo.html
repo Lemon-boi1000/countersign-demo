@@ -2664,7 +2664,7 @@ body[data-page="change"] #view .verdict.signed, body[data-page="change"] #view .
     var list = alFiltered(); AL.shown = list;
     var rows = document.getElementById("alRows"); if (!rows) return;
     rows.innerHTML = list.length ? list.map(function (r, i) { return alRow(r, i, true); }).join("")
-      : '<tr><td colspan="8" class="al-empty"><b>No changes match these filters.</b><br>Remove a filter above, or <button class="al-clear" type="button" data-reset>clear them all</button>.</td></tr>';
+      : '<tr><td colspan="8" class="al-empty"><b>' + (AL.q ? 'No changes match \u201c' + esc(AL.q) + '\u201d' + (alFiltersOn() && (AL.f !== "all" || AL.author || AL.range !== "all" || AL.moneyOnly) ? " with these filters." : ".") : "No changes match these filters.") + '</b><br>Remove a filter above, or <button class="al-clear" type="button" data-reset>clear them all</button>.</td></tr>';
     document.getElementById("alCount").textContent = 'Showing ' + list.length + ' of ' + AL.recs.length;
     alPaintChips();
     view.querySelectorAll("[data-reset]").forEach(function (b) { b.onclick = function () { alReset(); var q = document.getElementById("alQ"); if (q) q.focus(); }; });
