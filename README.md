@@ -129,6 +129,17 @@ Countersign is a GitHub Action. It runs in your CI, so your code and data stay w
 
 3. Copy [`countersign-review.yml`](.github/workflows/countersign-review.yml), so an approval re-runs the check.
 4. Make **Countersign** a required status check on your main branch, and dismiss stale approvals when new commits are pushed.
+5. If a job runs your normal tests, pass its result on, so audit records say whether your tests passed. Without it they say "not run":
+
+   ```yaml
+       countersign:
+         needs: tests
+         # ...as above, then:
+         steps:
+           - uses: bhanujangid067/countersign-demo@main
+             with:
+               tests: ${{ needs.tests.result }}
+   ```
 
 GitHub-hosted runners are GitHub's machines. If your payment data can't go there, use self-hosted runners.
 

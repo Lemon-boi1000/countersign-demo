@@ -170,6 +170,7 @@ def comment(verdict: str, callers: dict, money: dict, approval: dict | None,
 
 
 def base_commit() -> str | None:
+    """The commit checked out here (the base branch, in CI), or None outside git."""
     done = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True)
     return done.stdout.strip() if done.returncode == 0 else None
 
@@ -207,7 +208,7 @@ def main() -> int:
     role, approver = config["approver"]["role"], config["approver"]["github_user"]
 
     audit = {
-        # 2: has diagnosis, field_changes, a real test result and the Countersign commit that decided.
+        # 2: has diagnosis, field_changes, a real test result and the base commit that decided.
         "record_version": 2,
         "audit_id": audit_id,
         "created_at": now.isoformat(),
@@ -243,9 +244,10 @@ def main() -> int:
         "verdict": verdict,
         # Fingerprints of the rules, packs, library and data this decision used (see countersign.audit).
         "evidence": used,
-        # The base-branch commit whose code and rules made this decision, so a record made by older
-        # code can be told apart (e.g. one from a re-run of an old run).
-        "countersign_commit": base_commit(),
+        # The base-branch commit whose config and rules made this decision, so a record made from an
+        # older base can be told apart (e.g. one from a re-run of an old run). With the action,
+        # Countersign's own code comes from the action's version, not from this commit.
+        "base_commit": base_commit(),
     }
     if money.get("data_label"):
         audit["note"] = f"Countersign demo on one sample API with made-up {money['data_label']}."
