@@ -44,12 +44,19 @@ jobs:
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
       # Countersign's own code and rules run from the base branch, so a PR can't switch them off.
+      # The branch as it is NOW, not the commit named in the event: re-running an old run (which
+      # countersign-review.yml does after every review) replays the old event, and would otherwise
+      # judge the PR with the old code and rules.
       - name: Get the old code (base branch)
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.pull_request.base.ref }}
           persist-credentials: false
           path: base
+      - name: Note which base commit this run uses
+        id: base
+        # A step output, not $GITHUB_ENV: later steps (where the PR's code runs) can't change it.
+        run: echo "sha=$(git -C base rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Get the new code (this PR)
         uses: actions/checkout@v7
         with:
@@ -88,10 +95,13 @@ jobs:
         id: report
         continue-on-error: true
         working-directory: base
+        env:
+          TESTS: ${{ needs.tests.result }}
         run: >
           python -m countersign.report
           --callers ../out/callers.json --money ../out/money.json --approval ../out/approval.json
           --out-dir ../out --pr "$PR_NUMBER" --commit "$HEAD_SHA" --repo "$GITHUB_REPOSITORY"
+          --tests "$TESTS"
 
       - name: Save the audit record
         id: audit
@@ -112,7 +122,7 @@ jobs:
 
       - name: Check that the PR's code didn't touch Countersign's files
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ steps.base.outputs.sha }}
         run: |
           if [ -n "$(git -C base status --porcelain)" ] || \
              [ "$(git -C base rev-parse HEAD)" != "$BASE_SHA" ]; then
