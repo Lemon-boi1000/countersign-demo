@@ -25,6 +25,11 @@ inputs:
   requirements:
     description: A requirements file in your base branch that your handler needs. Leave empty for none.
     default: ""
+  tests:
+    description: >-
+      Result of your normal tests, e.g. your tests job's result (needs.tests.result): passed/success, failed/failure.
+      Left empty, the audit record says "not run" rather than guessing.
+    default: ""
 
 outputs:
   verdict:
@@ -38,7 +43,9 @@ runs:
       if: inputs.checkout == 'true'
       uses: actions/checkout@v7
       with:
-        ref: ${{ github.event.pull_request.base.sha }}
+        # The base branch as it is now, not the commit in the event: a re-run of an old run replays
+        # the old event and would otherwise judge the PR with the old rules.
+        ref: ${{ github.event.pull_request.base.ref }}
         path: base
         persist-credentials: false   # the PR's code runs later: leave no token for it to read
     - name: Get the new code (this PR)
@@ -88,11 +95,13 @@ runs:
         GITHUB_TOKEN: ${{ inputs.github-token }}
         PR_NUMBER: ${{ github.event.pull_request.number }}
         HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        TESTS: ${{ inputs.tests }}
       run: |
         python -m countersign.github approval --head-sha "$HEAD_SHA" --out ../out/approval.json
         python -m countersign.report \
           --callers ../out/callers.json --money ../out/money.json --approval ../out/approval.json \
-          --out-dir ../out --pr "$PR_NUMBER" --commit "$HEAD_SHA" --repo "$GITHUB_REPOSITORY" || [ -f ../out/verdict.txt ]
+          --out-dir ../out --pr "$PR_NUMBER" --commit "$HEAD_SHA" --repo "$GITHUB_REPOSITORY" \
+          --tests "${TESTS:-not run}" || [ -f ../out/verdict.txt ]
 
     - name: Save the audit record
       id: audit
